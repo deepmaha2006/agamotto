@@ -166,6 +166,8 @@ header{position:sticky;top:0;z-index:100;background:rgba(7,9,15,.85);backdrop-fi
 .mention-url{color:var(--cyan);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:11px;}
 .mention-txt{color:var(--dim);margin-top:2px;font-size:11px;}
 .email-pattern{display:block;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);padding:3px 0;}
+.btn-visit{padding:3px 10px;border-radius:6px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);color:var(--cyan);font-size:11px;text-decoration:none;white-space:nowrap;transition:.2s;}
+.btn-visit:hover{background:rgba(34,211,238,.18);border-color:var(--cyan);}
 
 /* MOBILE */
 @media(max-width:600px){
@@ -455,7 +457,7 @@ function getParams(type) {
   if (type === 'email') {
     const e = document.getElementById('inp-email').value.trim();
     if (!e) { toast('Enter an email address'); return null; }
-    return { target: e, email: e };
+    return { target: e, email: e, also_username: document.getElementById('inp-also-username').checked };
   }
   if (type === 'phone') {
     const n = document.getElementById('inp-phone').value.trim();
@@ -606,7 +608,29 @@ function handleGenericResult(type, result) {
 
 // --- RENDER FUNCTIONS ---
 function renderEmailResult(r, el) {
+  const profileCount = r.social_profiles?.length || 0;
+  const breachCount = r.breaches?.length || 0;
+
+  // Update top stats bar
+  document.getElementById('cnt-found').textContent = profileCount;
+  document.getElementById('cnt-scanned').textContent = profileCount + breachCount;
+
+  const profileRows = (r.social_profiles || [])
+    .sort((a, b) => (a.category || '').localeCompare(b.category || ''))
+    .map(p => `
+      <tr>
+        <td><span class="status-found check-icon">✓</span><span class="site-name">${escHtml(p.site_name)}</span></td>
+        <td><span class="cat-tag">${escHtml(p.category || 'unknown')}</span></td>
+        <td><a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="site-url">${escHtml(p.url)}</a></td>
+        <td><a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="btn-visit">Visit →</a></td>
+      </tr>`).join('');
+
   el.innerHTML = `
+    <div style="display:flex;gap:10px;padding:14px 20px 6px;flex-wrap:wrap">
+      <div class="stat-pill found"><span class="dot"></span><span>Platforms found: </span><span class="stat-num">${profileCount}</span></div>
+      <div class="stat-pill ${breachCount > 0 ? 'notfound' : 'found'}"><span class="dot" style="background:${breachCount > 0 ? 'var(--red)' : 'var(--green)'}"></span><span>Breaches: </span><span class="stat-num">${breachCount}</span></div>
+    </div>
+
     <div class="section-head">Email Analysis</div>
     <div class="info-card">
       ${infoRow('Email', r.email)}
@@ -617,14 +641,26 @@ function renderEmailResult(r, el) {
       ${infoRow('Disposable', r.disposable ? '<span class="bad">⚠ Yes</span>' : 'No', true)}
       ${infoRow('Gravatar', r.gravatar_url ? `<a href="${r.gravatar_url}" target="_blank" class="ok">✓ Found</a>` : '<span style="color:var(--dim)">Not found</span>', true)}
     </div>
+
     ${r.associated_usernames?.length ? `
       <div class="section-head">Possible Usernames</div>
-      <div style="padding:0 20px 12px">${r.associated_usernames.map(u=>`<span class="username-chip">${u}</span>`).join('')}</div>
+      <div style="padding:0 20px 12px">${r.associated_usernames.map(u=>`<span class="username-chip">${escHtml(u)}</span>`).join('')}</div>
     ` : ''}
-    ${r.breaches?.length ? `
-      <div class="section-head">⚠ Data Breaches Found (${r.breaches.length})</div>
-      <div style="padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="username-chip" style="background:rgba(255,100,100,0.1);border-color:rgba(255,100,100,0.3);color:#ff9999">${b.name}</span>`).join('')}</div>
-    ` : '<div class="notice" style="color:var(--green)">✓ No known data breaches found (via XposedOrNot)</div>'}
+
+    ${profileCount > 0 ? `
+      <div class="section-head">🌐 Platforms Found (${profileCount} websites)</div>
+      <table class="results-table" style="margin-bottom:16px">
+        <thead><tr><th>Site</th><th>Category</th><th>Profile URL</th><th>Open</th></tr></thead>
+        <tbody>${profileRows}</tbody>
+      </table>
+    ` : `<div class="notice">No social profiles found on the top platforms for this username.</div>`}
+
+    ${breachCount > 0 ? `
+      <div class="section-head">⚠ Data Breaches (${breachCount} found — via XposedOrNot)</div>
+      <div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">
+        ${r.breaches.map(b=>`<span class="username-chip" style="background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.3);color:#ff9999">${escHtml(b.name)}</span>`).join('')}
+      </div>
+    ` : `<div class="notice" style="color:var(--green)">✓ No known data breaches found (via XposedOrNot)</div>`}
   `;
 }
 

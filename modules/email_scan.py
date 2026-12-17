@@ -97,36 +97,30 @@ async def check_email_on_platforms(
     email: str,
     scanner: AsyncScanner,
 ) -> list[SiteResult]:
-    """Check email existence on various platforms (registration/forgot-password endpoints)."""
-    platforms = [
-        {
-            "name": "GitHub",
-            "url": "https://github.com/password_reset",
-            "method": "post",
-            "payload": {"authenticity_token": "", "email": email},
-            "found_msg": "If your email address exists in our database",
-            "category": "tech",
-        },
-    ]
+    """Find social profiles by scanning derived usernames across top platforms."""
+    import re as _re
+    from modules.username import load_sites, filter_sites, build_scan_tasks
+    from core.scanner import AsyncScanner as _Scanner
 
-    results: list[SiteResult] = []
-    for platform in platforms:
-        try:
-            code, _, body = await scanner.get(platform["url"])
-            if platform.get("found_msg", "").lower() in body.lower():
-                results.append(
-                    SiteResult(
-                        site_name=platform["name"],
-                        url=platform["url"],
-                        status=Status.FOUND,
-                        category=platform["category"],
-                        http_code=code,
-                    )
-                )
-        except Exception:
-            pass
+    local = email.split("@")[0]
+    username = _re.sub(r"[^a-zA-Z0-9._\-]", "", local)
+    if not username or len(username) < 2:
+        return []
 
-    return results
+    all_sites = load_sites()
+    sites = filter_sites(
+        all_sites,
+        categories=["social", "tech", "gaming", "music", "video", "professional"],
+        nsfw=False,
+    )
+    sites_limited = dict(list(sites.items())[:80])
+    tasks = build_scan_tasks(username, sites_limited)
+
+    platform_scanner = _Scanner(max_concurrent=50, timeout=6)
+    async with platform_scanner:
+        results = await platform_scanner.scan_sites(tasks, show_progress=False)
+
+    return [r for r in results if r.status == Status.FOUND]
 
 
 async def hunt_email_username(email: str) -> list[str]:
@@ -151,6 +145,7 @@ async def hunt_email_username(email: str) -> list[str]:
 async def scan_email(
     email: str,
     scanner: AsyncScanner,
+    also_username: bool = True,
 ) -> EmailResult:
     if not validate_email_format(email):
         return EmailResult(email=email, valid=False)
@@ -165,11 +160,19 @@ async def scan_email(
         associated_usernames=await hunt_email_username(email),
     )
 
-    gravatar, breaches, social = await asyncio.gather(
-        check_gravatar(email, scanner),
-        check_breaches_free(email, scanner),
-        check_email_on_platforms(email, scanner),
-    )
+    if also_username:
+        gravatar, breaches, social = await asyncio.gather(
+            check_gravatar(email, scanner),
+            check_breaches_free(email, scanner),
+            check_email_on_platforms(email, scanner),
+        )
+    else:
+        gravatar, breaches = await asyncio.gather(
+            check_gravatar(email, scanner),
+            check_breaches_free(email, scanner),
+        )
+        social = []
+
     result.gravatar_url = gravatar
     result.breaches = breaches
     result.social_profiles = social

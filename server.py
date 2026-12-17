@@ -155,7 +155,7 @@ async def ws_email(websocket: WebSocket):
     try:
         data = await websocket.receive_json()
         email = data.get("email", "").strip()
-        hibp_key = data.get("hibp_key", "") or None
+        also_username = data.get("also_username", True)
 
         if not email:
             await websocket.send_json({"type": "error", "message": "Email required"})
@@ -166,7 +166,7 @@ async def ws_email(websocket: WebSocket):
         from modules.email_scan import scan_email
         scanner = AsyncScanner(max_concurrent=20, timeout=10)
         async with scanner:
-            result = await scan_email(email, scanner, hibp_api_key=hibp_key)
+            result = await scan_email(email, scanner, also_username=also_username)
 
         await websocket.send_json({
             "type": "done",

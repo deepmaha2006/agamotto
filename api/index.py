@@ -182,6 +182,7 @@ async def scan_email_endpoint(request: Request):
     try:
         body = await request.json()
         email = body.get("email", "").strip()
+        also_username = body.get("also_username", True)
 
         if not email:
             return JSONResponse({"error": "Email required"}, status_code=400)
@@ -191,7 +192,7 @@ async def scan_email_endpoint(request: Request):
 
         scanner = AsyncScanner(max_concurrent=20, timeout=10)
         async with scanner:
-            result = await scan_email(email, scanner)
+            result = await scan_email(email, scanner, also_username=also_username)
 
         return JSONResponse({"result": dataclasses.asdict(result)})
     except Exception as e:
