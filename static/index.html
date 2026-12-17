@@ -9,65 +9,75 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#101010;--bg2:#161616;--bg3:#1c1c1c;--bg4:#222;
-  --border:#262626;--border2:#333;
-  --text:#fdf7ff;--dim:#888;--subtle:#555;
-  --accent:#3a5bff;--accent-h:#4a68ff;--accent-glow:rgba(58,91,255,.2);
+  /* Canvas layers */
+  --bg:#101010;--bg2:#181818;--bg3:#151515;--bg4:#262626;
+  /* Borders */
+  --border:#00bc7d4d;--border-s:#202020;--border-m:#262626;
+  /* Text */
+  --text:#fdf7ff;--dim:#a39fb2;--subtle:#555;
+  /* Accent — Osintly green */
+  --accent:#00bb8c;--accent-h:#00d4a0;--accent-glow:rgba(0,187,140,.2);
+  --accent-bg:rgba(0,187,140,.08);--accent-border:rgba(0,188,125,.18);
+  /* Status */
   --green:#22c55e;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;
-  --t-fast:150ms;--t-base:240ms;--t-mod:500ms;
-  --ease:cubic-bezier(0,0,.2,1);
-  --r-pill:9999px;--r-card:28px;--r-sm:14px;--r-xs:9px;
+  /* Motion — Osintly spec */
+  --t-fast:150ms;--t-base:300ms;--t-mod:500ms;
+  --ease:cubic-bezier(.4,0,.2,1);--ease2:cubic-bezier(0,0,.2,1);
+  /* Shape */
+  --r-pill:9999px;--r-card:22.4px;--r-sm:14px;--r-xs:10px;
+  /* Shadow */
+  --shadow:rgba(0,0,0,.08) 0px 1px 2px 0px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:'Geist',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:var(--r-pill)}
+::-webkit-scrollbar-thumb{background:var(--border-m);border-radius:var(--r-pill)}
 
 /* LOADER */
 #loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity var(--t-mod) var(--ease),visibility var(--t-mod) var(--ease)}
 #loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.ld-logo{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-0.5px}
+.ld-logo{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-.5px}
 .ld-logo b{color:var(--accent);font-weight:inherit}
-.ld-track{width:180px;height:2px;background:var(--border);border-radius:var(--r-pill);overflow:hidden}
+.ld-track{width:180px;height:2px;background:var(--border-m);border-radius:var(--r-pill);overflow:hidden}
 .ld-fill{height:100%;background:var(--accent);border-radius:var(--r-pill);animation:ldFill 1.4s var(--ease) forwards}
 @keyframes ldFill{from{width:0}to{width:100%}}
 .ld-sub{font-size:12px;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;animation:blink 1.2s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-/* GRID */
-body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(58,91,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(58,91,255,.022) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,187,140,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,187,140,.018) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
 
 /* HEADER */
-header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 24px}
+header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-m);padding:0 24px}
 .hdr{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo-name{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.3px}
 .logo-name em{color:var(--accent);font-style:normal}
-.logo-tag{font-size:10px;font-weight:500;background:rgba(58,91,255,.1);border:1px solid rgba(58,91,255,.22);color:var(--accent);padding:2px 9px;border-radius:var(--r-pill);letter-spacing:.06em}
+.logo-tag{font-size:10px;font-weight:500;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);padding:2px 9px;border-radius:var(--r-pill);letter-spacing:.06em}
 .nav{display:flex;align-items:center;gap:8px}
 .nav a{font-size:13px;font-weight:450;color:var(--dim);text-decoration:none;padding:7px 14px;border-radius:var(--r-pill);border:1px solid transparent;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
-.nav a.cta{color:var(--text);border-color:var(--border);background:var(--bg2)}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav a.cta{color:var(--text);border-color:var(--border-m);background:var(--bg2)}
 .nav a.cta:hover{border-color:var(--accent);color:var(--accent)}
 
 /* HERO */
 .hero{text-align:center;padding:88px 24px 60px;position:relative;z-index:1}
-.hero-eye{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--accent);background:rgba(58,91,255,.08);border:1px solid rgba(58,91,255,.2);padding:5px 14px;border-radius:var(--r-pill);margin-bottom:24px;letter-spacing:.04em;opacity:0;transform:translateY(16px);animation:up var(--t-mod) var(--ease) .1s forwards}
+.hero-eye{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:5px 14px;border-radius:var(--r-pill);margin-bottom:24px;letter-spacing:.04em;opacity:0;transform:translateY(16px);animation:up var(--t-mod) var(--ease) .1s forwards}
 .hero-eye::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite}
-.hero-h1{font-size:clamp(38px,6vw,56px);font-weight:500;letter-spacing:-2.08px;line-height:1.08;color:var(--text);margin-bottom:20px;opacity:0;transform:translateY(20px);animation:up var(--t-mod) var(--ease) .2s forwards}
+.hero-h1{font-size:clamp(38px,6vw,56px);font-weight:600;letter-spacing:-0.9px;line-height:1;color:var(--text);margin-bottom:20px;opacity:0;transform:translateY(20px);animation:up var(--t-mod) var(--ease) .2s forwards}
 .hero-h1 .ac{color:var(--accent)}
 .hero-p{font-size:clamp(15px,2vw,17px);color:var(--dim);max-width:540px;margin:0 auto 36px;line-height:1.65;font-weight:400;opacity:0;transform:translateY(16px);animation:up var(--t-mod) var(--ease) .3s forwards}
 .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:52px;opacity:0;animation:up var(--t-mod) var(--ease) .4s forwards}
-.btn-p{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;padding:11px 22px;border-radius:var(--r-pill);border:none;cursor:pointer;text-decoration:none;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
-.btn-p:hover{background:var(--accent-h);box-shadow:0 0 24px rgba(58,91,255,.4);transform:translateY(-1px)}
-.btn-s{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--dim);font-size:14px;font-weight:500;padding:11px 22px;border-radius:var(--r-pill);border:1px solid var(--border);cursor:pointer;text-decoration:none;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.btn-p{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#101010;font-size:14px;font-weight:600;padding:11px 22px;border-radius:var(--r-pill);border:none;cursor:pointer;text-decoration:none;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn-p:hover{background:var(--accent-h);box-shadow:0 0 24px var(--accent-glow);transform:translateY(-1px)}
+.btn-s{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--dim);font-size:14px;font-weight:500;padding:11px 22px;border-radius:var(--r-pill);border:1px solid var(--border-m);cursor:pointer;text-decoration:none;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 .btn-s:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
 .hero-stats{display:flex;justify-content:center;flex-wrap:wrap;opacity:0;animation:up var(--t-mod) var(--ease) .5s forwards}
-.hstat{padding:20px 32px;text-align:center;border-right:1px solid var(--border)}
+.hstat{padding:20px 32px;text-align:center;border-right:1px solid var(--border-m)}
 .hstat:last-child{border-right:none}
-.hstat .num{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-1px;line-height:1}
+.hstat .num{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.75px;line-height:1}
 .hstat .lbl{font-size:12px;color:var(--subtle);margin-top:4px;letter-spacing:.04em}
 @keyframes up{to{opacity:1;transform:translateY(0) scale(1)}}
 
@@ -86,129 +96,151 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 
 /* TABS */
-.scan-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);padding:4px;border-radius:var(--r-pill);margin-bottom:14px;overflow-x:auto}
+.scan-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border-m);padding:4px;border-radius:var(--r-pill);margin-bottom:14px;overflow-x:auto}
 .stab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:var(--r-pill);cursor:pointer;color:var(--dim);font-size:11px;font-weight:500;letter-spacing:.04em;user-select:none;white-space:nowrap;transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
 .stab .ico{font-size:15px}
 .stab:hover{color:var(--text);background:rgba(255,255,255,.04)}
-.stab.active{background:rgba(58,91,255,.14);color:var(--text);border:1px solid rgba(58,91,255,.28)}
+.stab.active{background:var(--accent-bg);color:var(--text);border:1px solid var(--accent-border)}
 
 /* INPUT CARD */
-.icard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);padding:24px;position:sticky;top:76px}
+.icard{background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);padding:24px;position:sticky;top:76px;box-shadow:var(--shadow)}
 .card-ttl{font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
 .fg{margin-bottom:14px}
 .fl{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-bottom:7px}
 .fl small{font-weight:400;color:var(--subtle)}
-.fi{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:var(--r-pill);font-size:14px;font-family:inherit;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);outline:none}
-.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(58,91,255,.12)}
+.fi{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--text);padding:10px 16px;border-radius:var(--r-pill);font-size:14px;font-family:inherit;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);outline:none}
+.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 .fi::placeholder{color:var(--subtle)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);margin-top:2px}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border-m);margin-top:2px}
 .tog-lbl{font-size:12px;color:var(--dim)}
 .tog{position:relative;width:38px;height:22px;cursor:pointer}
 .tog input{opacity:0;width:0;height:0}
-.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:var(--r-pill);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.05);border:1px solid var(--border-m);border-radius:var(--r-pill);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 .tog-sl::before{content:'';position:absolute;width:16px;height:16px;background:var(--subtle);border-radius:50%;top:2px;left:2px;transition:transform var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.tog input:checked+.tog-sl{background:rgba(58,91,255,.2);border-color:var(--accent)}
+.tog input:checked+.tog-sl{background:var(--accent-bg);border-color:var(--accent)}
 .tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--accent)}
-.btn-scan{width:100%;padding:13px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;font-family:inherit;border:none;border-radius:var(--r-pill);cursor:pointer;margin-top:8px;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);letter-spacing:-.1px}
-.btn-scan:hover{background:var(--accent-h);box-shadow:0 0 20px rgba(58,91,255,.35);transform:translateY(-1px)}
+.btn-scan{width:100%;padding:13px;background:var(--accent);color:#101010;font-size:14px;font-weight:600;font-family:inherit;border:none;border-radius:var(--r-pill);cursor:pointer;margin-top:8px;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn-scan:hover{background:var(--accent-h);box-shadow:0 0 20px var(--accent-glow);transform:translateY(-1px)}
 .btn-scan:active{transform:scale(.99)}
 .btn-scan:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.ibox{background:rgba(58,91,255,.05);border:1px solid rgba(58,91,255,.14);border-radius:var(--r-xs);padding:10px 14px;font-size:12px;color:var(--dim);margin-bottom:14px;line-height:1.5}
+.ibox{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:var(--r-xs);padding:10px 14px;font-size:12px;color:var(--dim);margin-bottom:14px;line-height:1.5}
 .form-tab{display:none}.form-tab.active{display:block}
 
 /* CLI BOX */
-.cli-box{margin-top:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);padding:20px}
+.cli-box{margin-top:14px;background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow)}
 .cli-ttl{font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
-.cli-cmd{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r-xs);padding:10px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);cursor:pointer;margin-bottom:8px;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.cli-cmd{background:rgba(255,255,255,.03);border:1px solid var(--border-m);border-radius:var(--r-xs);padding:10px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);cursor:pointer;margin-bottom:8px;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 .cli-cmd.g{color:var(--green)}
-.cli-cmd:hover{background:rgba(255,255,255,.05);border-color:var(--border2)}
+.cli-cmd:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 .cli-hint{font-size:11px;color:var(--subtle);margin-top:6px}
 
 /* RESULTS CARD */
-.rcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden;min-height:520px}
-.rtop{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.srow{display:flex;gap:8px;flex-wrap:wrap}
-.spill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r-pill);padding:5px 12px;font-size:12px;color:var(--dim)}
-.spill .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.spill.found .dot{background:var(--green)}
-.spill.scanned .dot{background:var(--cyan)}
-.spill.time .dot{background:var(--accent)}
-.snum{font-weight:600;color:var(--text);font-size:13px}
+.rcard{background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);overflow:hidden;min-height:520px;box-shadow:var(--shadow)}
+.rtop{padding:16px 20px;border-bottom:1px solid var(--border-m);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* STAT BLOCKS — Osintly style */
+.sblocks{display:flex;gap:8px;flex-wrap:wrap}
+.sblock{background:var(--bg3);border:1px solid var(--border-m);border-radius:14.4px;padding:8px 16px;text-align:center;min-width:72px;box-shadow:var(--shadow)}
+.sval{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-0.5px;line-height:1}
+.slbl{font-size:11px;color:var(--dim);margin-top:3px;font-weight:500}
+
 .erow{display:flex;gap:6px}
-.btn-exp{padding:5px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.btn-exp{padding:5px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 .btn-exp:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
 .prog-wrap{height:2px;background:rgba(255,255,255,.04)}
 .prog-fill{height:100%;background:var(--accent);width:0%;transition:width .3s var(--ease)}
-.fbar{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
-.sinp{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:var(--r-pill);font-size:13px;font-family:inherit;outline:none;transition:border-color var(--t-fast) var(--ease)}
+.fbar{padding:12px 20px;border-bottom:1px solid var(--border-m);display:flex;gap:8px;align-items:center}
+.sinp{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--text);padding:8px 14px;border-radius:var(--r-pill);font-size:13px;font-family:inherit;outline:none;transition:border-color var(--t-fast) var(--ease)}
 .sinp:focus{border-color:var(--accent)}
 .sinp::placeholder{color:var(--subtle)}
 .cfilts{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
-.cbtn{padding:4px 12px;background:transparent;border:1px solid var(--border);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;transition:all var(--t-fast) var(--ease)}
-.cbtn:hover,.cbtn.active{background:rgba(58,91,255,.1);border-color:rgba(58,91,255,.28);color:var(--text)}
+.cbtn{padding:4px 12px;background:transparent;border:1px solid var(--border-m);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;transition:all var(--t-fast) var(--ease)}
+.cbtn:hover,.cbtn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--text)}
 
-/* TABLE */
+/* SECTION HEADING */
+.sh{padding:12px 20px 8px;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.sh-count{background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;padding:1px 8px;border-radius:var(--r-pill)}
+
+/* PLATFORM CARD GRID — Osintly logo wall */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:4px 20px 20px}
+.pcard{position:relative;background:var(--bg3);border:1px solid var(--border-m);border-radius:var(--r-card);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.pcard:hover{border-color:rgba(0,187,140,.4);box-shadow:0 0 0 1px rgba(0,187,140,.12),var(--shadow)}
+.pcard.pnew{animation:pcardIn .3s var(--ease)}
+@keyframes pcardIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.pcard-inner{padding:16px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.plogo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border-s);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.pfav{width:100%;height:100%;object-fit:contain}
+.pfallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--accent)}
+.pname{font-size:12px;font-weight:500;color:var(--text);line-height:1.3;word-break:break-word}
+.pctag{font-size:10px;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:2px 7px;border-radius:var(--r-pill);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Hover overlay — green fill with "View Profile" */
+.poverlay{position:absolute;inset:0;background:rgba(0,187,140,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;text-decoration:none;transition:opacity var(--t-fast) var(--ease);border-radius:var(--r-card)}
+.pcard:hover .poverlay{opacity:1}
+.pov-txt{color:#101010;font-size:12px;font-weight:700;letter-spacing:.02em}
+.pov-url{color:rgba(0,0,0,.55);font-size:10px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+
+/* TABLE — for detailed data panels */
 .rtable{width:100%;border-collapse:collapse}
-.rtable th{background:rgba(255,255,255,.018);padding:9px 16px;text-align:left;font-size:10.5px;color:var(--subtle);font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0}
-.rtable td{padding:10px 16px;border-bottom:1px solid rgba(38,38,38,.65);font-size:13px;vertical-align:middle}
+.rtable th{background:rgba(255,255,255,.018);padding:9px 16px;text-align:left;font-size:10.5px;color:var(--subtle);font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border-m);position:sticky;top:0}
+.rtable td{padding:10px 16px;border-bottom:1px solid rgba(32,32,32,.7);font-size:13px;vertical-align:middle}
 .rtable tr:hover td{background:rgba(255,255,255,.02)}
 .rtable tr.rn td{animation:rslide .3s var(--ease)}
 @keyframes rslide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 .sname{font-weight:500;color:var(--text)}
 .surl{color:var(--accent);text-decoration:none;font-size:11.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .surl:hover{text-decoration:underline}
-.ctag{display:inline-block;background:rgba(58,91,255,.08);border:1px solid rgba(58,91,255,.18);color:rgba(130,157,255,.9);font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--r-pill);text-transform:capitalize}
+.ctag{display:inline-block;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--r-pill);text-transform:capitalize}
 .ttag{font-size:11.5px;color:var(--subtle);font-variant-numeric:tabular-nums}
-.sfound{color:var(--green);margin-right:5px}
-.btn-visit{display:inline-block;padding:3px 10px;background:rgba(58,91,255,.08);border:1px solid rgba(58,91,255,.2);color:var(--accent);font-size:11px;font-family:inherit;border-radius:var(--r-pill);text-decoration:none;white-space:nowrap;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.btn-visit:hover{background:rgba(58,91,255,.18);border-color:var(--accent)}
+.sfound{color:var(--accent);margin-right:5px}
+.btn-visit{display:inline-block;padding:3px 10px;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;font-family:inherit;border-radius:var(--r-pill);text-decoration:none;white-space:nowrap;transition:background var(--t-fast) var(--ease)}
+.btn-visit:hover{background:rgba(0,187,140,.18)}
 
 /* IDLE / SCANNING */
 .idle{padding:72px 24px;text-align:center;color:var(--dim)}
 .idle .ico{font-size:44px;margin-bottom:20px;opacity:.35}
 .idle p{font-size:14px;line-height:1.65}
-.scng{padding:48px 24px;text-align:center}
-.sanim{display:inline-block;width:44px;height:44px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin-bottom:18px}
+.scng{padding:40px 24px 24px;text-align:center}
+.sanim{display:inline-block;width:40px;height:40px;border:2px solid var(--border-m);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin-bottom:16px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.sstat{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.sstat{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
 .ssub{font-size:12px;color:var(--dim)}
 
 /* TERMINAL */
-.term{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--r-xs);margin:12px 20px;padding:12px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:11.5px;max-height:150px;overflow-y:auto;line-height:1.75}
+.term{background:rgba(0,0,0,.35);border:1px solid var(--border-m);border-radius:var(--r-xs);margin:0 20px 12px;padding:12px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:11.5px;max-height:120px;overflow-y:auto;line-height:1.75}
 .term:empty{display:none}
-.t-found{color:var(--green)}.t-notfound{color:rgba(239,68,68,.4)}.t-info{color:var(--accent)}.t-dim{color:var(--dim)}
+.t-found{color:var(--accent)}.t-notfound{color:rgba(239,68,68,.4)}.t-info{color:var(--accent)}.t-dim{color:var(--dim)}
 
-/* INFO CARDS */
-.icard2{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:var(--r-xs);overflow:hidden;margin:16px 20px}
-.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(38,38,38,.5)}
+/* INFO CARDS (email/phone/domain) */
+.icard2{background:rgba(255,255,255,.025);border:1px solid var(--border-m);border-radius:var(--r-xs);overflow:hidden;margin:0 20px 16px}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(32,32,32,.6)}
 .irow:last-child{border:none}
 .irow .k{color:var(--dim);font-size:12px}
 .irow .v{font-weight:450;text-align:right;max-width:60%;word-break:break-all}
-.v.ok{color:var(--green)}.v.warn{color:var(--yellow)}.v.bad{color:var(--red)}
-.sh{padding:12px 20px 6px;font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase}
-.chip{display:inline-block;background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);color:var(--cyan);font-size:12px;padding:3px 10px;border-radius:var(--r-pill);margin:3px}
+.v.ok{color:var(--accent)}.v.warn{color:var(--yellow)}.v.bad{color:var(--red)}
+.chip{display:inline-block;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:12px;padding:3px 10px;border-radius:var(--r-pill);margin:3px}
 .chip.br{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);color:rgba(255,150,150,.9)}
 .dns-t{width:calc(100% - 40px);border-collapse:collapse;margin:0 20px 16px}
-.dns-t td{padding:7px 10px;font-size:12px;font-family:'Geist Mono','JetBrains Mono',monospace;border-bottom:1px solid rgba(38,38,38,.5)}
+.dns-t td{padding:7px 10px;font-size:12px;font-family:'Geist Mono','JetBrains Mono',monospace;border-bottom:1px solid rgba(32,32,32,.5)}
 .dns-t td:first-child{color:var(--accent);font-weight:600;width:70px}
-.mi{padding:10px 20px;border-bottom:1px solid rgba(38,38,38,.4)}
+.mi{padding:10px 20px;border-bottom:1px solid rgba(32,32,32,.4)}
 .mu{color:var(--accent);text-decoration:none;font-size:11.5px}
 .mt{color:var(--dim);font-size:11px;margin-top:3px}
 .ep{display:block;font-size:12.5px;color:var(--text);padding:3px 0}
-.notice{margin:0 20px 16px;padding:10px 16px;background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.2);border-radius:var(--r-xs);font-size:12px;color:var(--yellow);display:flex;gap:8px;align-items:flex-start}
-.notice.ok{background:rgba(34,197,94,.05);border-color:rgba(34,197,94,.2);color:var(--green)}
+.notice{margin:0 20px 16px;padding:10px 16px;background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.2);border-radius:var(--r-xs);font-size:12px;color:var(--yellow)}
+.notice.ok{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+.notice.info{background:rgba(255,255,255,.03);border-color:var(--border-m);color:var(--dim)}
 
 /* TOAST */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:var(--r-pill);font-size:13px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:tin var(--t-base) var(--ease)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg4);border:1px solid var(--border-m);color:var(--text);padding:10px 18px;border-radius:var(--r-pill);font-size:13px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:tin var(--t-base) var(--ease)}
 @keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* RESPONSIVE */
-@media(max-width:760px){.hero{padding:60px 20px 44px}.hero-stats{flex-direction:column;align-items:center}.hstat{border-right:none;border-bottom:1px solid var(--border);width:100%;max-width:240px}.hstat:last-child{border-bottom:none}}
+@media(max-width:760px){.hero{padding:60px 20px 44px}.hero-stats{flex-direction:column;align-items:center}.hstat{border-right:none;border-bottom:1px solid var(--border-m);width:100%;max-width:240px}.hstat:last-child{border-bottom:none}.pgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 @media(max-width:700px){.nav a.cta{display:none}}
-@media(max-width:640px){.app{padding:0 16px 60px}.icard,.rcard{border-radius:20px}}
-@media(max-width:600px){.rtable th:nth-child(4),.rtable td:nth-child(4){display:none}.hero-h1{letter-spacing:-1px}}
-@media(max-width:420px){header{padding:0 16px}.hero{padding:48px 16px 32px}.hero-h1{font-size:32px}.erow{display:none}}
+@media(max-width:640px){.app{padding:0 16px 60px}.icard,.rcard{border-radius:16px}}
+@media(max-width:600px){.rtable th:nth-child(4),.rtable td:nth-child(4){display:none}.hero-h1{letter-spacing:-.5px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}}
+@media(max-width:420px){header{padding:0 16px}.hero{padding:48px 16px 32px}.hero-h1{font-size:32px}.erow{display:none}.pgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:400px){.scan-tabs{gap:2px;padding:3px}.stab{padding:6px 4px;font-size:10px}}
 </style>
 </head>
@@ -275,7 +307,6 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
           <div class="tog-row"><span class="tog-lbl">Include NSFW sites</span><label class="tog"><input type="checkbox" id="inp-nsfw"><span class="tog-sl"></span></label></div>
           <button class="btn-scan" id="btn-username" onclick="startScan('username')">⚡ Hunt Username</button>
         </div>
-
         <!-- Email -->
         <div class="form-tab" id="form-email">
           <div class="card-ttl">Email Investigation</div>
@@ -283,7 +314,6 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
           <div class="tog-row"><span class="tog-lbl">Also hunt derived usernames</span><label class="tog"><input type="checkbox" id="inp-also-username" checked><span class="tog-sl"></span></label></div>
           <button class="btn-scan" onclick="startScan('email')">⚡ Investigate Email</button>
         </div>
-
         <!-- Phone -->
         <div class="form-tab" id="form-phone">
           <div class="card-ttl">Phone Lookup</div>
@@ -292,7 +322,6 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
           <div class="ibox">💡 Provides country, carrier, line type, and WhatsApp detection</div>
           <button class="btn-scan" onclick="startScan('phone')">⚡ Lookup Phone</button>
         </div>
-
         <!-- Domain -->
         <div class="form-tab" id="form-domain">
           <div class="card-ttl">Domain Investigation</div>
@@ -300,7 +329,6 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
           <div class="ibox">💡 WHOIS · DNS records · SSL certs · Tech stack · Security headers</div>
           <button class="btn-scan" onclick="startScan('domain')">⚡ Investigate Domain</button>
         </div>
-
         <!-- Person -->
         <div class="form-tab" id="form-person">
           <div class="card-ttl">Person Search</div>
@@ -323,10 +351,10 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.85);backdrop-
     <!-- RESULTS PANEL -->
     <div class="rcard" id="results-panel">
       <div class="rtop">
-        <div class="srow">
-          <div class="spill found"><span class="dot"></span><span>Found: </span><span class="snum" id="cnt-found">0</span></div>
-          <div class="spill scanned"><span class="dot"></span><span>Scanned: </span><span class="snum" id="cnt-scanned">0</span></div>
-          <div class="spill time"><span class="dot"></span><span class="snum" id="cnt-time">0.0s</span></div>
+        <div class="sblocks">
+          <div class="sblock"><div class="sval" id="cnt-found">0</div><div class="slbl">Found</div></div>
+          <div class="sblock"><div class="sval" id="cnt-scanned" style="color:var(--dim)">0</div><div class="slbl">Scanned</div></div>
+          <div class="sblock"><div class="sval" id="cnt-time" style="color:var(--dim)">0.0s</div><div class="slbl">Time</div></div>
         </div>
         <div class="erow">
           <button class="btn-exp" onclick="exportJSON()">↓ JSON</button>
@@ -446,6 +474,7 @@ function getParams(type) {
   return null;
 }
 
+// --- WEBSOCKET ---
 function wsUsernameScan(params) {
   ws = new WebSocket(`${WS_BASE}/ws/username`);
   ws.onopen = () => ws.send(JSON.stringify(params));
@@ -453,7 +482,6 @@ function wsUsernameScan(params) {
   ws.onerror = () => { toast('WebSocket error — ensure server.py is running'); scanDone(); };
   ws.onclose = () => { if (scanning) scanDone(); };
 }
-
 function wsGenericScan(type, params) {
   ws = new WebSocket(`${WS_BASE}/ws/${type}`);
   ws.onopen = () => ws.send(JSON.stringify(params));
@@ -465,6 +493,7 @@ function wsGenericScan(type, params) {
   ws.onerror = () => { toast('WebSocket error'); scanDone(); };
 }
 
+// --- FETCH API (VERCEL) ---
 async function apiUsernameScan(params) {
   try {
     const qs = new URLSearchParams({ q: params.username, nsfw: params.nsfw ? '1' : '0' });
@@ -490,7 +519,6 @@ async function apiUsernameScan(params) {
       const data = await response.json();
       if (data.results) {
         totalSites = data.total;
-        document.getElementById('cnt-scanned').textContent = '0';
         for (let i = 0; i < data.results.length; i++) {
           await new Promise(r => setTimeout(r, 12));
           handleUsernameMsg({ type: 'result', ...data.results[i], scanned: i + 1, total: data.total });
@@ -500,7 +528,6 @@ async function apiUsernameScan(params) {
     }
   } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
 }
-
 async function apiGenericScan(type, params) {
   try {
     const response = await fetch(`${API_BASE}/api/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
@@ -510,6 +537,7 @@ async function apiGenericScan(type, params) {
   } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
 }
 
+// --- HANDLERS ---
 function handleUsernameMsg(msg) {
   if (msg.type === 'total') {
     totalSites = msg.total;
@@ -523,7 +551,7 @@ function handleUsernameMsg(msg) {
       scanResults.push(msg);
       document.getElementById('cnt-found').textContent = scanResults.length;
       termLog(`✓ ${msg.site} → ${msg.url}`, 'found');
-      addTableRow(msg, true);
+      addPlatformCard(msg, true);
     }
   } else if (msg.type === 'done') {
     setProgress(100);
@@ -547,22 +575,39 @@ function handleGenericResult(type, result) {
   scanDone();
 }
 
+// --- RENDER ---
 function renderEmailResult(r, el) {
   const pc = r.social_profiles?.length || 0;
   const bc = r.breaches?.length || 0;
   document.getElementById('cnt-found').textContent = pc;
   document.getElementById('cnt-scanned').textContent = pc + bc;
-  const rows = (r.social_profiles || []).sort((a,b)=>(a.category||'').localeCompare(b.category||'')).map(p=>`
-    <tr>
-      <td><span class="sfound">✓</span><span class="sname">${escHtml(p.site_name)}</span></td>
-      <td><span class="ctag">${escHtml(p.category||'unknown')}</span></td>
-      <td><a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="surl">${escHtml(p.url)}</a></td>
-      <td><a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="btn-visit">Visit →</a></td>
-    </tr>`).join('');
+
+  const profileGrid = pc > 0 ? (() => {
+    const cards = (r.social_profiles || []).sort((a,b)=>(a.category||'').localeCompare(b.category||'')).map(p => {
+      const dom = extractDomain(p.url);
+      const letter = (p.site_name||'?')[0].toUpperCase();
+      return `<div class="pcard">
+        <div class="pcard-inner">
+          <div class="plogo">
+            <img src="https://www.google.com/s2/favicons?sz=64&domain=${dom}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="pfallback" style="display:none">${letter}</div>
+          </div>
+          <div class="pname">${escHtml(p.site_name)}</div>
+          <div class="pctag">${escHtml(p.category||'unknown')}</div>
+        </div>
+        <a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="poverlay">
+          <span class="pov-txt">View Profile →</span>
+          <span class="pov-url">${escHtml(dom)}</span>
+        </a>
+      </div>`;
+    }).join('');
+    return `<div class="pgrid">${cards}</div>`;
+  })() : `<div class="notice info" style="margin:0 20px 16px">No social profiles found on the top platforms for this username.</div>`;
+
   el.innerHTML = `
-    <div style="display:flex;gap:8px;padding:14px 20px 6px;flex-wrap:wrap">
-      <div class="spill found"><span class="dot"></span><span>Platforms: </span><span class="snum">${pc}</span></div>
-      <div class="spill"><span class="dot" style="background:${bc>0?'var(--red)':'var(--green)'}"></span><span>Breaches: </span><span class="snum">${bc}</span></div>
+    <div style="display:flex;gap:8px;padding:14px 20px 8px;flex-wrap:wrap">
+      <div class="sblock" style="min-width:auto"><div class="sval">${pc}</div><div class="slbl">Platforms</div></div>
+      <div class="sblock" style="min-width:auto"><div class="sval" style="color:${bc>0?'var(--red)':'var(--accent)'}">${bc}</div><div class="slbl">Breaches</div></div>
     </div>
     <div class="sh">Email Analysis</div>
     <div class="icard2">
@@ -575,21 +620,16 @@ function renderEmailResult(r, el) {
       ${ir('Gravatar',r.gravatar_url?`<a href="${r.gravatar_url}" target="_blank" class="ok">✓ Found</a>`:'<span style="color:var(--subtle)">Not found</span>',true)}
     </div>
     ${r.associated_usernames?.length?`<div class="sh">Possible Usernames</div><div style="padding:0 20px 12px">${r.associated_usernames.map(u=>`<span class="chip">${escHtml(u)}</span>`).join('')}</div>`:''}
-    ${pc>0?`<div class="sh">🌐 Platforms Found (${pc} websites)</div><table class="rtable" style="margin-bottom:16px"><thead><tr><th>Site</th><th>Category</th><th>Profile URL</th><th>Open</th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="notice">No social profiles found on the top platforms for this username.</div>`}
-    ${bc>0?`<div class="sh">⚠ Data Breaches (${bc} found — via XposedOrNot)</div><div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="chip br">${escHtml(b.name)}</span>`).join('')}</div>`:`<div class="notice ok">✓ No known data breaches found (via XposedOrNot)</div>`}`;
+    ${pc>0?`<div class="sh">Registered Accounts <span class="sh-count">${pc}</span></div>${profileGrid}`:`<div class="sh">Registered Accounts</div>${profileGrid}`}
+    ${bc>0?`<div class="sh">Data Breaches <span class="sh-count" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red)">${bc}</span></div><div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="chip br">${escHtml(b.name)}</span>`).join('')}</div>`:`<div class="notice ok" style="margin:0 20px 16px">✓ No known data breaches found (via XposedOrNot)</div>`}`;
 }
 
 function renderPhoneResult(r, el) {
   el.innerHTML = `<div class="sh">Phone Analysis</div><div class="icard2">
-    ${ir('Number',r.number)}
-    ${ir('Valid',r.is_valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
-    ${ir('E.164 Format',r.formatted_e164||'-')}
-    ${ir('National',r.formatted_national||'-')}
-    ${ir('International',r.formatted_international||'-')}
+    ${ir('Number',r.number)}${ir('Valid',r.is_valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
+    ${ir('E.164',r.formatted_e164||'-')}${ir('National',r.formatted_national||'-')}${ir('International',r.formatted_international||'-')}
     ${ir('Country',r.country_name?`${r.country_name} (${r.country_code})`:r.country_code||'-')}
-    ${ir('Region',r.region||'-')}
-    ${ir('Carrier',r.carrier||'Unknown')}
-    ${ir('Line Type',r.line_type||'-')}
+    ${ir('Region',r.region||'-')}${ir('Carrier',r.carrier||'Unknown')}${ir('Line Type',r.line_type||'-')}
     ${ir('WhatsApp',r.whatsapp===true?'<span class="ok">✓ Found</span>':r.whatsapp===false?'<span class="bad">Not found</span>':'<span style="color:var(--subtle)">Not checked</span>',true)}
   </div>`;
 }
@@ -598,14 +638,10 @@ function renderDomainResult(r, el) {
   const drows = (r.dns_records||[]).map(d=>`<tr><td>${d.record_type}</td><td>${escHtml(d.value?.slice(0,80))}</td><td style="color:var(--subtle)">${d.ttl}s</td></tr>`).join('');
   const tech = (r.technologies||[]).map(t=>`<span class="chip">${escHtml(t)}</span>`).join('');
   el.innerHTML = `<div class="sh">Domain Analysis</div><div class="icard2">
-    ${ir('Domain',r.domain)}
-    ${ir('IP Address',r.ip_address||'<span class="bad">Unresolvable</span>',true)}
-    ${ir('Country',r.country||'-')}
-    ${ir('Organization',r.org||'-')}
-    ${ir('Registrar',r.registrar||'-')}
-    ${ir('Registered',r.registered_date||'-')}
-    ${ir('Expires',r.expiry_date||'-')}
-    ${r.certificates?.length?ir('SSL Certs (crt.sh)',`${r.certificates.length} entries`):''}
+    ${ir('Domain',r.domain)}${ir('IP Address',r.ip_address||'<span class="bad">Unresolvable</span>',true)}
+    ${ir('Country',r.country||'-')}${ir('Organization',r.org||'-')}${ir('Registrar',r.registrar||'-')}
+    ${ir('Registered',r.registered_date||'-')}${ir('Expires',r.expiry_date||'-')}
+    ${r.certificates?.length?ir('SSL Certs',`${r.certificates.length} entries`):''}
     ${r.web_archive_count?ir('Archive Snapshots',r.web_archive_count):''}
   </div>
   ${tech?`<div class="sh">Technologies</div><div style="padding:0 20px 12px">${tech}</div>`:''}
@@ -618,13 +654,14 @@ function renderPersonResult(r, el) {
   el.innerHTML = `<div class="sh">Person Search: ${escHtml(r.name)}</div>
     ${r.location?`<div style="padding:4px 20px;font-size:12px;color:var(--dim)">📍 ${escHtml(r.location)}</div>`:''}
     ${emails?`<div class="sh">Possible Email Addresses</div><div style="padding:0 20px 12px;font-family:monospace">${emails}</div>`:''}
-    ${mentions?`<div class="sh">Web Mentions</div>${mentions}`:'<div class="notice">No web mentions found in this search.</div>'}`;
+    ${mentions?`<div class="sh">Web Mentions</div>${mentions}`:'<div class="notice info" style="margin:0 20px 16px">No web mentions found in this search.</div>'}`;
 }
 
 function ir(key, val, raw=false) {
   return `<div class="irow"><span class="k">${key}</span><span class="v">${raw?val:escHtml(String(val||''))}</span></div>`;
 }
 
+// --- PLATFORM GRID (username scan results) ---
 function showScanning() {
   document.getElementById('results-content').innerHTML = `
     <div class="scng">
@@ -634,53 +671,76 @@ function showScanning() {
     </div>
     <div class="term" id="terminal"></div>
     <div class="fbar" id="search-bar" style="display:none">
-      <input class="sinp" id="search-inp" placeholder="Filter results..." oninput="filterTable()">
+      <input class="sinp" id="search-inp" placeholder="Filter results..." oninput="filterGrid()">
       <div class="cfilts" id="cat-filter"></div>
     </div>
-    <table class="rtable" id="main-table">
-      <thead><tr><th>Site</th><th>Category</th><th>URL</th><th>Time</th></tr></thead>
-      <tbody id="table-body"></tbody>
-    </table>`;
+    <div class="sh" id="results-heading" style="display:none">Registered Accounts</div>
+    <div class="pgrid" id="platform-grid"></div>`;
 }
 
-function addTableRow(r, animate) {
-  const tbody = document.getElementById('table-body');
-  if (!tbody) return;
+function extractDomain(url) {
+  try { return new URL(url).hostname; } catch { return url; }
+}
+
+function addPlatformCard(r, animate) {
+  const grid = document.getElementById('platform-grid');
+  if (!grid) return;
+
   document.getElementById('scan-status').textContent = `Scanning "${scanTarget}"...`;
   const found = parseInt(document.getElementById('cnt-found').textContent);
   const scanned = parseInt(document.getElementById('cnt-scanned').textContent);
   document.getElementById('scan-sub').textContent = `${found} found · ${scanned} scanned`;
+
   if (found === 1) {
     document.getElementById('search-bar').style.display = 'flex';
+    const h = document.getElementById('results-heading');
+    if (h) { h.style.display = 'flex'; }
     const a = document.querySelector('.sanim');
-    if (a) a.style.borderTopColor = 'var(--green)';
+    if (a) a.style.borderTopColor = 'var(--accent)';
   }
-  const tr = document.createElement('tr');
-  if (animate) tr.classList.add('rn');
-  tr.dataset.site = r.site?.toLowerCase() || '';
-  tr.dataset.url = r.url?.toLowerCase() || '';
-  tr.dataset.cat = r.category?.toLowerCase() || '';
-  tr.innerHTML = `
-    <td><span class="sfound">✓</span><span class="sname">${escHtml(r.site||'')}</span></td>
-    <td><span class="ctag">${escHtml(r.category||'unknown')}</span></td>
-    <td><a href="${r.url}" target="_blank" rel="noopener" class="surl">${escHtml(r.url||'')}</a></td>
-    <td><span class="ttag">${(r.time||0).toFixed(2)}s</span></td>`;
-  tbody.appendChild(tr);
+
+  // Update heading count
+  const h = document.getElementById('results-heading');
+  if (h) h.innerHTML = `Registered Accounts <span class="sh-count">${found}</span>`;
+
+  const domain = extractDomain(r.url);
+  const letter = (r.site || '?')[0].toUpperCase();
+
+  const card = document.createElement('div');
+  card.className = 'pcard' + (animate ? ' pnew' : '');
+  card.dataset.site = r.site?.toLowerCase() || '';
+  card.dataset.cat = r.category?.toLowerCase() || '';
+
+  card.innerHTML = `
+    <div class="pcard-inner">
+      <div class="plogo">
+        <img src="https://www.google.com/s2/favicons?sz=64&domain=${domain}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="pfallback" style="display:none">${letter}</div>
+      </div>
+      <div class="pname">${escHtml(r.site||'')}</div>
+      <div class="pctag">${escHtml(r.category||'unknown')}</div>
+    </div>
+    <a href="${escHtml(r.url)}" target="_blank" rel="noopener" class="poverlay">
+      <span class="pov-txt">View Profile →</span>
+      <span class="pov-url">${escHtml(domain)}</span>
+    </a>`;
+
+  grid.appendChild(card);
   updateCatFilters(r.category);
 }
 
 function showNoResults() {
-  const tbody = document.getElementById('table-body');
-  if (tbody) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:36px;color:var(--dim)">No accounts found for "${escHtml(scanTarget)}"</td></tr>`;
+  const grid = document.getElementById('platform-grid');
+  if (grid) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--dim)">No accounts found for "<strong>${escHtml(scanTarget)}</strong>"</div>`;
 }
 
-function filterTable() {
+function filterGrid() {
   const q = document.getElementById('search-inp')?.value.toLowerCase() || '';
   const activeCat = document.querySelector('.cbtn.active')?.dataset.cat || 'all';
-  document.querySelectorAll('#table-body tr').forEach(tr => {
-    const mq = !q || tr.dataset.site?.includes(q) || tr.dataset.url?.includes(q);
-    const mc = activeCat === 'all' || tr.dataset.cat === activeCat;
-    tr.style.display = mq && mc ? '' : 'none';
+  document.querySelectorAll('.pcard').forEach(card => {
+    const mq = !q || card.dataset.site?.includes(q);
+    const mc = activeCat === 'all' || card.dataset.cat === activeCat;
+    card.style.display = mq && mc ? '' : 'none';
   });
 }
 
@@ -693,12 +753,12 @@ function updateCatFilters(cat) {
   if (bar.children.length === 0) {
     const all = document.createElement('button');
     all.className = 'cbtn active'; all.dataset.cat = 'all'; all.textContent = 'All';
-    all.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); all.classList.add('active'); filterTable(); };
+    all.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); all.classList.add('active'); filterGrid(); };
     bar.appendChild(all);
   }
   const btn = document.createElement('button');
   btn.className = 'cbtn'; btn.dataset.cat = cat; btn.textContent = cat;
-  btn.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); filterTable(); };
+  btn.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); filterGrid(); };
   bar.appendChild(btn);
 }
 
@@ -717,6 +777,8 @@ function scanDone() {
     document.getElementById('scan-status').textContent = `Done — ${scanResults.length} accounts found`;
     document.querySelector('.sanim')?.remove();
   }
+  const h = document.getElementById('results-heading');
+  if (h && scanResults.length > 0) h.innerHTML = `Registered Accounts <span class="sh-count">${scanResults.length}</span>`;
 }
 
 function setProgress(pct) { document.getElementById('progress-bar').style.width = pct + '%'; }
@@ -740,8 +802,8 @@ function exportCSV() {
 }
 function exportHTMLReport() {
   if (!scanResults.length) { toast('No results to export'); return; }
-  const rows = scanResults.map((r,i) => `<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td><span style="background:rgba(58,91,255,.1);color:#8299ff;padding:2px 7px;border-radius:999px;font-size:11px">${escHtml(r.category)}</span></td><td><a href="${r.url}" style="color:#3a5bff;text-decoration:none">${escHtml(r.url)}</a></td></tr>`).join('');
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NexusOSINT — ${escHtml(scanTarget)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#101010;color:#fdf7ff;font-family:system-ui,sans-serif;padding:32px}h1{font-size:1.6rem;color:#3a5bff;margin-bottom:8px}p{color:#888;font-size:13px;margin-bottom:24px}table{width:100%;border-collapse:collapse}th{background:#161616;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.05em}td{padding:10px 14px;border-top:1px solid #262626;font-size:13px}tr:hover td{background:rgba(255,255,255,.025)}</style></head><body><h1>NexusOSINT Report: ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · Generated ${new Date().toUTCString()}</p><table><thead><tr><th>#</th><th>Site</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  const rows = scanResults.map((r,i) => `<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td><span style="background:rgba(0,187,140,.1);color:#00bb8c;padding:2px 7px;border-radius:999px;font-size:11px">${escHtml(r.category)}</span></td><td><a href="${r.url}" style="color:#00bb8c;text-decoration:none">${escHtml(r.url)}</a></td></tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NexusOSINT — ${escHtml(scanTarget)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#101010;color:#fdf7ff;font-family:system-ui,sans-serif;padding:32px}h1{font-size:1.6rem;color:#00bb8c;margin-bottom:8px}p{color:#a39fb2;font-size:13px;margin-bottom:24px}table{width:100%;border-collapse:collapse}th{background:#181818;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.05em}td{padding:10px 14px;border-top:1px solid #262626;font-size:13px}tr:hover td{background:rgba(255,255,255,.025)}</style></head><body><h1>NexusOSINT Report: ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · Generated ${new Date().toUTCString()}</p><table><thead><tr><th>#</th><th>Site</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
   download(new Blob([html], { type: 'text/html' }), `nexus_${scanTarget}_${Date.now()}.html`);
 }
 function download(blob, name) {
