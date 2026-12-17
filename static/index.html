@@ -6,283 +6,347 @@
 <title>NexusOSINT — Open Source Intelligence Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS — Osintly Signal Intelligence
+   ═══════════════════════════════════════ */
 :root{
   /* Canvas layers */
-  --bg:#101010;--bg2:#181818;--bg3:#151515;--bg4:#262626;
+  --bg:#101010;--bg1:#141414;--bg2:#161616;--bg3:#1e1e1e;--bg4:#2b2b2b;
   /* Borders */
-  --border:#00bc7d4d;--border-s:#202020;--border-m:#262626;
+  --bd:#262626;--bd2:#1e1e1e;--bd3:#333;
   /* Text */
-  --text:#fdf7ff;--dim:#a39fb2;--subtle:#555;
-  /* Accent — Osintly green */
-  --accent:#00bb8c;--accent-h:#00d4a0;--accent-glow:rgba(0,187,140,.2);
-  --accent-bg:rgba(0,187,140,.08);--accent-border:rgba(0,188,125,.18);
+  --tx:#fdf7ff;--tx2:#a39fb2;--tx3:#555;
+  /* Brand — Osintly electric blue */
+  --ac:#3a5bff;--ac-h:#5572ff;--ac-g:rgba(58,91,255,.2);--ac-g2:rgba(58,91,255,.08);
+  /* Success — Osintly green */
+  --gr:#00bb8c;--gr-h:#00d4a0;--gr-g:rgba(0,187,140,.18);--gr-b:rgba(0,187,140,.08);
   /* Status */
-  --green:#22c55e;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;
+  --red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;
   /* Motion — Osintly spec */
-  --t-fast:150ms;--t-base:300ms;--t-mod:500ms;
-  --ease:cubic-bezier(.4,0,.2,1);--ease2:cubic-bezier(0,0,.2,1);
-  /* Shape */
-  --r-pill:9999px;--r-card:22.4px;--r-sm:14px;--r-xs:10px;
+  --fast:150ms;--base:240ms;--mod:500ms;
+  --ease-out:cubic-bezier(0,0,.2,1);
+  --ease-spring:cubic-bezier(.22,1,.36,1);
+  --ease-std:cubic-bezier(.4,0,.2,1);
+  /* Shape — Osintly pill + card radius */
+  --pill:9999px;--card:22.4px;--sm:11.2px;--xs:10px;
   /* Shadow */
-  --shadow:rgba(0,0,0,.08) 0px 1px 2px 0px;
+  --sh1:rgb(0,0,0) 0px 12px 28px -16px;
+  --sh2:rgba(0,0,0,.08) 0px 1px 2px 0px;
+  --sh-ac:rgb(58,91,255) 0px 0px 24px 0px;
+  --sh-gr:rgb(0,187,140) 0px 0px 24px 0px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Geist',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:4px;height:4px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border-m);border-radius:var(--r-pill)}
+body{background:var(--bg);color:var(--tx);font-family:'Geist',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:var(--pill)}
 
-/* LOADER */
-#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity var(--t-mod) var(--ease),visibility var(--t-mod) var(--ease)}
-#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.ld-logo{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-.5px}
-.ld-logo b{color:var(--accent);font-weight:inherit}
-.ld-track{width:180px;height:2px;background:var(--border-m);border-radius:var(--r-pill);overflow:hidden}
-.ld-fill{height:100%;background:var(--accent);border-radius:var(--r-pill);animation:ldFill 1.4s var(--ease) forwards}
-@keyframes ldFill{from{width:0}to{width:100%}}
-.ld-sub{font-size:12px;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;animation:blink 1.2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+/* ── LOADER ── */
+#ld{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .6s var(--ease-spring),visibility .6s}
+#ld.out{opacity:0;visibility:hidden;pointer-events:none}
+.ld-mark{display:flex;align-items:center;gap:12px;opacity:0}
+.ld-icon{width:36px;height:36px;position:relative}
+.ld-icon svg{width:100%;height:100%}
+.ld-txt{font-size:22px;font-weight:600;letter-spacing:-.5px}
+.ld-txt em{color:var(--ac);font-style:normal}
+.ld-bar{width:200px;height:1px;background:var(--bd);overflow:hidden;opacity:0}
+.ld-prog{height:100%;background:linear-gradient(90deg,var(--ac),var(--gr));width:0;border-radius:var(--pill);animation:ldp 1.6s var(--ease-spring) .4s forwards}
+@keyframes ldp{to{width:100%}}
+.ld-sub{font-size:11px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;opacity:0;animation:blink 1.4s .8s infinite}
+@keyframes blink{0%,100%{opacity:.5}50%{opacity:0}}
 
-/* GRID BG */
-body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,187,140,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,187,140,.018) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+/* ── BACKGROUND EFFECTS ── */
+#mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mesh-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.06;will-change:transform}
+.mb1{width:600px;height:600px;background:var(--ac);top:-200px;left:-200px}
+.mb2{width:500px;height:500px;background:var(--gr);bottom:-150px;right:-100px}
+.mb3{width:300px;height:300px;background:var(--ac);top:50%;left:50%;transform:translate(-50%,-50%)}
+#grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(58,91,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(58,91,255,.022) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
 
-/* HEADER */
-header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-m);padding:0 24px}
-.hdr{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.8);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-bottom:1px solid var(--bd2);padding:0 28px}
+.hdr{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo-name{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.3px}
-.logo-name em{color:var(--accent);font-style:normal}
-.logo-tag{font-size:10px;font-weight:500;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);padding:2px 9px;border-radius:var(--r-pill);letter-spacing:.06em}
-.nav{display:flex;align-items:center;gap:8px}
-.nav a{font-size:13px;font-weight:450;color:var(--dim);text-decoration:none;padding:7px 14px;border-radius:var(--r-pill);border:1px solid transparent;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.nav a:hover{color:var(--text);background:rgba(255,255,255,.04)}
-.nav a.cta{color:var(--text);border-color:var(--border-m);background:var(--bg2)}
-.nav a.cta:hover{border-color:var(--accent);color:var(--accent)}
+.logo-icon{width:28px;height:28px;flex-shrink:0}
+.logo-name{font-size:16px;font-weight:600;color:var(--tx);letter-spacing:-.3px}
+.logo-name em{color:var(--ac);font-style:normal}
+.logo-badge{font-size:9px;font-weight:600;background:var(--ac-g2);border:1px solid rgba(58,91,255,.25);color:var(--ac);padding:2px 8px;border-radius:var(--pill);letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;align-items:center;gap:6px}
+nav a{font-size:13px;font-weight:450;color:var(--tx2);text-decoration:none;padding:7px 14px;border-radius:var(--pill);transition:color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
+nav a:hover{color:var(--tx);background:rgba(255,255,255,.04)}
+nav a.nav-cta{color:var(--tx);border:1px solid var(--bd);background:var(--bg2)}
+nav a.nav-cta:hover{border-color:var(--ac);color:var(--ac)}
+.nav-dot{width:5px;height:5px;background:var(--gr);border-radius:50%;animation:blink 1.6s infinite;flex-shrink:0}
 
-/* HERO */
-.hero{text-align:center;padding:88px 24px 60px;position:relative;z-index:1}
-.hero-eye{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:5px 14px;border-radius:var(--r-pill);margin-bottom:24px;letter-spacing:.04em;opacity:0;transform:translateY(16px);animation:up var(--t-mod) var(--ease) .1s forwards}
-.hero-eye::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite}
-.hero-h1{font-size:clamp(38px,6vw,56px);font-weight:600;letter-spacing:-0.9px;line-height:1;color:var(--text);margin-bottom:20px;opacity:0;transform:translateY(20px);animation:up var(--t-mod) var(--ease) .2s forwards}
-.hero-h1 .ac{color:var(--accent)}
-.hero-p{font-size:clamp(15px,2vw,17px);color:var(--dim);max-width:540px;margin:0 auto 36px;line-height:1.65;font-weight:400;opacity:0;transform:translateY(16px);animation:up var(--t-mod) var(--ease) .3s forwards}
-.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:52px;opacity:0;animation:up var(--t-mod) var(--ease) .4s forwards}
-.btn-p{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#101010;font-size:14px;font-weight:600;padding:11px 22px;border-radius:var(--r-pill);border:none;cursor:pointer;text-decoration:none;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
-.btn-p:hover{background:var(--accent-h);box-shadow:0 0 24px var(--accent-glow);transform:translateY(-1px)}
-.btn-s{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--dim);font-size:14px;font-weight:500;padding:11px 22px;border-radius:var(--r-pill);border:1px solid var(--border-m);cursor:pointer;text-decoration:none;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.btn-s:hover{color:var(--text);border-color:rgba(255,255,255,.25)}
-.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;opacity:0;animation:up var(--t-mod) var(--ease) .5s forwards}
-.hstat{padding:20px 32px;text-align:center;border-right:1px solid var(--border-m)}
+/* ── HERO ── */
+.hero{text-align:center;padding:100px 24px 72px;position:relative;z-index:1;max-width:900px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--tx2);background:rgba(255,255,255,.03);border:1px solid var(--bd);padding:6px 16px;border-radius:var(--pill);margin-bottom:32px;letter-spacing:.04em;opacity:0}
+.hero-badge-dot{width:5px;height:5px;background:var(--gr);border-radius:50%;flex-shrink:0;animation:blink 1.6s infinite}
+.hero-h1{font-size:clamp(44px,6.5vw,64px);font-weight:500;letter-spacing:-1.5px;line-height:1.05;color:var(--tx);margin-bottom:24px;overflow:visible}
+.hero-h1 .word{display:inline-block;opacity:0;will-change:transform}
+.hero-h1 .accent{color:var(--ac)}
+.hero-p{font-size:17px;color:var(--tx2);max-width:520px;margin:0 auto 40px;line-height:1.65;font-weight:400;opacity:0}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:60px;opacity:0}
+/* Primary CTA — Osintly spec: #3a5bff bg, #fff text, 18px radius */
+.btn-primary{display:inline-flex;align-items:center;gap:9px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;padding:13px 28px;border-radius:18px;border:none;cursor:pointer;text-decoration:none;font-family:inherit;transition:background var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out),transform var(--fast) var(--ease-out);will-change:transform}
+.btn-primary:hover{background:var(--ac-h);box-shadow:var(--sh-ac);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+/* Secondary — Osintly spec: ghost, 11.2px radius */
+.btn-sec{display:inline-flex;align-items:center;gap:8px;background:rgba(32,32,32,.3);color:var(--tx2);font-size:14px;font-weight:500;padding:12px 22px;border-radius:var(--sm);border:1px solid var(--bd);cursor:pointer;text-decoration:none;font-family:inherit;transition:color var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
+.btn-sec:hover{color:var(--tx);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+/* Hero stats */
+.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;opacity:0;background:rgba(255,255,255,.015)}
+.hstat{padding:22px 36px;text-align:center;border-right:1px solid var(--bd2);flex:1;min-width:120px}
 .hstat:last-child{border-right:none}
-.hstat .num{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.75px;line-height:1}
-.hstat .lbl{font-size:12px;color:var(--subtle);margin-top:4px;letter-spacing:.04em}
-@keyframes up{to{opacity:1;transform:translateY(0) scale(1)}}
+.hstat .num{font-size:30px;font-weight:600;color:var(--tx);letter-spacing:-.75px;line-height:1}
+.hstat .lbl{font-size:11px;color:var(--tx3);margin-top:5px;letter-spacing:.06em;text-transform:uppercase}
 
-/* SCROLL REVEAL */
-.reveal{opacity:0;transform:translateY(24px);filter:blur(4px);transition:opacity var(--t-mod) var(--ease),transform var(--t-mod) var(--ease),filter var(--t-mod) var(--ease)}
-.reveal.vis{opacity:1;transform:translateY(0);filter:blur(0)}
-@media(prefers-reduced-motion:reduce){
-  .reveal{opacity:1;transform:none;filter:none;transition:none}
-  .hero-eye,.hero-h1,.hero-p,.hero-btns,.hero-stats{opacity:1;transform:none;animation:none}
-  .ld-fill{animation-duration:.1s}
-}
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity var(--mod) var(--ease-spring),transform var(--mod) var(--ease-spring),filter var(--mod) var(--ease-spring)}
+.reveal.vis{opacity:1;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.reveal,.hero-h1 .word,.hero-badge,.hero-p,.hero-actions,.hero-stats{opacity:1;transform:none;filter:none;animation:none;transition:none}}
 
-/* LAYOUT */
-.app{max-width:1360px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
-.grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+/* ── MAIN LAYOUT ── */
+.app{max-width:1200px;margin:0 auto;padding:0 28px 100px;position:relative;z-index:1}
+.scanner-grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.scanner-grid{grid-template-columns:1fr}}
 
-/* TABS */
-.scan-tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border-m);padding:4px;border-radius:var(--r-pill);margin-bottom:14px;overflow-x:auto}
-.stab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:var(--r-pill);cursor:pointer;color:var(--dim);font-size:11px;font-weight:500;letter-spacing:.04em;user-select:none;white-space:nowrap;transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.stab .ico{font-size:15px}
-.stab:hover{color:var(--text);background:rgba(255,255,255,.04)}
-.stab.active{background:var(--accent-bg);color:var(--text);border:1px solid var(--accent-border)}
+/* ── SCAN TABS ── */
+.scan-tabs{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--bd2);padding:4px;border-radius:var(--pill);margin-bottom:14px;overflow-x:auto}
+.stab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;border-radius:var(--pill);cursor:pointer;color:var(--tx3);font-size:10.5px;font-weight:500;letter-spacing:.05em;user-select:none;white-space:nowrap;transition:color var(--fast) var(--ease-out),background var(--fast) var(--ease-out);text-transform:uppercase}
+.stab .ico{font-size:16px}
+.stab:hover{color:var(--tx2);background:rgba(255,255,255,.03)}
+.stab.active{background:var(--ac-g2);color:var(--tx);border:1px solid rgba(58,91,255,.2)}
+/* Underline pill tab */
+.tab-line{height:2px;background:var(--ac);border-radius:var(--pill);position:absolute;bottom:4px;transition:left var(--base) var(--ease-spring),width var(--base) var(--ease-spring)}
 
-/* INPUT CARD */
-.icard{background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);padding:24px;position:sticky;top:76px;box-shadow:var(--shadow)}
-.card-ttl{font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+/* ── INPUT CARD — Osintly wf-window style ── */
+.icard{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);padding:24px;position:sticky;top:80px;box-shadow:var(--sh2)}
+.card-ttl{font-size:10.5px;font-weight:600;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
 .fg{margin-bottom:14px}
-.fl{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-bottom:7px}
-.fl small{font-weight:400;color:var(--subtle)}
-.fi{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--text);padding:10px 16px;border-radius:var(--r-pill);font-size:14px;font-family:inherit;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);outline:none}
-.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
-.fi::placeholder{color:var(--subtle)}
+.fl{display:block;font-size:12px;font-weight:500;color:var(--tx2);margin-bottom:7px}
+.fl small{font-weight:400;color:var(--tx3)}
+/* Input — Osintly spec: 0px radius textarea, 16px Geist */
+.fi{width:100%;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx);padding:11px 16px;border-radius:var(--sm);font-size:14px;font-family:inherit;transition:border-color var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out);outline:none}
+.fi:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-g)}
+.fi::placeholder{color:var(--tx3)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border-m);margin-top:2px}
-.tog-lbl{font-size:12px;color:var(--dim)}
-.tog{position:relative;width:38px;height:22px;cursor:pointer}
-.tog input{opacity:0;width:0;height:0}
-.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.05);border:1px solid var(--border-m);border-radius:var(--r-pill);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.tog-sl::before{content:'';position:absolute;width:16px;height:16px;background:var(--subtle);border-radius:50%;top:2px;left:2px;transition:transform var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
-.tog input:checked+.tog-sl{background:var(--accent-bg);border-color:var(--accent)}
-.tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--accent)}
-.btn-scan{width:100%;padding:13px;background:var(--accent);color:#101010;font-size:14px;font-weight:600;font-family:inherit;border:none;border-radius:var(--r-pill);cursor:pointer;margin-top:8px;transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
-.btn-scan:hover{background:var(--accent-h);box-shadow:0 0 20px var(--accent-glow);transform:translateY(-1px)}
-.btn-scan:active{transform:scale(.99)}
-.btn-scan:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-.ibox{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:var(--r-xs);padding:10px 14px;font-size:12px;color:var(--dim);margin-bottom:14px;line-height:1.5}
+/* Toggle — Osintly switch */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd2)}
+.tog-lbl{font-size:12px;color:var(--tx2)}
+.tog{position:relative;width:38px;height:22px;cursor:pointer;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:var(--pill);transition:background var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out)}
+.tog-sl::before{content:'';position:absolute;width:16px;height:16px;background:var(--tx3);border-radius:50%;top:2px;left:2px;transition:transform var(--fast) var(--ease-spring),background var(--fast) var(--ease-out)}
+.tog input:checked+.tog-sl{background:var(--ac-g2);border-color:var(--ac)}
+.tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--ac)}
+/* Scan button — primary Osintly style */
+.btn-scan{width:100%;padding:14px;background:var(--ac);color:#fff;font-size:14px;font-weight:600;font-family:inherit;border:none;border-radius:var(--sm);cursor:pointer;margin-top:10px;transition:background var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out),transform var(--fast) var(--ease-out);position:relative;overflow:hidden}
+.btn-scan::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background var(--fast) var(--ease-out)}
+.btn-scan:hover{background:var(--ac-h);box-shadow:var(--sh-ac)}
+.btn-scan:hover::after{background:rgba(255,255,255,.04)}
+.btn-scan:disabled{opacity:.45;cursor:not-allowed}
+.ibox{background:var(--ac-g2);border:1px solid rgba(58,91,255,.18);border-radius:var(--xs);padding:10px 14px;font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.55}
 .form-tab{display:none}.form-tab.active{display:block}
 
-/* CLI BOX */
-.cli-box{margin-top:14px;background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow)}
-.cli-ttl{font-size:11px;font-weight:600;color:var(--subtle);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
-.cli-cmd{background:rgba(255,255,255,.03);border:1px solid var(--border-m);border-radius:var(--r-xs);padding:10px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);cursor:pointer;margin-bottom:8px;transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.cli-cmd.g{color:var(--green)}
-.cli-cmd:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
-.cli-hint{font-size:11px;color:var(--subtle);margin-top:6px}
+/* ── CLI BOX ── */
+.cli-box{margin-top:14px;background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);padding:20px;box-shadow:var(--sh2)}
+.cli-ttl{font-size:10.5px;font-weight:600;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.cli-cmd{background:rgba(0,0,0,.4);border:1px solid var(--bd2);border-radius:var(--xs);padding:10px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12.5px;color:var(--ac);cursor:pointer;margin-bottom:8px;transition:background var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out);position:relative}
+.cli-cmd.g{color:var(--gr)}
+.cli-cmd:hover{background:rgba(58,91,255,.06);border-color:rgba(58,91,255,.25)}
+.cli-cmd::before{content:'$';margin-right:8px;color:var(--tx3)}
+.cli-hint{font-size:11px;color:var(--tx3);margin-top:6px}
 
-/* RESULTS CARD */
-.rcard{background:var(--bg2);border:1px solid var(--border-m);border-radius:var(--r-card);overflow:hidden;min-height:520px;box-shadow:var(--shadow)}
-.rtop{padding:16px 20px;border-bottom:1px solid var(--border-m);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-
-/* STAT BLOCKS — Osintly style */
+/* ── RESULTS PANEL — Osintly wf-window ── */
+.rcard{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;min-height:540px;box-shadow:rgba(0,0,0,.1) 1px 5.5px 12px 0px,rgba(0,0,0,.1) 1px 1px 2px -1px}
+.rtop{padding:16px 20px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Stat blocks — Osintly spec: radius 14.4px · pad 8px */
 .sblocks{display:flex;gap:8px;flex-wrap:wrap}
-.sblock{background:var(--bg3);border:1px solid var(--border-m);border-radius:14.4px;padding:8px 16px;text-align:center;min-width:72px;box-shadow:var(--shadow)}
-.sval{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-0.5px;line-height:1}
-.slbl{font-size:11px;color:var(--dim);margin-top:3px;font-weight:500}
+.sblock{background:var(--bg3);border:1px solid var(--bd2);border-radius:14.4px;padding:8px 16px;text-align:center;min-width:76px}
+.sval{font-size:24px;font-weight:700;color:var(--ac);letter-spacing:-.5px;line-height:1}
+.sval.g{color:var(--gr)}
+.slbl{font-size:10.5px;color:var(--tx2);margin-top:3px;font-weight:500;letter-spacing:.04em}
+.erow{display:flex;gap:5px}
+.btn-exp{padding:5px 12px;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx2);font-size:11px;font-family:inherit;border-radius:var(--pill);cursor:pointer;transition:color var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
+.btn-exp:hover{color:var(--tx);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+/* Progress bar */
+.prog-wrap{height:1.5px;background:rgba(255,255,255,.04)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--gr));width:0%;transition:width .3s var(--ease-std)}
 
-.erow{display:flex;gap:6px}
-.btn-exp{padding:5px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;transition:color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
-.btn-exp:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
-.prog-wrap{height:2px;background:rgba(255,255,255,.04)}
-.prog-fill{height:100%;background:var(--accent);width:0%;transition:width .3s var(--ease)}
-.fbar{padding:12px 20px;border-bottom:1px solid var(--border-m);display:flex;gap:8px;align-items:center}
-.sinp{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--border-m);color:var(--text);padding:8px 14px;border-radius:var(--r-pill);font-size:13px;font-family:inherit;outline:none;transition:border-color var(--t-fast) var(--ease)}
-.sinp:focus{border-color:var(--accent)}
-.sinp::placeholder{color:var(--subtle)}
-.cfilts{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
-.cbtn{padding:4px 12px;background:transparent;border:1px solid var(--border-m);color:var(--dim);font-size:11px;font-family:inherit;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;transition:all var(--t-fast) var(--ease)}
-.cbtn:hover,.cbtn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--text)}
+/* Search/filter bar */
+.fbar{padding:12px 20px;border-bottom:1px solid var(--bd2);display:none;gap:8px;align-items:center}
+.fbar.show{display:flex}
+.sinp{flex:1;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx);padding:8px 14px;border-radius:var(--pill);font-size:13px;font-family:inherit;outline:none;transition:border-color var(--fast) var(--ease-out)}
+.sinp:focus{border-color:var(--ac)}
+.sinp::placeholder{color:var(--tx3)}
+.cfilts{display:flex;gap:4px;overflow-x:auto;padding-bottom:1px}
+.cbtn{padding:4px 12px;background:transparent;border:1px solid var(--bd2);color:var(--tx2);font-size:11px;font-family:inherit;border-radius:var(--pill);cursor:pointer;white-space:nowrap;transition:all var(--fast) var(--ease-out);font-weight:500}
+.cbtn:hover,.cbtn.active{background:var(--gr-b);border-color:rgba(0,187,140,.3);color:var(--tx)}
 
-/* SECTION HEADING */
-.sh{padding:12px 20px 8px;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-.sh-count{background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;padding:1px 8px;border-radius:var(--r-pill)}
+/* Section heading */
+.sh{padding:12px 20px 8px;font-size:11px;font-weight:600;color:var(--tx2);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.sh-ct{background:var(--gr-b);border:1px solid rgba(0,187,140,.2);color:var(--gr);font-size:11px;padding:1px 8px;border-radius:var(--pill)}
 
-/* PLATFORM CARD GRID — Osintly logo wall */
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:4px 20px 20px}
-.pcard{position:relative;background:var(--bg3);border:1px solid var(--border-m);border-radius:var(--r-card);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
-.pcard:hover{border-color:rgba(0,187,140,.4);box-shadow:0 0 0 1px rgba(0,187,140,.12),var(--shadow)}
-.pcard.pnew{animation:pcardIn .3s var(--ease)}
-@keyframes pcardIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+/* ── PLATFORM CARD GRID — Osintly logo wall ── */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:4px 20px 20px}
+/* Card — Osintly wf-window: #181818, 22.4px radius, shadow */
+.pcard{position:relative;background:#181818;border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;cursor:pointer;box-shadow:var(--sh2);transition:border-color var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out);transform-style:preserve-3d;will-change:transform}
+.pcard:hover{border-color:rgba(0,187,140,.4);box-shadow:0 0 0 1px rgba(0,187,140,.12),var(--sh2)}
 .pcard-inner{padding:16px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
-.plogo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border-s);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.plogo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .pfav{width:100%;height:100%;object-fit:contain}
-.pfallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--accent)}
-.pname{font-size:12px;font-weight:500;color:var(--text);line-height:1.3;word-break:break-word}
-.pctag{font-size:10px;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:2px 7px;border-radius:var(--r-pill);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-/* Hover overlay — green fill with "View Profile" */
-.poverlay{position:absolute;inset:0;background:rgba(0,187,140,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;text-decoration:none;transition:opacity var(--t-fast) var(--ease);border-radius:var(--r-card)}
+.pfallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--gr)}
+.pname{font-size:12px;font-weight:500;color:var(--tx);line-height:1.3;word-break:break-word}
+.pctag{font-size:10px;font-weight:500;color:var(--gr);background:var(--gr-b);border:1px solid rgba(0,187,140,.18);padding:2px 7px;border-radius:var(--pill);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Hover overlay */
+.poverlay{position:absolute;inset:0;background:rgba(0,187,140,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;text-decoration:none;transition:opacity var(--fast) var(--ease-out);border-radius:var(--card)}
 .pcard:hover .poverlay{opacity:1}
 .pov-txt{color:#101010;font-size:12px;font-weight:700;letter-spacing:.02em}
 .pov-url{color:rgba(0,0,0,.55);font-size:10px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
 
-/* TABLE — for detailed data panels */
-.rtable{width:100%;border-collapse:collapse}
-.rtable th{background:rgba(255,255,255,.018);padding:9px 16px;text-align:left;font-size:10.5px;color:var(--subtle);font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border-m);position:sticky;top:0}
-.rtable td{padding:10px 16px;border-bottom:1px solid rgba(32,32,32,.7);font-size:13px;vertical-align:middle}
-.rtable tr:hover td{background:rgba(255,255,255,.02)}
-.rtable tr.rn td{animation:rslide .3s var(--ease)}
-@keyframes rslide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-.sname{font-weight:500;color:var(--text)}
-.surl{color:var(--accent);text-decoration:none;font-size:11.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.surl:hover{text-decoration:underline}
-.ctag{display:inline-block;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--r-pill);text-transform:capitalize}
-.ttag{font-size:11.5px;color:var(--subtle);font-variant-numeric:tabular-nums}
-.sfound{color:var(--accent);margin-right:5px}
-.btn-visit{display:inline-block;padding:3px 10px;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:11px;font-family:inherit;border-radius:var(--r-pill);text-decoration:none;white-space:nowrap;transition:background var(--t-fast) var(--ease)}
-.btn-visit:hover{background:rgba(0,187,140,.18)}
-
-/* IDLE / SCANNING */
-.idle{padding:72px 24px;text-align:center;color:var(--dim)}
-.idle .ico{font-size:44px;margin-bottom:20px;opacity:.35}
-.idle p{font-size:14px;line-height:1.65}
-.scng{padding:40px 24px 24px;text-align:center}
-.sanim{display:inline-block;width:40px;height:40px;border:2px solid var(--border-m);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin-bottom:16px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.sstat{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
-.ssub{font-size:12px;color:var(--dim)}
-
-/* TERMINAL */
-.term{background:rgba(0,0,0,.35);border:1px solid var(--border-m);border-radius:var(--r-xs);margin:0 20px 12px;padding:12px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:11.5px;max-height:120px;overflow-y:auto;line-height:1.75}
+/* ── SCAN RADAR ANIMATION ── */
+.scng{padding:48px 24px 24px;text-align:center}
+.radar{width:80px;height:80px;margin:0 auto 24px;position:relative;flex-shrink:0}
+.radar-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(58,91,255,.2)}
+.radar-ring:nth-child(2){inset:12px;border-color:rgba(58,91,255,.15)}
+.radar-ring:nth-child(3){inset:24px;border-color:rgba(58,91,255,.1)}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(58,91,255,.35) 0deg,rgba(58,91,255,.08) 60deg,transparent 60deg);animation:sweep 2.4s linear infinite}
+.radar-dot{position:absolute;width:4px;height:4px;background:var(--ac);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--ac)}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.sstat{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:5px}
+.ssub{font-size:12px;color:var(--tx2)}
+/* Terminal */
+.term{background:rgba(0,0,0,.5);border:1px solid var(--bd2);border-radius:var(--xs);margin:12px 20px;padding:12px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:11.5px;max-height:110px;overflow-y:auto;line-height:1.75}
 .term:empty{display:none}
-.t-found{color:var(--accent)}.t-notfound{color:rgba(239,68,68,.4)}.t-info{color:var(--accent)}.t-dim{color:var(--dim)}
+.t-found{color:var(--gr)}.t-notfound{color:rgba(239,68,68,.35)}.t-info{color:var(--ac)}.t-dim{color:var(--tx2)}
 
-/* INFO CARDS (email/phone/domain) */
-.icard2{background:rgba(255,255,255,.025);border:1px solid var(--border-m);border-radius:var(--r-xs);overflow:hidden;margin:0 20px 16px}
-.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(32,32,32,.6)}
+/* ── INFO CARDS (email/phone/domain) ── */
+.icard2{background:rgba(255,255,255,.018);border:1px solid var(--bd2);border-radius:var(--xs);overflow:hidden;margin:0 20px 16px}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(32,32,32,.7)}
 .irow:last-child{border:none}
-.irow .k{color:var(--dim);font-size:12px}
+.irow .k{color:var(--tx2);font-size:12px}
 .irow .v{font-weight:450;text-align:right;max-width:60%;word-break:break-all}
-.v.ok{color:var(--accent)}.v.warn{color:var(--yellow)}.v.bad{color:var(--red)}
-.chip{display:inline-block;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent);font-size:12px;padding:3px 10px;border-radius:var(--r-pill);margin:3px}
+.v.ok{color:var(--gr)}.v.warn{color:var(--yellow)}.v.bad{color:var(--red)}
+.chip{display:inline-block;background:var(--ac-g2);border:1px solid rgba(58,91,255,.2);color:var(--ac);font-size:12px;padding:3px 10px;border-radius:var(--pill);margin:3px}
 .chip.br{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);color:rgba(255,150,150,.9)}
-.dns-t{width:calc(100% - 40px);border-collapse:collapse;margin:0 20px 16px}
-.dns-t td{padding:7px 10px;font-size:12px;font-family:'Geist Mono','JetBrains Mono',monospace;border-bottom:1px solid rgba(32,32,32,.5)}
-.dns-t td:first-child{color:var(--accent);font-weight:600;width:70px}
+.dns-t{width:calc(100%-40px);border-collapse:collapse;margin:0 20px 16px}
+.dns-t td{padding:7px 10px;font-size:12px;font-family:'Geist Mono',monospace;border-bottom:1px solid rgba(32,32,32,.5)}
+.dns-t td:first-child{color:var(--ac);font-weight:600;width:70px}
 .mi{padding:10px 20px;border-bottom:1px solid rgba(32,32,32,.4)}
-.mu{color:var(--accent);text-decoration:none;font-size:11.5px}
-.mt{color:var(--dim);font-size:11px;margin-top:3px}
-.ep{display:block;font-size:12.5px;color:var(--text);padding:3px 0}
-.notice{margin:0 20px 16px;padding:10px 16px;background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.2);border-radius:var(--r-xs);font-size:12px;color:var(--yellow)}
-.notice.ok{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
-.notice.info{background:rgba(255,255,255,.03);border-color:var(--border-m);color:var(--dim)}
+.mu{color:var(--ac);text-decoration:none;font-size:11.5px}
+.mt{color:var(--tx2);font-size:11px;margin-top:3px}
+.ep{display:block;font-size:12.5px;color:var(--tx);padding:3px 0}
+.notice{margin:0 20px 16px;padding:10px 16px;background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.2);border-radius:var(--xs);font-size:12px;color:var(--yellow)}
+.notice.ok{background:var(--gr-b);border-color:rgba(0,187,140,.2);color:var(--gr)}
+.notice.info{background:rgba(255,255,255,.025);border-color:var(--bd2);color:var(--tx2)}
 
-/* TOAST */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--bg4);border:1px solid var(--border-m);color:var(--text);padding:10px 18px;border-radius:var(--r-pill);font-size:13px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:tin var(--t-base) var(--ease)}
+/* ── IDLE STATE ── */
+.idle{padding:80px 24px;text-align:center;color:var(--tx2)}
+.idle-icon{width:56px;height:56px;margin:0 auto 20px;opacity:.2}
+.idle-icon svg{width:100%;height:100%}
+.idle p{font-size:14px;line-height:1.65;color:var(--tx2)}
+.idle p span{color:var(--tx3)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:10px 18px;border-radius:var(--pill);font-size:13px;z-index:9999;box-shadow:var(--sh1);animation:tin var(--base) var(--ease-spring)}
 @keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* RESPONSIVE */
-@media(max-width:760px){.hero{padding:60px 20px 44px}.hero-stats{flex-direction:column;align-items:center}.hstat{border-right:none;border-bottom:1px solid var(--border-m);width:100%;max-width:240px}.hstat:last-child{border-bottom:none}.pgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
-@media(max-width:700px){.nav a.cta{display:none}}
-@media(max-width:640px){.app{padding:0 16px 60px}.icard,.rcard{border-radius:16px}}
-@media(max-width:600px){.rtable th:nth-child(4),.rtable td:nth-child(4){display:none}.hero-h1{letter-spacing:-.5px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}}
-@media(max-width:420px){header{padding:0 16px}.hero{padding:48px 16px 32px}.hero-h1{font-size:32px}.erow{display:none}.pgrid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:400px){.scan-tabs{gap:2px;padding:3px}.stab{padding:6px 4px;font-size:10px}}
+/* ── RESPONSIVE ── */
+@media(max-width:760px){.hero{padding:72px 20px 48px}.hero-stats{flex-direction:column;align-items:stretch}.hstat{border-right:none!important;border-bottom:1px solid var(--bd2)}.pgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+@media(max-width:700px){nav a.nav-cta{display:none}}
+@media(max-width:640px){.app{padding:0 16px 60px}.icard,.rcard{border-radius:16px}.hero-h1{letter-spacing:-.8px}}
+@media(max-width:600px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}}
+@media(max-width:420px){header{padding:0 16px}.hero{padding:52px 16px 32px}.erow{display:none}.pgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:400px){.scan-tabs{padding:3px;gap:2px}.stab{padding:7px 4px;font-size:9.5px}}
 </style>
 </head>
 <body>
 
-<div id="loader">
-  <div class="ld-logo">Nexus<b>OSINT</b></div>
-  <div class="ld-track"><div class="ld-fill"></div></div>
+<!-- LOADER -->
+<div id="ld">
+  <div class="ld-mark">
+    <div class="ld-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16" stroke="#3a5bff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".4"/>
+        <circle cx="18" cy="18" r="10" stroke="#3a5bff" stroke-width="1.5" stroke-dasharray="3 2" opacity=".6"/>
+        <circle cx="18" cy="18" r="4" fill="#3a5bff"/>
+        <circle cx="18" cy="18" r="2" fill="#00bb8c"/>
+      </svg>
+    </div>
+    <div class="ld-txt">Nexus<em>OSINT</em></div>
+  </div>
+  <div class="ld-bar"><div class="ld-prog"></div></div>
   <div class="ld-sub">Initializing intelligence engine</div>
 </div>
 
+<!-- BG MESH -->
+<div id="mesh">
+  <div class="mesh-blob mb1"></div>
+  <div class="mesh-blob mb2"></div>
+  <div class="mesh-blob mb3"></div>
+</div>
+<div id="grid-bg"></div>
+
+<!-- HEADER -->
 <header>
   <div class="hdr">
     <a href="/" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="12" stroke="#3a5bff" stroke-width="1.5" opacity=".4"/>
+          <circle cx="14" cy="14" r="7" stroke="#3a5bff" stroke-width="1.5" opacity=".7"/>
+          <circle cx="14" cy="14" r="2.5" fill="#3a5bff"/>
+          <line x1="14" y1="2" x2="14" y2="6" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="22" x2="14" y2="26" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2" y1="14" x2="6" y2="14" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="22" y1="14" x2="26" y2="14" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
       <span class="logo-name">Nexus<em>OSINT</em></span>
-      <span class="logo-tag">v1.0</span>
+      <span class="logo-badge">v1.0</span>
     </a>
-    <nav class="nav">
+    <nav>
+      <div class="nav-dot"></div>
       <a href="https://github.com/nexusosint/nexusosint" target="_blank">GitHub</a>
-      <a href="#install" class="cta">Install CLI</a>
+      <a href="#scanner" class="nav-cta">Start Scanning</a>
     </nav>
   </div>
 </header>
 
+<!-- HERO -->
 <section class="hero">
-  <div class="hero-eye">Open Source · Free Forever</div>
-  <h1 class="hero-h1">OSINT at<br><span class="ac">Machine Speed</span></h1>
-  <p class="hero-p">Hunt usernames across 500+ platforms. Investigate emails, phones, domains, and people — in seconds.</p>
-  <div class="hero-btns">
-    <a href="#scanner" class="btn-p">Start Scanning →</a>
-    <a href="https://github.com/nexusosint/nexusosint" target="_blank" class="btn-s">View on GitHub</a>
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Open Source · Free Forever · 500+ Platforms
   </div>
-  <div class="hero-stats">
-    <div class="hstat"><div class="num">500+</div><div class="lbl">Platforms</div></div>
-    <div class="hstat"><div class="num">5</div><div class="lbl">Scan Types</div></div>
-    <div class="hstat"><div class="num">&lt;15s</div><div class="lbl">Full Scan</div></div>
-    <div class="hstat"><div class="num">100%</div><div class="lbl">Free &amp; Open</div></div>
+  <h1 class="hero-h1" id="hero-h1">
+    <!-- Words split by JS for stagger animation -->
+  </h1>
+  <p class="hero-p" id="hero-p">Hunt usernames across 500+ platforms. Investigate emails, phones, domains, and people — in seconds.</p>
+  <div class="hero-actions">
+    <a href="#scanner" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Start Scanning
+    </a>
+    <a href="https://github.com/nexusosint/nexusosint" target="_blank" class="btn-sec">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      View Source
+    </a>
+  </div>
+  <div class="hero-stats" id="hero-stats">
+    <div class="hstat"><div class="num" id="hs-plat">0</div><div class="lbl">Platforms</div></div>
+    <div class="hstat"><div class="num" id="hs-types">0</div><div class="lbl">Scan Types</div></div>
+    <div class="hstat"><div class="num" id="hs-time">0s</div><div class="lbl">Avg Speed</div></div>
+    <div class="hstat"><div class="num" id="hs-free">100%</div><div class="lbl">Free & Open</div></div>
   </div>
 </section>
 
+<!-- SCANNER -->
 <div class="app" id="scanner">
-  <div class="grid reveal">
+  <div class="scanner-grid reveal">
 
     <!-- INPUT COLUMN -->
     <div>
@@ -319,14 +383,14 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-
           <div class="card-ttl">Phone Lookup</div>
           <div class="fg"><label class="fl">Phone Number</label><input class="fi" id="inp-phone" placeholder="+1 555 867 5309" autocomplete="off"></div>
           <div class="fg"><label class="fl">Country Hint (ISO)</label><input class="fi" id="inp-country" placeholder="US" value="US" maxlength="2" style="text-transform:uppercase"></div>
-          <div class="ibox">💡 Provides country, carrier, line type, and WhatsApp detection</div>
+          <div class="ibox">💡 Country · carrier · line type · WhatsApp detection</div>
           <button class="btn-scan" onclick="startScan('phone')">⚡ Lookup Phone</button>
         </div>
         <!-- Domain -->
         <div class="form-tab" id="form-domain">
           <div class="card-ttl">Domain Investigation</div>
           <div class="fg"><label class="fl">Domain or IP</label><input class="fi" id="inp-domain" placeholder="example.com or 8.8.8.8" autocomplete="off"></div>
-          <div class="ibox">💡 WHOIS · DNS records · SSL certs · Tech stack · Security headers</div>
+          <div class="ibox">💡 WHOIS · DNS · SSL · Tech stack · Security headers</div>
           <button class="btn-scan" onclick="startScan('domain')">⚡ Investigate Domain</button>
         </div>
         <!-- Person -->
@@ -340,11 +404,12 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-
         </div>
       </div>
 
+      <!-- CLI Box -->
       <div class="cli-box reveal" id="install">
         <div class="cli-ttl">Install CLI — Full 500+ Site Scan</div>
-        <div class="cli-cmd" onclick="copyText(this,'pip install nexusosint')">pip install nexusosint</div>
-        <div class="cli-cmd g" onclick="copyText(this,'nexus username johndoe')">nexus username johndoe</div>
-        <div class="cli-hint">Click commands to copy · Web version scans top 100 sites</div>
+        <div class="cli-cmd" onclick="copyText('pip install nexusosint')">pip install nexusosint</div>
+        <div class="cli-cmd g" onclick="copyText('nexus username johndoe')">nexus username johndoe</div>
+        <div class="cli-hint">Click to copy · Web version scans top 100 sites</div>
       </div>
     </div>
 
@@ -353,8 +418,8 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-
       <div class="rtop">
         <div class="sblocks">
           <div class="sblock"><div class="sval" id="cnt-found">0</div><div class="slbl">Found</div></div>
-          <div class="sblock"><div class="sval" id="cnt-scanned" style="color:var(--dim)">0</div><div class="slbl">Scanned</div></div>
-          <div class="sblock"><div class="sval" id="cnt-time" style="color:var(--dim)">0.0s</div><div class="slbl">Time</div></div>
+          <div class="sblock"><div class="sval" style="color:var(--tx2)" id="cnt-scanned">0</div><div class="slbl">Scanned</div></div>
+          <div class="sblock"><div class="sval" style="color:var(--tx2)" id="cnt-time">0.0s</div><div class="slbl">Time</div></div>
         </div>
         <div class="erow">
           <button class="btn-exp" onclick="exportJSON()">↓ JSON</button>
@@ -364,69 +429,250 @@ header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.88);backdrop-
       </div>
       <div class="prog-wrap"><div class="prog-fill" id="progress-bar"></div></div>
 
+      <!-- Filter bar (shown when results arrive) -->
+      <div class="fbar" id="search-bar">
+        <input class="sinp" id="search-inp" placeholder="Filter results..." oninput="filterGrid()">
+        <div class="cfilts" id="cat-filter"></div>
+      </div>
+
       <div id="results-content">
         <div class="idle">
-          <div class="ico">🔍</div>
-          <p>Enter a target above and hit scan.<br><span style="color:var(--subtle);font-size:13px">Supports usernames, emails, phones, domains, and people.</span></p>
+          <div class="idle-icon">
+            <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <circle cx="28" cy="28" r="14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="28" cy="28" r="4" fill="currentColor" opacity=".5"/>
+            </svg>
+          </div>
+          <p>Enter a target above and hit scan.<br><span>Supports usernames, emails, phones, domains &amp; people.</span></p>
         </div>
       </div>
+
+      <!-- Platform grid (outside results-content so it persists) -->
+      <div class="pgrid" id="platform-grid" style="display:none"></div>
     </div>
 
   </div>
 </div>
 
 <script>
-const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-const WS_BASE = `ws://${location.host}`;
-const API_BASE = '';
+/* ═══════════════════════════════════════════════════════════
+   ANIME.JS ENTRANCE ORCHESTRATION
+   ═══════════════════════════════════════════════════════════ */
 
-let currentTab = 'username';
-let scanResults = [];
-let scanTarget = '';
-let scanType = '';
-let scanStartTime = 0;
-let scanning = false;
-let timerInterval = null;
-let totalSites = 0;
-let ws = null;
+// Split hero h1 into animated words
+const H1_TEXT = 'OSINT at Machine Speed';
+const h1El = document.getElementById('hero-h1');
+h1El.innerHTML = H1_TEXT.split(' ').map((w, i) =>
+  `<span class="word"${w === 'Machine' || w === 'Speed' ? ' style="color:var(--ac)"' : ''}>${w}</span>`
+).join(' ');
 
-// Scroll reveal
-const ro = new IntersectionObserver(
-  es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); ro.unobserve(e.target); } }),
-  { threshold: 0.15 }
-);
+// Loader entrance
+const ldMark = document.querySelector('.ld-mark');
+const ldBar = document.querySelector('.ld-bar');
+const ldSub = document.querySelector('.ld-sub');
+
+anime.timeline({ easing: 'spring(1, 80, 10, 0)' })
+  .add({ targets: ldMark, opacity: [0, 1], translateY: [-16, 0], duration: 500 })
+  .add({ targets: ldBar, opacity: [0, 1], duration: 300 }, '-=200')
+  .add({ targets: ldSub, opacity: [0, .5], duration: 300 }, '-=100');
+
+// Hide loader + run hero entrance
+function runHeroEntrance() {
+  document.getElementById('ld').classList.add('out');
+
+  const heroTl = anime.timeline({ easing: 'cubicBezier(0.22, 1, 0.36, 1)' });
+  heroTl
+    .add({
+      targets: '.hero-badge',
+      opacity: [0, 1],
+      translateY: [-12, 0],
+      duration: 500
+    })
+    .add({
+      targets: '.hero-h1 .word',
+      opacity: [0, 1],
+      translateY: [32, 0],
+      filter: ['blur(8px)', 'blur(0px)'],
+      delay: anime.stagger(70, { easing: 'easeOutQuad' }),
+      duration: 700
+    }, '-=300')
+    .add({
+      targets: '#hero-p',
+      opacity: [0, 1],
+      translateY: [16, 0],
+      duration: 500
+    }, '-=400')
+    .add({
+      targets: '.hero-actions',
+      opacity: [0, 1],
+      translateY: [12, 0],
+      duration: 400
+    }, '-=300')
+    .add({
+      targets: '#hero-stats',
+      opacity: [0, 1],
+      translateY: [20, 0],
+      duration: 400
+    }, '-=200')
+    .add({
+      targets: '#hero-stats .hstat',
+      opacity: [0, 1],
+      translateY: [12, 0],
+      delay: anime.stagger(60),
+      duration: 300
+    }, '-=250');
+
+  // Animate hero stat numbers
+  setTimeout(() => {
+    animateNumber('hs-plat', 500, '500+');
+    animateNumber('hs-types', 5, '5');
+    animateNumber('hs-time', 15, '<15s');
+  }, 900);
+
+  // Animate mesh blobs
+  anime({
+    targets: '.mesh-blob',
+    scale: [0.8, 1],
+    opacity: [0, 0.06],
+    duration: 2000,
+    delay: anime.stagger(200),
+    easing: 'easeOutSine'
+  });
+
+  // Mesh float loop
+  anime({
+    targets: '.mb1',
+    translateX: [-20, 20],
+    translateY: [-15, 15],
+    duration: 8000,
+    direction: 'alternate',
+    loop: true,
+    easing: 'easeInOutSine'
+  });
+  anime({
+    targets: '.mb2',
+    translateX: [20, -20],
+    translateY: [10, -20],
+    duration: 10000,
+    direction: 'alternate',
+    loop: true,
+    easing: 'easeInOutSine'
+  });
+  anime({
+    targets: '.mb3',
+    translateX: [-10, 10],
+    translateY: [-10, 10],
+    duration: 6000,
+    direction: 'alternate',
+    loop: true,
+    easing: 'easeInOutSine'
+  });
+}
+
+function animateNumber(id, to, finalStr) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const obj = { val: 0 };
+  anime({
+    targets: obj,
+    val: to,
+    round: 1,
+    duration: 1200,
+    easing: 'easeOutExpo',
+    update: () => { el.textContent = Math.floor(obj.val); },
+    complete: () => { el.textContent = finalStr; }
+  });
+}
+
+window.addEventListener('load', () => setTimeout(runHeroEntrance, 1600));
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════════════════════════ */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('vis');
+      ro.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
 document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
 
-// Tabs
+/* ═══════════════════════════════════════════════════════════
+   3D TILT ON PLATFORM CARDS
+   ═══════════════════════════════════════════════════════════ */
+function addTilt(card) {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const mx = (e.clientX - cx) / (r.width / 2);
+    const my = (e.clientY - cy) / (r.height / 2);
+    card.style.transform = `perspective(360px) rotateX(${-my * 7}deg) rotateY(${mx * 7}deg) translateZ(4px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    anime({ targets: card, rotateX: 0, rotateY: 0, translateZ: 0, duration: 500, easing: 'spring(1, 70, 12, 0)' });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOUSE PARALLAX ON HERO MESH
+   ═══════════════════════════════════════════════════════════ */
+document.addEventListener('mousemove', e => {
+  const mx = (e.clientX / window.innerWidth - 0.5) * 2;
+  const my = (e.clientY / window.innerHeight - 0.5) * 2;
+  document.querySelector('.mb1').style.transform = `translate(${mx*20}px, ${my*15}px)`;
+  document.querySelector('.mb2').style.transform = `translate(${-mx*18}px, ${-my*12}px)`;
+  document.querySelector('.mb3').style.transform = `translate(${mx*8}px, ${my*8}px)`;
+});
+
+/* ═══════════════════════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════════════════════ */
+const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const WS_BASE = `ws://${location.host}`;
+let currentTab = 'username', scanResults = [], scanTarget = '', scanType = '';
+let scanStartTime = 0, scanning = false, timerInterval = null, totalSites = 0, ws = null;
+const knownCats = new Set();
+
 document.querySelectorAll('.stab').forEach(t => {
   t.addEventListener('click', () => {
     if (scanning) return;
     document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
     document.querySelectorAll('.form-tab').forEach(x => x.classList.remove('active'));
     t.classList.add('active');
-    const tab = t.dataset.tab;
-    currentTab = tab;
-    document.getElementById(`form-${tab}`).classList.add('active');
+    currentTab = t.dataset.tab;
+    document.getElementById(`form-${currentTab}`).classList.add('active');
+    anime({ targets: t, scale: [.95, 1], duration: 300, easing: 'spring(1, 80, 15, 0)' });
   });
 });
-
 document.querySelectorAll('.fi').forEach(inp => {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') startScan(currentTab); });
 });
 
+/* ═══════════════════════════════════════════════════════════
+   SCAN ENGINE
+   ═══════════════════════════════════════════════════════════ */
 function startScan(type) {
   if (scanning) { stopScan(); return; }
-  scanType = type; scanResults = [];
-  updateStats(0, 0, 0); setProgress(0); clearTerminal(); showScanning();
+  scanType = type; scanResults = []; knownCats.clear();
+  updateCounters(0, 0, 0); setProgress(0); showScanning();
+
   const params = getParams(type);
   if (!params) return;
   scanTarget = params.target; scanStartTime = Date.now(); scanning = true;
-  document.getElementById('btn-username').textContent = '⏹ Stop Scan';
-  document.querySelectorAll('.btn-scan').forEach(b => { b.textContent = b.textContent.includes('Stop') ? b.textContent : '⏹ Stop'; });
+
+  document.querySelectorAll('.btn-scan').forEach(b => {
+    b.textContent = '⏹ Stop Scan';
+    anime({ targets: b, scale: [.97, 1], duration: 300, easing: 'spring(1, 80, 15, 0)' });
+  });
   timerInterval = setInterval(() => {
     if (!scanning) return;
     document.getElementById('cnt-time').textContent = ((Date.now() - scanStartTime) / 1000).toFixed(1) + 's';
   }, 100);
+
   if (type === 'username') { isLocal ? wsUsernameScan(params) : apiUsernameScan(params); }
   else { isLocal ? wsGenericScan(type, params) : apiGenericScan(type, params); }
 }
@@ -435,13 +681,14 @@ function stopScan() {
   scanning = false;
   if (ws) { ws.close(); ws = null; }
   clearInterval(timerInterval); resetBtns(); termLog('⏹ Scan stopped', 'dim');
+  document.querySelector('.radar')?.remove();
 }
 
 function resetBtns() {
   document.getElementById('btn-username').textContent = '⚡ Hunt Username';
   document.querySelectorAll('.btn-scan').forEach(b => {
-    b.textContent = b.textContent.replace('⏹ Stop', '⚡ Scan');
-    if (!b.textContent.startsWith('⚡')) b.textContent = '⚡ ' + b.textContent.replace(/^[^\s]+\s/, '');
+    if (!b.textContent.startsWith('⚡')) b.textContent = '⚡ ' + b.textContent.replace(/^[^\s]+\s*/, '');
+    if (b.textContent === '⚡ ') b.textContent = '⚡ Scan';
   });
 }
 
@@ -474,7 +721,7 @@ function getParams(type) {
   return null;
 }
 
-// --- WEBSOCKET ---
+/* WebSocket */
 function wsUsernameScan(params) {
   ws = new WebSocket(`${WS_BASE}/ws/username`);
   ws.onopen = () => ws.send(JSON.stringify(params));
@@ -493,12 +740,12 @@ function wsGenericScan(type, params) {
   ws.onerror = () => { toast('WebSocket error'); scanDone(); };
 }
 
-// --- FETCH API (VERCEL) ---
+/* Vercel API */
 async function apiUsernameScan(params) {
   try {
     const qs = new URLSearchParams({ q: params.username, nsfw: params.nsfw ? '1' : '0' });
     if (params.categories) qs.set('categories', params.categories);
-    const response = await fetch(`${API_BASE}/api/username?${qs}`);
+    const response = await fetch(`/api/username?${qs}`);
     if (!response.ok) throw new Error(response.statusText);
     const isStream = response.headers.get('content-type')?.includes('text/event-stream');
     if (isStream) {
@@ -520,7 +767,7 @@ async function apiUsernameScan(params) {
       if (data.results) {
         totalSites = data.total;
         for (let i = 0; i < data.results.length; i++) {
-          await new Promise(r => setTimeout(r, 12));
+          await new Promise(r => setTimeout(r, 10));
           handleUsernameMsg({ type: 'result', ...data.results[i], scanned: i + 1, total: data.total });
         }
       }
@@ -530,18 +777,19 @@ async function apiUsernameScan(params) {
 }
 async function apiGenericScan(type, params) {
   try {
-    const response = await fetch(`${API_BASE}/api/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
+    const response = await fetch(`/api/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
     if (!response.ok) throw new Error(response.statusText);
     const data = await response.json();
     handleGenericResult(type, data.result || data);
   } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
 }
 
-// --- HANDLERS ---
+/* Handlers */
 function handleUsernameMsg(msg) {
   if (msg.type === 'total') {
     totalSites = msg.total;
-    termLog(`🎯 Scanning ${msg.total} platforms for "${scanTarget}"...`, 'info');
+    updateScanStatus(`Scanning ${msg.total} platforms for "${scanTarget}"...`);
+    termLog(`🎯 Scanning ${msg.total} platforms...`, 'info');
   } else if (msg.type === 'result') {
     const scanned = msg.scanned || 0;
     const total = msg.total || totalSites || 100;
@@ -549,9 +797,11 @@ function handleUsernameMsg(msg) {
     document.getElementById('cnt-scanned').textContent = scanned;
     if (msg.status === 'FOUND') {
       scanResults.push(msg);
-      document.getElementById('cnt-found').textContent = scanResults.length;
+      const found = scanResults.length;
+      animateStatTo('cnt-found', found);
       termLog(`✓ ${msg.site} → ${msg.url}`, 'found');
       addPlatformCard(msg, true);
+      if (found === 1) showResultsUI();
     }
   } else if (msg.type === 'done') {
     setProgress(100);
@@ -566,6 +816,7 @@ function handleUsernameMsg(msg) {
 
 function handleGenericResult(type, result) {
   clearTerminal();
+  document.getElementById('platform-grid').style.display = 'none';
   const content = document.getElementById('results-content');
   content.innerHTML = '';
   if (type === 'email') renderEmailResult(result, content);
@@ -573,70 +824,215 @@ function handleGenericResult(type, result) {
   else if (type === 'domain') renderDomainResult(result, content);
   else if (type === 'person') renderPersonResult(result, content);
   scanDone();
+  anime({ targets: content.children, opacity: [0, 1], translateY: [12, 0], delay: anime.stagger(50), duration: 400, easing: 'easeOutCubic' });
 }
 
-// --- RENDER ---
+/* ═══════════════════════════════════════════════════════════
+   PLATFORM GRID
+   ═══════════════════════════════════════════════════════════ */
+function showScanning() {
+  document.getElementById('search-bar').classList.remove('show');
+  const grid = document.getElementById('platform-grid');
+  grid.style.display = 'none';
+  grid.innerHTML = '';
+
+  document.getElementById('results-content').innerHTML = `
+    <div class="scng">
+      <div class="radar">
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-ring"></div>
+        <div class="radar-sweep"></div>
+        <div class="radar-dot"></div>
+      </div>
+      <div class="sstat" id="scan-status">Connecting...</div>
+      <div class="ssub" id="scan-sub">Preparing scan for "${escHtml(scanTarget)}"</div>
+    </div>
+    <div class="term" id="terminal"></div>`;
+
+  anime({ targets: '.radar', scale: [0, 1], opacity: [0, 1], duration: 600, easing: 'spring(1, 80, 10, 0)' });
+}
+
+function showResultsUI() {
+  document.getElementById('search-bar').classList.add('show');
+  const grid = document.getElementById('platform-grid');
+  grid.style.display = 'grid';
+  document.getElementById('results-content').innerHTML = `
+    <div id="sh-heading" class="sh">Registered Accounts <span class="sh-ct" id="sh-count">0</span></div>
+    <div class="term" id="terminal"></div>`;
+}
+
+function updateScanStatus(msg) {
+  const el = document.getElementById('scan-status');
+  if (el) el.textContent = msg;
+  const sub = document.getElementById('scan-sub');
+  if (sub) {
+    const found = scanResults.length;
+    const scanned = parseInt(document.getElementById('cnt-scanned').textContent) || 0;
+    sub.textContent = `${found} found · ${scanned} scanned`;
+  }
+  const shCount = document.getElementById('sh-count');
+  if (shCount) shCount.textContent = scanResults.length;
+}
+
+function extractDomain(url) {
+  try { return new URL(url).hostname; } catch { return url; }
+}
+
+function addPlatformCard(r, animate) {
+  const grid = document.getElementById('platform-grid');
+  if (!grid) return;
+
+  const domain = extractDomain(r.url);
+  const letter = (r.site || '?')[0].toUpperCase();
+
+  const card = document.createElement('div');
+  card.className = 'pcard';
+  card.dataset.site = r.site?.toLowerCase() || '';
+  card.dataset.cat = r.category?.toLowerCase() || '';
+  card.style.opacity = '0';
+
+  card.innerHTML = `
+    <div class="pcard-inner">
+      <div class="plogo">
+        <img src="https://www.google.com/s2/favicons?sz=64&domain=${domain}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="pfallback" style="display:none">${letter}</div>
+      </div>
+      <div class="pname">${escHtml(r.site || '')}</div>
+      <div class="pctag">${escHtml(r.category || 'unknown')}</div>
+    </div>
+    <a href="${escHtml(r.url)}" target="_blank" rel="noopener" class="poverlay">
+      <span class="pov-txt">View Profile →</span>
+      <span class="pov-url">${escHtml(domain)}</span>
+    </a>`;
+
+  grid.appendChild(card);
+  addTilt(card);
+
+  if (animate) {
+    anime({
+      targets: card,
+      opacity: [0, 1],
+      scale: [0.82, 1],
+      translateY: [16, 0],
+      duration: 380,
+      easing: 'spring(1, 70, 14, 0)'
+    });
+  }
+
+  updateCatFilters(r.category);
+  updateScanStatus(`Scanning "${scanTarget}"...`);
+}
+
+function showNoResults() {
+  const grid = document.getElementById('platform-grid');
+  if (grid) {
+    grid.style.display = 'block';
+    grid.innerHTML = `<div style="text-align:center;padding:36px 20px;color:var(--tx2)">No accounts found for "<strong>${escHtml(scanTarget)}</strong>"</div>`;
+  }
+}
+
+function animateStatTo(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  anime({
+    targets: { n: parseInt(el.textContent) || 0 },
+    n: val,
+    round: 1,
+    duration: 400,
+    easing: 'easeOutQuart',
+    update: (anim) => { el.textContent = anim.animations[0].currentValue; }
+  });
+}
+
+function filterGrid() {
+  const q = document.getElementById('search-inp')?.value.toLowerCase() || '';
+  const activeCat = document.querySelector('.cbtn.active')?.dataset.cat || 'all';
+  document.querySelectorAll('.pcard').forEach(card => {
+    const mq = !q || card.dataset.site?.includes(q);
+    const mc = activeCat === 'all' || card.dataset.cat === activeCat;
+    card.style.display = mq && mc ? '' : 'none';
+  });
+}
+
+function updateCatFilters(cat) {
+  if (!cat || knownCats.has(cat)) return;
+  knownCats.add(cat);
+  const bar = document.getElementById('cat-filter');
+  if (!bar) return;
+  if (bar.children.length === 0) {
+    const all = document.createElement('button');
+    all.className = 'cbtn active'; all.dataset.cat = 'all'; all.textContent = 'All';
+    all.onclick = () => { document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active')); all.classList.add('active'); filterGrid(); };
+    bar.appendChild(all);
+  }
+  const btn = document.createElement('button');
+  btn.className = 'cbtn'; btn.dataset.cat = cat; btn.textContent = cat;
+  btn.onclick = () => { document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); filterGrid(); };
+  bar.appendChild(btn);
+  anime({ targets: btn, opacity: [0, 1], scale: [.8, 1], duration: 250, easing: 'spring(1, 80, 15, 0)' });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER RESULTS
+   ═══════════════════════════════════════════════════════════ */
 function renderEmailResult(r, el) {
   const pc = r.social_profiles?.length || 0;
   const bc = r.breaches?.length || 0;
-  document.getElementById('cnt-found').textContent = pc;
+  animateStatTo('cnt-found', pc);
   document.getElementById('cnt-scanned').textContent = pc + bc;
 
   const profileGrid = pc > 0 ? (() => {
-    const cards = (r.social_profiles || []).sort((a,b)=>(a.category||'').localeCompare(b.category||'')).map(p => {
-      const dom = extractDomain(p.url);
-      const letter = (p.site_name||'?')[0].toUpperCase();
-      return `<div class="pcard">
+    return `<div class="pgrid" style="padding:4px 20px 20px">${(r.social_profiles||[]).sort((a,b)=>(a.category||'').localeCompare(b.category||'')).map(p => {
+      const dom = extractDomain(p.url), letter = (p.site_name||'?')[0].toUpperCase();
+      return `<div class="pcard" style="cursor:default" data-site="${escHtml(p.site_name||'').toLowerCase()}">
         <div class="pcard-inner">
-          <div class="plogo">
-            <img src="https://www.google.com/s2/favicons?sz=64&domain=${dom}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-            <div class="pfallback" style="display:none">${letter}</div>
-          </div>
+          <div class="plogo"><img src="https://www.google.com/s2/favicons?sz=64&domain=${dom}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="pfallback" style="display:none">${letter}</div></div>
           <div class="pname">${escHtml(p.site_name)}</div>
           <div class="pctag">${escHtml(p.category||'unknown')}</div>
         </div>
-        <a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="poverlay">
-          <span class="pov-txt">View Profile →</span>
-          <span class="pov-url">${escHtml(dom)}</span>
-        </a>
+        <a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="poverlay"><span class="pov-txt">View Profile →</span><span class="pov-url">${escHtml(dom)}</span></a>
       </div>`;
-    }).join('');
-    return `<div class="pgrid">${cards}</div>`;
+    }).join('')}</div>`;
   })() : `<div class="notice info" style="margin:0 20px 16px">No social profiles found on the top platforms for this username.</div>`;
 
   el.innerHTML = `
     <div style="display:flex;gap:8px;padding:14px 20px 8px;flex-wrap:wrap">
-      <div class="sblock" style="min-width:auto"><div class="sval">${pc}</div><div class="slbl">Platforms</div></div>
-      <div class="sblock" style="min-width:auto"><div class="sval" style="color:${bc>0?'var(--red)':'var(--accent)'}">${bc}</div><div class="slbl">Breaches</div></div>
+      <div class="sblock" style="min-width:auto"><div class="sval g">${pc}</div><div class="slbl">Platforms</div></div>
+      <div class="sblock" style="min-width:auto"><div class="sval" style="color:${bc>0?'var(--red)':'var(--tx2)'}">${bc}</div><div class="slbl">Breaches</div></div>
     </div>
     <div class="sh">Email Analysis</div>
     <div class="icard2">
       ${ir('Email',r.email)}
-      ${ir('Valid Format',r.valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
+      ${ir('Valid',r.valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
       ${ir('Domain',r.domain||'-')}
       ${ir('Provider',r.provider||'-')}
       ${ir('Free Provider',r.free_provider?'<span class="warn">Yes</span>':'No',true)}
       ${ir('Disposable',r.disposable?'<span class="bad">⚠ Yes</span>':'No',true)}
-      ${ir('Gravatar',r.gravatar_url?`<a href="${r.gravatar_url}" target="_blank" class="ok">✓ Found</a>`:'<span style="color:var(--subtle)">Not found</span>',true)}
+      ${ir('Gravatar',r.gravatar_url?`<a href="${r.gravatar_url}" target="_blank" class="ok">✓ Found</a>`:'<span style="color:var(--tx3)">Not found</span>',true)}
     </div>
     ${r.associated_usernames?.length?`<div class="sh">Possible Usernames</div><div style="padding:0 20px 12px">${r.associated_usernames.map(u=>`<span class="chip">${escHtml(u)}</span>`).join('')}</div>`:''}
-    ${pc>0?`<div class="sh">Registered Accounts <span class="sh-count">${pc}</span></div>${profileGrid}`:`<div class="sh">Registered Accounts</div>${profileGrid}`}
-    ${bc>0?`<div class="sh">Data Breaches <span class="sh-count" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red)">${bc}</span></div><div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="chip br">${escHtml(b.name)}</span>`).join('')}</div>`:`<div class="notice ok" style="margin:0 20px 16px">✓ No known data breaches found (via XposedOrNot)</div>`}`;
+    ${pc>0?`<div class="sh">Registered Accounts <span class="sh-ct">${pc}</span></div>${profileGrid}`:`<div class="sh">Registered Accounts</div>${profileGrid}`}
+    ${bc>0?`<div class="sh">Data Breaches <span class="sh-ct" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red)">${bc}</span></div><div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="chip br">${escHtml(b.name)}</span>`).join('')}</div>`:`<div class="notice ok" style="margin:0 20px 16px">✓ No known data breaches found (via XposedOrNot)</div>`}`;
+
+  setTimeout(() => el.querySelectorAll('.pcard').forEach(c => addTilt(c)), 100);
 }
 
 function renderPhoneResult(r, el) {
+  animateStatTo('cnt-found', r.is_valid ? 1 : 0);
   el.innerHTML = `<div class="sh">Phone Analysis</div><div class="icard2">
     ${ir('Number',r.number)}${ir('Valid',r.is_valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
     ${ir('E.164',r.formatted_e164||'-')}${ir('National',r.formatted_national||'-')}${ir('International',r.formatted_international||'-')}
     ${ir('Country',r.country_name?`${r.country_name} (${r.country_code})`:r.country_code||'-')}
     ${ir('Region',r.region||'-')}${ir('Carrier',r.carrier||'Unknown')}${ir('Line Type',r.line_type||'-')}
-    ${ir('WhatsApp',r.whatsapp===true?'<span class="ok">✓ Found</span>':r.whatsapp===false?'<span class="bad">Not found</span>':'<span style="color:var(--subtle)">Not checked</span>',true)}
+    ${ir('WhatsApp',r.whatsapp===true?'<span class="ok">✓ Found</span>':r.whatsapp===false?'<span class="bad">Not found</span>':'<span style="color:var(--tx3)">Not checked</span>',true)}
   </div>`;
 }
 
 function renderDomainResult(r, el) {
-  const drows = (r.dns_records||[]).map(d=>`<tr><td>${d.record_type}</td><td>${escHtml(d.value?.slice(0,80))}</td><td style="color:var(--subtle)">${d.ttl}s</td></tr>`).join('');
+  const drows = (r.dns_records||[]).map(d=>`<tr><td>${d.record_type}</td><td>${escHtml(d.value?.slice(0,80))}</td><td style="color:var(--tx3)">${d.ttl}s</td></tr>`).join('');
   const tech = (r.technologies||[]).map(t=>`<span class="chip">${escHtml(t)}</span>`).join('');
+  animateStatTo('cnt-found', (r.dns_records||[]).length);
   el.innerHTML = `<div class="sh">Domain Analysis</div><div class="icard2">
     ${ir('Domain',r.domain)}${ir('IP Address',r.ip_address||'<span class="bad">Unresolvable</span>',true)}
     ${ir('Country',r.country||'-')}${ir('Organization',r.org||'-')}${ir('Registrar',r.registrar||'-')}
@@ -652,7 +1048,7 @@ function renderPersonResult(r, el) {
   const emails = (r.email_patterns||[]).slice(0,10).map(e=>`<span class="ep">${escHtml(e)}</span>`).join('');
   const mentions = (r.web_mentions||[]).map(m=>`<div class="mi"><a href="${m.url}" target="_blank" class="mu">${escHtml(m.url?.slice(0,70))}</a><div class="mt">${escHtml(m.text?.slice(0,100))}</div></div>`).join('');
   el.innerHTML = `<div class="sh">Person Search: ${escHtml(r.name)}</div>
-    ${r.location?`<div style="padding:4px 20px;font-size:12px;color:var(--dim)">📍 ${escHtml(r.location)}</div>`:''}
+    ${r.location?`<div style="padding:4px 20px;font-size:12px;color:var(--tx2)">📍 ${escHtml(r.location)}</div>`:''}
     ${emails?`<div class="sh">Possible Email Addresses</div><div style="padding:0 20px 12px;font-family:monospace">${emails}</div>`:''}
     ${mentions?`<div class="sh">Web Mentions</div>${mentions}`:'<div class="notice info" style="margin:0 20px 16px">No web mentions found in this search.</div>'}`;
 }
@@ -661,107 +1057,23 @@ function ir(key, val, raw=false) {
   return `<div class="irow"><span class="k">${key}</span><span class="v">${raw?val:escHtml(String(val||''))}</span></div>`;
 }
 
-// --- PLATFORM GRID (username scan results) ---
-function showScanning() {
-  document.getElementById('results-content').innerHTML = `
-    <div class="scng">
-      <div class="sanim"></div>
-      <div class="sstat" id="scan-status">Connecting...</div>
-      <div class="ssub" id="scan-sub">0 found · 0 scanned</div>
-    </div>
-    <div class="term" id="terminal"></div>
-    <div class="fbar" id="search-bar" style="display:none">
-      <input class="sinp" id="search-inp" placeholder="Filter results..." oninput="filterGrid()">
-      <div class="cfilts" id="cat-filter"></div>
-    </div>
-    <div class="sh" id="results-heading" style="display:none">Registered Accounts</div>
-    <div class="pgrid" id="platform-grid"></div>`;
+/* ═══════════════════════════════════════════════════════════
+   UTILS
+   ═══════════════════════════════════════════════════════════ */
+function scanDone() {
+  scanning = false; clearInterval(timerInterval); resetBtns();
+  document.querySelector('.radar')?.remove();
+  const shCount = document.getElementById('sh-count');
+  if (shCount) shCount.textContent = scanResults.length;
+  setProgress(100);
+  anime({ targets: '#progress-bar', opacity: [1, 0], duration: 1200, delay: 1000, easing: 'easeOutSine' });
 }
-
-function extractDomain(url) {
-  try { return new URL(url).hostname; } catch { return url; }
+function setProgress(pct) { document.getElementById('progress-bar').style.width = pct + '%'; }
+function updateCounters(found, scanned, t) {
+  document.getElementById('cnt-found').textContent = found;
+  document.getElementById('cnt-scanned').textContent = scanned;
+  document.getElementById('cnt-time').textContent = t.toFixed(1) + 's';
 }
-
-function addPlatformCard(r, animate) {
-  const grid = document.getElementById('platform-grid');
-  if (!grid) return;
-
-  document.getElementById('scan-status').textContent = `Scanning "${scanTarget}"...`;
-  const found = parseInt(document.getElementById('cnt-found').textContent);
-  const scanned = parseInt(document.getElementById('cnt-scanned').textContent);
-  document.getElementById('scan-sub').textContent = `${found} found · ${scanned} scanned`;
-
-  if (found === 1) {
-    document.getElementById('search-bar').style.display = 'flex';
-    const h = document.getElementById('results-heading');
-    if (h) { h.style.display = 'flex'; }
-    const a = document.querySelector('.sanim');
-    if (a) a.style.borderTopColor = 'var(--accent)';
-  }
-
-  // Update heading count
-  const h = document.getElementById('results-heading');
-  if (h) h.innerHTML = `Registered Accounts <span class="sh-count">${found}</span>`;
-
-  const domain = extractDomain(r.url);
-  const letter = (r.site || '?')[0].toUpperCase();
-
-  const card = document.createElement('div');
-  card.className = 'pcard' + (animate ? ' pnew' : '');
-  card.dataset.site = r.site?.toLowerCase() || '';
-  card.dataset.cat = r.category?.toLowerCase() || '';
-
-  card.innerHTML = `
-    <div class="pcard-inner">
-      <div class="plogo">
-        <img src="https://www.google.com/s2/favicons?sz=64&domain=${domain}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="pfallback" style="display:none">${letter}</div>
-      </div>
-      <div class="pname">${escHtml(r.site||'')}</div>
-      <div class="pctag">${escHtml(r.category||'unknown')}</div>
-    </div>
-    <a href="${escHtml(r.url)}" target="_blank" rel="noopener" class="poverlay">
-      <span class="pov-txt">View Profile →</span>
-      <span class="pov-url">${escHtml(domain)}</span>
-    </a>`;
-
-  grid.appendChild(card);
-  updateCatFilters(r.category);
-}
-
-function showNoResults() {
-  const grid = document.getElementById('platform-grid');
-  if (grid) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--dim)">No accounts found for "<strong>${escHtml(scanTarget)}</strong>"</div>`;
-}
-
-function filterGrid() {
-  const q = document.getElementById('search-inp')?.value.toLowerCase() || '';
-  const activeCat = document.querySelector('.cbtn.active')?.dataset.cat || 'all';
-  document.querySelectorAll('.pcard').forEach(card => {
-    const mq = !q || card.dataset.site?.includes(q);
-    const mc = activeCat === 'all' || card.dataset.cat === activeCat;
-    card.style.display = mq && mc ? '' : 'none';
-  });
-}
-
-const knownCats = new Set(['all']);
-function updateCatFilters(cat) {
-  if (!cat || knownCats.has(cat)) return;
-  knownCats.add(cat);
-  const bar = document.getElementById('cat-filter');
-  if (!bar) return;
-  if (bar.children.length === 0) {
-    const all = document.createElement('button');
-    all.className = 'cbtn active'; all.dataset.cat = 'all'; all.textContent = 'All';
-    all.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); all.classList.add('active'); filterGrid(); };
-    bar.appendChild(all);
-  }
-  const btn = document.createElement('button');
-  btn.className = 'cbtn'; btn.dataset.cat = cat; btn.textContent = cat;
-  btn.onclick = () => { document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); filterGrid(); };
-  bar.appendChild(btn);
-}
-
 function termLog(msg, cls='dim') {
   const t = document.getElementById('terminal');
   if (!t) return;
@@ -770,60 +1082,46 @@ function termLog(msg, cls='dim') {
   t.appendChild(line); t.scrollTop = t.scrollHeight;
 }
 function clearTerminal() { const t = document.getElementById('terminal'); if (t) t.innerHTML = ''; }
-
-function scanDone() {
-  scanning = false; clearInterval(timerInterval); resetBtns();
-  if (document.getElementById('scan-status')) {
-    document.getElementById('scan-status').textContent = `Done — ${scanResults.length} accounts found`;
-    document.querySelector('.sanim')?.remove();
-  }
-  const h = document.getElementById('results-heading');
-  if (h && scanResults.length > 0) h.innerHTML = `Registered Accounts <span class="sh-count">${scanResults.length}</span>`;
-}
-
-function setProgress(pct) { document.getElementById('progress-bar').style.width = pct + '%'; }
-function updateStats(found, scanned, timeSec) {
-  document.getElementById('cnt-found').textContent = found;
-  document.getElementById('cnt-scanned').textContent = scanned;
-  document.getElementById('cnt-time').textContent = timeSec.toFixed(1) + 's';
-}
-
-function exportJSON() {
-  if (!scanResults.length && scanType !== 'username') { toast('No results to export'); return; }
-  const blob = new Blob([JSON.stringify({ target: scanTarget, type: scanType, results: scanResults }, null, 2)], { type: 'application/json' });
-  download(blob, `nexus_${scanTarget}_${Date.now()}.json`);
-}
-function exportCSV() {
-  if (!scanResults.length) { toast('No username results to export'); return; }
-  const rows = [['site','url','category','time_s']];
-  scanResults.forEach(r => rows.push([r.site, r.url, r.category, r.time]));
-  const csv = rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
-  download(new Blob([csv], { type: 'text/csv' }), `nexus_${scanTarget}_${Date.now()}.csv`);
-}
-function exportHTMLReport() {
-  if (!scanResults.length) { toast('No results to export'); return; }
-  const rows = scanResults.map((r,i) => `<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td><span style="background:rgba(0,187,140,.1);color:#00bb8c;padding:2px 7px;border-radius:999px;font-size:11px">${escHtml(r.category)}</span></td><td><a href="${r.url}" style="color:#00bb8c;text-decoration:none">${escHtml(r.url)}</a></td></tr>`).join('');
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NexusOSINT — ${escHtml(scanTarget)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#101010;color:#fdf7ff;font-family:system-ui,sans-serif;padding:32px}h1{font-size:1.6rem;color:#00bb8c;margin-bottom:8px}p{color:#a39fb2;font-size:13px;margin-bottom:24px}table{width:100%;border-collapse:collapse}th{background:#181818;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.05em}td{padding:10px 14px;border-top:1px solid #262626;font-size:13px}tr:hover td{background:rgba(255,255,255,.025)}</style></head><body><h1>NexusOSINT Report: ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · Generated ${new Date().toUTCString()}</p><table><thead><tr><th>#</th><th>Site</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
-  download(new Blob([html], { type: 'text/html' }), `nexus_${scanTarget}_${Date.now()}.html`);
-}
-function download(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); toast('Downloaded: ' + name);
-}
-
 function escHtml(s) {
   if (!s) return '';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function toast(msg, dur=3000) {
+function toast(msg, dur=3200) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), dur);
+  document.body.appendChild(t);
+  setTimeout(() => { anime({ targets: t, opacity: 0, translateY: 8, duration: 300, easing: 'easeOutSine', complete: () => t.remove() }); }, dur);
 }
-function copyText(el, text) {
+function copyText(text) {
   navigator.clipboard?.writeText(text).then(() => toast('Copied!'));
 }
 
-window.addEventListener('load', () => {
-  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1400);
+/* Export */
+function exportJSON() {
+  if (!scanResults.length) { toast('No results to export'); return; }
+  const blob = new Blob([JSON.stringify({ target: scanTarget, type: scanType, results: scanResults }, null, 2)], { type: 'application/json' });
+  dl(blob, `nexus_${scanTarget}_${Date.now()}.json`);
+}
+function exportCSV() {
+  if (!scanResults.length) { toast('No username results to export'); return; }
+  const rows = [['site','url','category','time_s'],...scanResults.map(r => [r.site,r.url,r.category,r.time])];
+  const csv = rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  dl(new Blob([csv], { type: 'text/csv' }), `nexus_${scanTarget}_${Date.now()}.csv`);
+}
+function exportHTMLReport() {
+  if (!scanResults.length) { toast('No results to export'); return; }
+  const rows = scanResults.map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td><span style="background:rgba(0,187,140,.1);color:#00bb8c;padding:2px 7px;border-radius:999px;font-size:11px">${escHtml(r.category)}</span></td><td><a href="${r.url}" style="color:#3a5bff;text-decoration:none">${escHtml(r.url)}</a></td></tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NexusOSINT — ${escHtml(scanTarget)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#101010;color:#fdf7ff;font-family:system-ui,sans-serif;padding:32px}h1{font-size:1.6rem;color:#3a5bff;margin-bottom:8px}p{color:#a39fb2;font-size:13px;margin-bottom:24px}table{width:100%;border-collapse:collapse}th{background:#161616;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.05em}td{padding:10px 14px;border-top:1px solid #262626;font-size:13px}tr:hover td{background:rgba(255,255,255,.025)}</style></head><body><h1>NexusOSINT Report: ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · Generated ${new Date().toUTCString()}</p><table><thead><tr><th>#</th><th>Site</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  dl(new Blob([html], { type: 'text/html' }), `nexus_${scanTarget}_${Date.now()}.html`);
+}
+function dl(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); toast('Downloaded: ' + name);
+}
+
+/* Button press feedback */
+document.querySelectorAll('.btn-scan, .btn-primary').forEach(btn => {
+  btn.addEventListener('mousedown', () => anime({ targets: btn, scale: .97, duration: 100, easing: 'easeOutSine' }));
+  btn.addEventListener('mouseup', () => anime({ targets: btn, scale: 1, duration: 300, easing: 'spring(1, 80, 15, 0)' }));
+  btn.addEventListener('mouseleave', () => anime({ targets: btn, scale: 1, duration: 200, easing: 'easeOutSine' }));
 });
 </script>
 </body>
