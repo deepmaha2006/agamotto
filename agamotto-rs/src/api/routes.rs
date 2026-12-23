@@ -24,15 +24,13 @@ pub fn build_router() -> Router {
 }
 
 async fn index_handler() -> impl IntoResponse {
-    let path = std::path::Path::new("static/index.html");
-    match std::fs::read_to_string(path) {
-        Ok(html) => Html(html).into_response(),
-        Err(_) => Html("<h1>AGAMOTTO</h1><p>static/index.html not found</p>".to_string()).into_response(),
-    }
+    // Embedded at compile time — binary is fully self-contained, no static/ dir needed
+    const HTML: &str = include_str!("../../../static/index.html");
+    Html(HTML).into_response()
 }
 
 async fn health_handler() -> impl IntoResponse {
-    Json(json!({ "status": "ok", "version": "1.0.0", "engine": "agamotto-rs" }))
+    Json(json!({ "status": "ok", "version": "2.4.0", "engine": "agamotto-rs", "platforms": 453 }))
 }
 
 async fn ws_username(ws: WebSocketUpgrade) -> impl IntoResponse {
