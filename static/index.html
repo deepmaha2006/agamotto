@@ -483,7 +483,7 @@ a{color:inherit;text-decoration:none}
       <div class="way-card way-lime">
         <p class="way-label">Username</p>
         <p class="way-big">@NAME</p>
-        <p class="way-desc">Which public sites have an account under this username — 500+ platforms checked concurrently.</p>
+        <p class="way-desc">Which public sites have an account under this username — 329 platforms checked concurrently.</p>
         <a href="#scanner" class="btn btn-ink btn-sm" data-tab="username">
           <span class="flood"><i></i></span><span class="label">Search a username</span>
         </a>
@@ -534,7 +534,7 @@ a{color:inherit;text-decoration:none}
       <div class="how-step reveal">
         <div class="step-num">02</div>
         <h3>We check sources</h3>
-        <p>500+ public platforms checked concurrently. Each result includes the source URL so you can verify it yourself.</p>
+        <p>329 platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 277 quick-search links. Each result includes the source URL.</p>
       </div>
       <div class="how-connector" aria-hidden="true">
         <svg viewBox="0 0 80 24"><path d="M0,12 L80,12" stroke="var(--lime-deep)" stroke-width="2" stroke-dasharray="5,4" fill="none"/></svg>
@@ -1583,6 +1583,78 @@ _lo('Udacity','EDUCATION',function(r,u){return 'https://www.udacity.com/user/'+u
 _lo('Kakao Story','SOCIAL',function(r,u){return 'https://story.kakao.com/'+u;}),
 _lo('Baidu Tieba','SOCIAL',function(r,u){return 'https://tieba.baidu.com/home/main/?id='+u;}),
 _lo('Nate','SOCIAL',function(r,u){return 'https://www.nate.com/connect/user/profile/'+u;}),
+/* PROFESSIONAL / NETWORKING */
+_lo('XING','PROF',function(r,u){return 'https://www.xing.com/profile/'+u;}),
+_lo('Viadeo','PROF',function(r,u){return 'https://www.viadeo.com/p/'+u;}),
+_lo('Alignable','PROF',function(r,u){return 'https://www.alignable.com/users/'+u;}),
+_lo('Wellfound','PROF',function(r,u){return 'https://wellfound.com/u/'+u;}),
+_lo('Toptal','PROF',function(r,u){return 'https://www.toptal.com/resume/'+u;}),
+/* CREATIVE / WRITING */
+_lo('Vocal.media','BLOG',function(r,u){return 'https://vocal.media/creators/'+u;}),
+_lo('Newsbreak','BLOG',function(r,u){return 'https://www.newsbreak.com/@'+u;}),
+_lo('Blogger','BLOG',function(r,u){return 'https://www.blogger.com/profile/'+u;}),
+_lo('Ghost','BLOG',function(r,u){return 'https://'+u+'.ghost.io';}),
+_lo('Squarespace','BLOG',function(r,u){return 'https://'+u+'.squarespace.com';}),
+_lo('WordPress.com','BLOG',function(r,u){return 'https://'+u+'.wordpress.com';}),
+_lo('Tumblr','BLOG',function(r,u){return 'https://'+u+'.tumblr.com';}),
+_lo('LiveJournal','BLOG',function(r,u){return 'https://'+u+'.livejournal.com';}),
+_lo('Dreamwidth','BLOG',function(r,u){return 'https://'+u+'.dreamwidth.org';}),
+_lo('Typepad','BLOG',function(r,u){return 'https://'+u+'.typepad.com';}),
+/* COMMUNITY / FORUMS */
+_lo('Indie Hackers','COMM',function(r,u){return 'https://www.indiehackers.com/'+u;}),
+_lo('Product Hunt (profile)','COMM',function(r,u){return 'https://www.producthunt.com/@'+u;}),
+_lo('Disqus','COMM',function(r,u){return 'https://disqus.com/by/'+u+'/';}),
+_lo('Quora','COMM',function(r,u){return 'https://www.quora.com/profile/'+u;}),
+_lo('WikiData','COMM',function(r,u){return 'https://www.wikidata.org/wiki/User:'+u;}),
+_lo('Wikimedia Commons','COMM',function(r,u){return 'https://commons.wikimedia.org/wiki/User:'+u;}),
+/* SUPPORT / DONATION */
+_lo('Buy Me a Coffee','FUND',function(r,u){return 'https://www.buymeacoffee.com/'+u;}),
+_lo('Open Collective (page)','FUND',function(r,u){return 'https://opencollective.com/'+u;}),
+_lo('Liberapay','FUND',function(r,u){return 'https://liberapay.com/'+u;}),
+_lo('Flattr','FUND',function(r,u){return 'https://flattr.com/@'+u;}),
+_lo('Stripe Press','FUND',function(r,u){return 'https://press.stripe.com/'+u;}),
+/* MUSIC / AUDIO (more) */
+_lo('Audiomack','MUSIC',function(r,u){return 'https://audiomack.com/'+u;}),
+_lo('Reverbnation','MUSIC',function(r,u){return 'https://www.reverbnation.com/'+u;}),
+_lo('Mixcloud','MUSIC',function(r,u){return 'https://www.mixcloud.com/'+u+'/';}),
+_lo('8tracks','MUSIC',function(r,u){return 'https://8tracks.com/'+u;}),
+_lo('Deezer','MUSIC',function(r,u){return 'https://www.deezer.com/en/profile/'+u;}),
+/* GAMING (more) */
+_lo('Minecraft.net','GAME',function(r,u){return 'https://namemc.com/profile/'+u;}),
+_lo('Hypixel Forums','GAME',function(r,u){return 'https://hypixel.net/members/'+u;}),
+_lo('Maplestory Nexon','GAME',function(r,u){return 'https://maplestory.nexon.net/rankings/overall-ranking/all?reboot=0&character_name='+u;}),
+_lo('Twitch Clips','GAME',function(r,u){return 'https://www.twitch.tv/'+u+'/clips';}),
+_lo('GameFAQs','GAME',function(r,u){return 'https://gamefaqs.gamespot.com/community/'+u;}),
+/* DEVELOPER (more) */
+_lo('ReplIt','DEV',function(r,u){return 'https://replit.com/@'+u;}),
+_lo('Hashnode','DEV',function(r,u){return 'https://hashnode.com/@'+u;}),
+_lo('npm (profile)','DEV',function(r,u){return 'https://www.npmjs.com/~'+u;}),
+_lo('Exercism','DEV',function(r,u){return 'https://exercism.org/profiles/'+u;}),
+_lo('CodinGame','DEV',function(r,u){return 'https://www.codingame.com/profile/'+u;}),
+_lo('Hackerearth','DEV',function(r,u){return 'https://www.hackerearth.com/@'+u;}),
+_lo('Spoj','DEV',function(r,u){return 'https://www.spoj.com/users/'+u;}),
+_lo('AtCoder','DEV',function(r,u){return 'https://atcoder.jp/users/'+u;}),
+_lo('Codeforces (direct)','DEV',function(r,u){return 'https://codeforces.com/profile/'+u;}),
+_lo('DMOJ','DEV',function(r,u){return 'https://dmoj.ca/user/'+u;}),
+_lo('Kattis','DEV',function(r,u){return 'https://open.kattis.com/users/'+u;}),
+_lo('UVa OJ','DEV',function(r,u){return 'https://uhunt.onlinejudge.org/id/'+u;}),
+/* ART / DESIGN (more) */
+_lo('Artfol','ART',function(r,u){return 'https://artfol.co/'+u;}),
+_lo('Newgrounds','ART',function(r,u){return 'https://'+u+'.newgrounds.com';}),
+_lo('Fur Affinity','ART',function(r,u){return 'https://www.furaffinity.net/user/'+u;}),
+_lo('Weasyl','ART',function(r,u){return 'https://www.weasyl.com/~'+u;}),
+_lo('Ello','ART',function(r,u){return 'https://ello.co/'+u;}),
+_lo('VSCO','ART',function(r,u){return 'https://vsco.co/'+u+'/gallery';}),
+_lo('500px','ART',function(r,u){return 'https://500px.com/p/'+u;}),
+_lo('Unsplash','ART',function(r,u){return 'https://unsplash.com/@'+u;}),
+_lo('Flickr','ART',function(r,u){return 'https://www.flickr.com/people/'+u+'/';}),
+/* REGIONAL (more) */
+_lo('Boosty','SOCIAL',function(r,u){return 'https://boosty.to/'+u;}),
+_lo('Teletype.in','BLOG',function(r,u){return 'https://teletype.in/@'+u;}),
+_lo('Habr','DEV',function(r,u){return 'https://habr.com/en/users/'+u+'/'}),
+_lo('Plurk','SOCIAL',function(r,u){return 'https://www.plurk.com/'+u;}),
+_lo('MeWe','SOCIAL',function(r,u){return 'https://mewe.com/i/'+u;}),
+_lo('Mix.com','SOCIAL',function(r,u){return 'https://mix.com/'+u;}),
 ];
 
 /* ── SCAN ORCHESTRATOR ─────────────────────────── */
@@ -2285,7 +2357,7 @@ function addCard(msg){
       '<a class="open-btn" href="'+esc(msg.url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>'+
     '</div>';
   }
-  var extraRow=msg._extra?'<div style="font:400 11px var(--font-body);color:var(--text-muted);margin:6px 0 2px;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:6px">'+msg._extra+'</div>':'';
+  var extraRow=msg._extra?'<div style="font:400 11px var(--font-body);color:var(--text-muted);margin:6px 0 2px;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:6px">'+esc(msg._extra)+'</div>':'';
   var catBadge=msg.category?'<span class="result-cat">'+esc(msg.category)+'</span>':'';
   var timeBadge=msg.time?'<span>'+Number(msg.time).toFixed(2)+'s</span>':'';
   card.innerHTML=
@@ -2311,7 +2383,7 @@ function log(msg,cls){
   line.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
   term.appendChild(line);term.scrollTop=term.scrollHeight;
 }
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');}
 
 /* ── ENTRY POINT ───────────────────────────────── */
 function bootstrap(){

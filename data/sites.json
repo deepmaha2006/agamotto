@@ -3317,5 +3317,2917 @@
       "blogging",
       "newsletter"
     ]
+  },
+  "Twitter/X": {
+    "url": "https://twitter.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Instagram": {
+    "url": "https://www.instagram.com/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Facebook": {
+    "url": "https://www.facebook.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "TikTok": {
+    "url": "https://www.tiktok.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Pinterest": {
+    "url": "https://www.pinterest.com/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Telegram": {
+    "url": "https://t.me/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Dreamwidth": {
+    "url": "https://{username}.dreamwidth.org",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Vero": {
+    "url": "https://www.vero.co/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Ello": {
+    "url": "https://ello.co/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Plurk": {
+    "url": "https://www.plurk.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Flipboard": {
+    "url": "https://flipboard.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Mix": {
+    "url": "https://mix.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Minds": {
+    "url": "https://www.minds.com/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Parler": {
+    "url": "https://parler.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Twitch": {
+    "url": "https://www.twitch.tv/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Niconico": {
+    "url": "https://www.nicovideo.jp/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Floatplane": {
+    "url": "https://www.floatplane.com/channel/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "PeerTube": {
+    "url": "https://peertube.tv/accounts/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Epic Games": {
+    "url": "https://www.epicgames.com/id/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Battle.net": {
+    "url": "https://battle.net/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Origin/EA": {
+    "url": "https://www.ea.com/en/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "GameJolt": {
+    "url": "https://gamejolt.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "GameBanana": {
+    "url": "https://gamebanana.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Moddb": {
+    "url": "https://www.moddb.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "IndieDB": {
+    "url": "https://www.indiedb.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Runescape": {
+    "url": "https://secure.runescape.com/m=hiscore_oldschool/hiscorepersonal.ws?user1={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "TrueAchievements": {
+    "url": "https://www.trueachievements.com/gamer/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Exophase": {
+    "url": "https://www.exophase.com/user/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "StreamElements": {
+    "url": "https://streamelements.com/{username}/overlay",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Audiomack": {
+    "url": "https://audiomack.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Deezer": {
+    "url": "https://www.deezer.com/en/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Tidal": {
+    "url": "https://tidal.com/browse/profiles/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Soundclick": {
+    "url": "https://www.soundclick.com/artist/default.cfm?bandID={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "BandLab": {
+    "url": "https://www.bandlab.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "MuseScore": {
+    "url": "https://musescore.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Beatstars": {
+    "url": "https://www.beatstars.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Noisetrade": {
+    "url": "https://noisetrade.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Artfight": {
+    "url": "https://artfight.net/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "CGSociety": {
+    "url": "https://cgsociety.org/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Renderosity": {
+    "url": "https://www.renderosity.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Sketchfab": {
+    "url": "https://sketchfab.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "VSCO": {
+    "url": "https://vsco.co/{username}/gallery",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "SmugMug": {
+    "url": "https://{username}.smugmug.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "photo",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "photo"
+    ]
+  },
+  "Glass.photo": {
+    "url": "https://glass.photo/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "photo",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "photo"
+    ]
+  },
+  "Pixelfed": {
+    "url": "https://pixelfed.social/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "photo",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "photo"
+    ]
+  },
+  "JSFiddle": {
+    "url": "https://jsfiddle.net/user/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "CodeSandbox": {
+    "url": "https://codesandbox.io/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Glitch": {
+    "url": "https://glitch.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Observable": {
+    "url": "https://observablehq.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Kaggle": {
+    "url": "https://www.kaggle.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "StackBlitz": {
+    "url": "https://stackblitz.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Val.town": {
+    "url": "https://www.val.town/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "OpenHub": {
+    "url": "https://www.openhub.net/accounts/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "CodinGame": {
+    "url": "https://www.codingame.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "CodeProject": {
+    "url": "https://www.codeproject.com/Members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "WakaTime": {
+    "url": "https://wakatime.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Sourcegraph": {
+    "url": "https://sourcegraph.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "CodeChef": {
+    "url": "https://www.codechef.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "SPOJ": {
+    "url": "https://www.spoj.com/users/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "HackerEarth": {
+    "url": "https://www.hackerearth.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Indie Hackers": {
+    "url": "https://www.indiehackers.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Tableau Public": {
+    "url": "https://public.tableau.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Product Hunt": {
+    "url": "https://www.producthunt.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "About.me": {
+    "url": "https://about.me/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "SlideShare": {
+    "url": "https://www.slideshare.net/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Toptal": {
+    "url": "https://www.toptal.com/resume/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Guru": {
+    "url": "https://www.guru.com/freelancers/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "PeoplePerHour": {
+    "url": "https://www.peopleperhour.com/freelancer/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Xing": {
+    "url": "https://www.xing.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Medium": {
+    "url": "https://medium.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "AO3": {
+    "url": "https://archiveofourown.org/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "FanFiction.net": {
+    "url": "https://www.fanfiction.net/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Royal Road": {
+    "url": "https://www.royalroad.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Typepad": {
+    "url": "https://{username}.typepad.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Vocal.media": {
+    "url": "https://vocal.media/authors/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Write.as": {
+    "url": "https://write.as/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Newsbreak": {
+    "url": "https://www.newsbreak.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "HubPages": {
+    "url": "https://hubpages.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Mirror.xyz": {
+    "url": "https://mirror.xyz/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Publish0x": {
+    "url": "https://www.publish0x.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Hive.blog": {
+    "url": "https://hive.blog/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Blurt": {
+    "url": "https://blurt.blog/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Answers.com": {
+    "url": "https://www.answers.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Fandom": {
+    "url": "https://www.fandom.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Trello": {
+    "url": "https://trello.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Memrise": {
+    "url": "https://app.memrise.com/user/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education"
+    ]
+  },
+  "Goodreads": {
+    "url": "https://www.goodreads.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "MyFitnessPal": {
+    "url": "https://www.myfitnesspal.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fitness",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fitness"
+    ]
+  },
+  "Trakt.tv": {
+    "url": "https://trakt.tv/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "Backloggd": {
+    "url": "https://www.backloggd.com/u/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "HowLongToBeat": {
+    "url": "https://howlongtobeat.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Rate Your Music": {
+    "url": "https://rateyourmusic.com/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Bookwyrm": {
+    "url": "https://bookwyrm.social/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "LibraryThing": {
+    "url": "https://www.librarything.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "iCheckMovies": {
+    "url": "https://www.icheckmovies.com/profiles/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "BoardGameGeek": {
+    "url": "https://boardgamegeek.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Criticker": {
+    "url": "https://www.criticker.com/profile/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "Untappd": {
+    "url": "https://untappd.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "lifestyle",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "lifestyle"
+    ]
+  },
+  "AllTrails": {
+    "url": "https://www.alltrails.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fitness",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fitness"
+    ]
+  },
+  "Zwift": {
+    "url": "https://www.zwift.com/athlete/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fitness",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fitness"
+    ]
+  },
+  "Peloton": {
+    "url": "https://members.onepeloton.com/members/{username}/overview",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fitness",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fitness"
+    ]
+  },
+  "OnlyFans": {
+    "url": "https://onlyfans.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "creator",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "creator"
+    ]
+  },
+  "Sellfy": {
+    "url": "https://sellfy.com/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "creator",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "creator"
+    ]
+  },
+  "Spring": {
+    "url": "https://www.bonfire.com/store/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "creator",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "creator"
+    ]
+  },
+  "Creative Market": {
+    "url": "https://creativemarket.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "HackerOne": {
+    "url": "https://hackerone.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "Bugcrowd": {
+    "url": "https://bugcrowd.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "Root-me": {
+    "url": "https://www.root-me.org/{username}?lang=en",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "Pwn.college": {
+    "url": "https://pwn.college/hacker/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "PentesterLab": {
+    "url": "https://pentesterlab.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "YesWeHack": {
+    "url": "https://yeswehack.com/hunters/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "Intigriti": {
+    "url": "https://app.intigriti.com/researcher/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "CTFtime": {
+    "url": "https://ctftime.org/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "Synack": {
+    "url": "https://www.synack.com/researchers/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "security",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security"
+    ]
+  },
+  "OpenSea": {
+    "url": "https://opensea.io/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Foundation.app": {
+    "url": "https://foundation.app/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Rarible": {
+    "url": "https://rarible.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "SuperRare": {
+    "url": "https://superrare.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Known Origin": {
+    "url": "https://knownorigin.io/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Galxe": {
+    "url": "https://galxe.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Farcaster": {
+    "url": "https://warpcast.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Lens Protocol": {
+    "url": "https://www.lens.xyz/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "Beacons.ai": {
+    "url": "https://beacons.ai/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Bio.link": {
+    "url": "https://bio.link/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "AllMyLinks": {
+    "url": "https://allmylinks.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Campsite": {
+    "url": "https://campsite.bio/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Bento.me": {
+    "url": "https://bento.me/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Naver Blog": {
+    "url": "https://blog.naver.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Namu Wiki": {
+    "url": "https://namu.wiki/w/사용자:{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "AmebaBlogs": {
+    "url": "https://ameblo.jp/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Renren": {
+    "url": "https://www.renren.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Xing (DE)": {
+    "url": "https://www.xing.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Naver Cafe": {
+    "url": "https://www.naver.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "LINE": {
+    "url": "https://line.me/ti/p/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Mixi": {
+    "url": "https://mixi.jp/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Cyworld": {
+    "url": "https://www.cy.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "WordPress.org": {
+    "url": "https://profiles.wordpress.org/{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Drupal.org": {
+    "url": "https://www.drupal.org/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Joomla": {
+    "url": "https://community.joomla.org/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Ghost Dev": {
+    "url": "https://forum.ghost.org/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "MyAnimeList": {
+    "url": "https://myanimelist.net/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "anime",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "anime"
+    ]
+  },
+  "Anime-Planet": {
+    "url": "https://www.anime-planet.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "anime",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "anime"
+    ]
+  },
+  "AniDB": {
+    "url": "https://anidb.net/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "anime",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "anime"
+    ]
+  },
+  "Crunchyroll": {
+    "url": "https://www.crunchyroll.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "anime",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "anime"
+    ]
+  },
+  "Gitcoin": {
+    "url": "https://gitcoin.co/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto"
+    ]
+  },
+  "PSN Profiles": {
+    "url": "https://psnprofiles.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "TrueTrophies": {
+    "url": "https://www.truetrophies.com/gamers/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Fortnite Tracker": {
+    "url": "https://fortnitetracker.com/profile/all/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Overbuff": {
+    "url": "https://www.overbuff.com/players/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Destiny Tracker": {
+    "url": "https://destinytracker.com/d2/profile/xbl/{username}/overview",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "R6 Tracker": {
+    "url": "https://r6.tracker.network/r6siege/profile/xbl/{username}/overview",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "CS Tracker": {
+    "url": "https://csstats.gg/player/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Warzone Tracker": {
+    "url": "https://cod.tracker.gg/warzone/profile/atvi/{username}/overview",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Nintendo Switch": {
+    "url": "https://www.nintendo.com/en-US/consumer/online/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Xbox Gamertag": {
+    "url": "https://account.xbox.com/en-US/gamertag/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Spreaker": {
+    "url": "https://www.spreaker.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "podcast",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "podcast"
+    ]
+  },
+  "Podomatic": {
+    "url": "https://{username}.podomatic.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "podcast",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "podcast"
+    ]
+  },
+  "Podchaser": {
+    "url": "https://www.podchaser.com/creators/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "podcast",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "podcast"
+    ]
+  },
+  "PayPal.me": {
+    "url": "https://paypal.me/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "finance",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "finance"
+    ]
+  },
+  "Cookpad": {
+    "url": "https://cookpad.com/en/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "food",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "food"
+    ]
+  },
+  "Food.com": {
+    "url": "https://www.food.com/people/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "food",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "food"
+    ]
+  },
+  "TripAdvisor": {
+    "url": "https://www.tripadvisor.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "travel",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "travel"
+    ]
+  },
+  "Couchsurfing": {
+    "url": "https://www.couchsurfing.com/people/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "travel",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "travel"
+    ]
+  },
+  "iOverlander": {
+    "url": "https://www.ioverlander.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "travel",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "travel"
+    ]
+  },
+  "Slashdot": {
+    "url": "https://slashdot.org/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "DZone": {
+    "url": "https://dzone.com/users/{username}.html",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Hacker Noon": {
+    "url": "https://hackernoon.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blogging",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Open Collective (link)": {
+    "url": "https://opencollective.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "ORCID": {
+    "url": "https://orcid.org/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Google Scholar": {
+    "url": "https://scholar.google.com/citations?user={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "SSRN": {
+    "url": "https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional"
+    ]
+  },
+  "Amino": {
+    "url": "https://aminoapps.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "MobyGames": {
+    "url": "https://www.mobygames.com/user/sheet/userId,{username}/",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming"
+    ]
+  },
+  "Newgrounds (NG)": {
+    "url": "https://{username}.newgrounds.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "ArtBreeder": {
+    "url": "https://www.artbreeder.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Vgen": {
+    "url": "https://vgen.co/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Ko-fi Art": {
+    "url": "https://ko-fi.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Cara.app": {
+    "url": "https://cara.app/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "JSitor": {
+    "url": "https://jsitor.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Repl.it": {
+    "url": "https://replit.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Codestats": {
+    "url": "https://codestats.net/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "code",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "code"
+    ]
+  },
+  "Rumble (channel)": {
+    "url": "https://rumble.com/c/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Brighteon": {
+    "url": "https://www.brighteon.com/channels/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Peertube (social.coop)": {
+    "url": "https://social.coop/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Pluralsight": {
+    "url": "https://app.pluralsight.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education"
+    ]
+  },
+  "Treehouse": {
+    "url": "https://teamtreehouse.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education"
+    ]
+  },
+  "edX": {
+    "url": "https://www.edx.org/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education"
+    ]
+  },
+  "Udacity": {
+    "url": "https://www.udacity.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education"
+    ]
+  },
+  "Kakao Story": {
+    "url": "https://story.kakao.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Baidu Tieba": {
+    "url": "https://tieba.baidu.com/home/main/?id={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Nate": {
+    "url": "https://www.nate.com/connect/user/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Viadeo": {
+    "url": "https://www.viadeo.com/p/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "prof",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "prof"
+    ]
+  },
+  "Alignable": {
+    "url": "https://www.alignable.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "prof",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "prof"
+    ]
+  },
+  "Wellfound": {
+    "url": "https://wellfound.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "prof",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "prof"
+    ]
+  },
+  "Squarespace": {
+    "url": "https://{username}.squarespace.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blog",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blog"
+    ]
+  },
+  "WordPress.com": {
+    "url": "https://{username}.wordpress.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blog",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blog"
+    ]
+  },
+  "LiveJournal": {
+    "url": "https://{username}.livejournal.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blog",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blog"
+    ]
+  },
+  "Product Hunt (profile)": {
+    "url": "https://www.producthunt.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "comm",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "comm"
+    ]
+  },
+  "WikiData": {
+    "url": "https://www.wikidata.org/wiki/User:{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "comm",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "comm"
+    ]
+  },
+  "Wikimedia Commons": {
+    "url": "https://commons.wikimedia.org/wiki/User:{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "comm",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "comm"
+    ]
+  },
+  "Open Collective (page)": {
+    "url": "https://opencollective.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fund",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fund"
+    ]
+  },
+  "Flattr": {
+    "url": "https://flattr.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fund",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fund"
+    ]
+  },
+  "Stripe Press": {
+    "url": "https://press.stripe.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "fund",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "fund"
+    ]
+  },
+  "Reverbnation": {
+    "url": "https://www.reverbnation.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "8tracks": {
+    "url": "https://8tracks.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music"
+    ]
+  },
+  "Minecraft.net": {
+    "url": "https://namemc.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "game",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "game"
+    ]
+  },
+  "Hypixel Forums": {
+    "url": "https://hypixel.net/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "game",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "game"
+    ]
+  },
+  "Maplestory Nexon": {
+    "url": "https://maplestory.nexon.net/rankings/overall-ranking/all?reboot=0&character_name={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "game",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "game"
+    ]
+  },
+  "Twitch Clips": {
+    "url": "https://www.twitch.tv/{username}/clips",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "game",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "game"
+    ]
+  },
+  "GameFAQs": {
+    "url": "https://gamefaqs.gamespot.com/community/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "game",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "game"
+    ]
+  },
+  "ReplIt": {
+    "url": "https://replit.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "npm (profile)": {
+    "url": "https://www.npmjs.com/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "Hackerearth": {
+    "url": "https://www.hackerearth.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "Spoj": {
+    "url": "https://www.spoj.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "Codeforces (direct)": {
+    "url": "https://codeforces.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "DMOJ": {
+    "url": "https://dmoj.ca/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "Kattis": {
+    "url": "https://open.kattis.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "UVa OJ": {
+    "url": "https://uhunt.onlinejudge.org/id/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "dev",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dev"
+    ]
+  },
+  "Artfol": {
+    "url": "https://artfol.co/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Fur Affinity": {
+    "url": "https://www.furaffinity.net/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Weasyl": {
+    "url": "https://www.weasyl.com/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "art",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art"
+    ]
+  },
+  "Boosty": {
+    "url": "https://boosty.to/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
+  },
+  "Teletype.in": {
+    "url": "https://teletype.in/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "blog",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blog"
+    ]
+  },
+  "Mix.com": {
+    "url": "https://mix.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "errorMsg": null,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social"
+    ]
   }
 }
