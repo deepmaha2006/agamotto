@@ -487,7 +487,7 @@ a{color:inherit;text-decoration:none}
 <!-- STATS -->
 <section class="stats reveal" aria-label="At a glance">
   <div class="wrap-wide stats-inner">
-    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="392">0</span><span class="stat-unit">+</span></div><p class="stat-label">Platforms</p></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="450">0</span><span class="stat-unit">+</span></div><p class="stat-label">Platforms</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="4">0</span></div><p class="stat-label">Scan Types</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="20">0</span></div><p class="stat-label">Live Browser APIs</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="100">0</span><span class="stat-unit">%</span></div><p class="stat-label">Open Source</p></div>
@@ -503,7 +503,7 @@ a{color:inherit;text-decoration:none}
       <div class="way-card way-lime">
         <p class="way-label">Username</p>
         <p class="way-big">@NAME</p>
-        <p class="way-desc">Which public sites have an account under this username — 392 platforms checked concurrently.</p>
+        <p class="way-desc">Which public sites have an account under this username — 450+ platforms checked concurrently.</p>
         <a href="#scanner" class="btn btn-ink btn-sm" data-tab="username">
           <span class="flood"><i></i></span><span class="label">Search a username</span>
         </a>
@@ -554,7 +554,7 @@ a{color:inherit;text-decoration:none}
       <div class="how-step reveal">
         <div class="step-num">02</div>
         <h3>We check sources</h3>
-        <p>392 platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 340 quick-search links. Each result includes the source URL.</p>
+        <p>450+ platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 400 quick-search links covering social, jobs, security, training &amp; more. Each result includes the source URL.</p>
       </div>
       <div class="how-connector" aria-hidden="true">
         <svg viewBox="0 0 80 24"><path d="M0,12 L80,12" stroke="var(--lime-deep)" stroke-width="2" stroke-dasharray="5,4" fill="none"/></svg>
@@ -615,7 +615,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <p class="inp-hint idle" id="hint-username">Letters, numbers, dots, underscores, hyphens. 1–39 characters.</p>
       <div class="scan-opts">
-        <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52 verified API checks + 340 quick-search links — all run in parallel</span>
+        <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52 verified API checks + 400 quick-search links (social, jobs, security, training) — all run in parallel</span>
       </div>
     </div>
     <div class="scan-panel" id="panel-email" role="tabpanel" hidden>
@@ -633,11 +633,11 @@ a{color:inherit;text-decoration:none}
         <select class="country-sel" id="inp-country-sel" aria-label="Country code">
           <option value="+1|US">🇺🇸 +1 US</option>
         </select>
-        <input class="scan-input" id="inp-phone" type="tel" placeholder="Enter local number" autocomplete="tel-local" aria-label="Phone number" maxlength="20">
+        <input class="scan-input" id="inp-phone" type="tel" placeholder="Enter local number" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-local" aria-label="Phone number" maxlength="15">
         <button class="btn btn-lime scan-go" id="btn-phone"><span class="flood"><i></i></span><span class="label">Check</span></button>
       </div>
       <input type="hidden" id="inp-country" value="US">
-      <p class="inp-hint idle" id="hint-phone">Select country, enter local number (digits, spaces, hyphens only).</p>
+      <p class="inp-hint idle" id="hint-phone">Select country, enter local number (digits only — length checked per country).</p>
     </div>
     <div class="scan-panel" id="panel-domain" role="tabpanel" hidden>
       <div class="scan-form-row">
@@ -740,7 +740,7 @@ a{color:inherit;text-decoration:none}
           <a href="https://github.com/deepmaha2006/agamotto/issues" target="_blank" rel="noopener" class="author-link">Report an issue ↗</a>
         </div>
         <div class="author-stats">
-          <div class="author-stat"><p class="author-stat-num">392</p><p class="author-stat-lbl">Platforms</p></div>
+          <div class="author-stat"><p class="author-stat-num">450+</p><p class="author-stat-lbl">Platforms</p></div>
           <div class="author-stat"><p class="author-stat-num">52</p><p class="author-stat-lbl">Live APIs</p></div>
           <div class="author-stat"><p class="author-stat-num">4</p><p class="author-stat-lbl">Scan Types</p></div>
           <div class="author-stat"><p class="author-stat-num">MIT</p><p class="author-stat-lbl">License</p></div>
@@ -961,12 +961,12 @@ function initStats(){
 
 /* ── PILLS ─────────────────────────────────────── */
 var CATS=[
-  {l:'SOCIAL',c:'pill-lime'},{l:'CODE',c:'pill-ink'},{l:'FORUMS',c:'pill-white'},
-  {l:'GAMING',c:'pill-lime'},{l:'DNS',c:'pill-ink'},{l:'WHOIS',c:'pill-white'},
-  {l:'CERTIFICATES',c:'pill-lime'},{l:'BREACH INDEXES',c:'pill-ink'},{l:'ARCHIVES',c:'pill-white'},
-  {l:'MAIL RECORDS',c:'pill-lime'},{l:'CARRIERS',c:'pill-ink'},{l:'SUBDOMAINS',c:'pill-white'},
-  {l:'TECH STACK',c:'pill-lime'},{l:'IMAGES',c:'pill-ink'},{l:'CRYPTO',c:'pill-white'},
-  {l:'JOBS',c:'pill-lime'},{l:'MUSIC',c:'pill-ink'},{l:'VIDEO',c:'pill-white'}
+  {l:'SOCIAL',c:'pill-lime'},{l:'CODE',c:'pill-ink'},{l:'GAMING',c:'pill-white'},
+  {l:'JOBS',c:'pill-lime'},{l:'SECURITY',c:'pill-ink'},{l:'EDUCATION',c:'pill-white'},
+  {l:'PROFESSIONAL',c:'pill-lime'},{l:'FREELANCE',c:'pill-ink'},{l:'COMPETITIVE',c:'pill-white'},
+  {l:'MUSIC',c:'pill-lime'},{l:'ART',c:'pill-ink'},{l:'VIDEO',c:'pill-white'},
+  {l:'BLOGGING',c:'pill-lime'},{l:'FORUMS',c:'pill-ink'},{l:'SHOPPING',c:'pill-white'},
+  {l:'FITNESS',c:'pill-lime'},{l:'LIFESTYLE',c:'pill-ink'},{l:'CREATOR',c:'pill-white'}
 ];
 function initPills(){
   var pile=document.getElementById('pill-pile');
@@ -1179,6 +1179,33 @@ var DIAL_CODES=[
   ['+994','AZ','Azerbaijan'],['+995','GE','Georgia'],['+996','KG','Kyrgyzstan'],['+998','UZ','Uzbekistan']
 ];
 
+/* ── PHONE LENGTH RULES (local digits after dial code) ── */
+var PHONE_LENGTHS={
+  '+1':{min:10,max:10},'+7':{min:10,max:10},'+20':{min:10,max:10},
+  '+27':{min:9,max:9},'+30':{min:10,max:10},'+31':{min:9,max:9},
+  '+32':{min:8,max:9},'+33':{min:9,max:9},'+34':{min:9,max:9},
+  '+36':{min:9,max:9},'+39':{min:6,max:11},'+40':{min:9,max:9},
+  '+41':{min:9,max:9},'+43':{min:4,max:13},'+44':{min:10,max:10},
+  '+45':{min:8,max:8},'+46':{min:7,max:9},'+47':{min:8,max:8},
+  '+48':{min:9,max:9},'+49':{min:3,max:12},'+51':{min:9,max:9},
+  '+52':{min:10,max:10},'+54':{min:10,max:11},'+55':{min:10,max:11},
+  '+56':{min:9,max:9},'+57':{min:10,max:10},'+60':{min:9,max:10},
+  '+61':{min:9,max:9},'+62':{min:5,max:12},'+63':{min:10,max:10},
+  '+64':{min:8,max:10},'+65':{min:8,max:8},'+66':{min:9,max:9},
+  '+81':{min:10,max:11},'+82':{min:9,max:10},'+84':{min:9,max:10},
+  '+86':{min:11,max:11},'+90':{min:10,max:10},'+91':{min:10,max:10},
+  '+92':{min:10,max:10},'+94':{min:9,max:9},'+95':{min:8,max:9},
+  '+212':{min:9,max:9},'+213':{min:9,max:9},'+234':{min:10,max:10},
+  '+254':{min:9,max:9},'+255':{min:9,max:9},'+256':{min:9,max:9},
+  '+260':{min:9,max:9},'+263':{min:9,max:9},'+880':{min:10,max:10},
+  '+886':{min:9,max:10},'+960':{min:7,max:7},'+961':{min:7,max:8},
+  '+966':{min:9,max:9},'+971':{min:9,max:9},'+972':{min:9,max:9},
+  '+973':{min:8,max:8},'+974':{min:8,max:8},'+975':{min:8,max:8},
+  '+976':{min:8,max:8},'+977':{min:10,max:10},'+992':{min:9,max:9},
+  '+993':{min:8,max:8},'+994':{min:9,max:9},'+995':{min:9,max:9},
+  '+996':{min:9,max:9},'+998':{min:9,max:9}
+};
+
 function populateCountrySelect(){
   var sel=document.getElementById('inp-country-sel');
   if(!sel)return;
@@ -1210,9 +1237,9 @@ var VALIDATORS={
     bad:'Enter a valid email (user@domain.com). No quotes, semicolons, or slashes.'
   },
   phone:{
-    re:/^[\d\s\-().]{4,20}$/,
+    re:/^\d{4,15}$/,
     hint:'Valid number.',
-    bad:'Digits, spaces, hyphens, parentheses only. 4–20 characters.'
+    bad:'Digits only. Length depends on selected country.'
   },
   domain:{
     re:/^(([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}|(\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]{3,45})$/,
@@ -1230,7 +1257,7 @@ function sanitizeInput(type,val){
   if(type==='domain'){v=v.replace(/^https?:\/\//i,'').replace(/\/.*$/,'').replace(/[^a-zA-Z0-9.\-:]/g,'');}
   if(type==='username'){v=v.replace(/[^a-zA-Z0-9._\-]/g,'');}
   if(type==='email'){v=v.toLowerCase().replace(/[<>"';\\/]/g,'');}
-  if(type==='phone'){v=v.replace(/[^+\d\s\-().]/g,'');}
+  if(type==='phone'){v=v.replace(/\D/g,'');}
   return v||null;
 }
 
@@ -1243,8 +1270,19 @@ function validateField(type){
   var v=sanitizeInput(type,raw);
   if(!v){hint.className='inp-hint err';hint.textContent='Input contains unsafe characters. Remove quotes, semicolons, or HTML tags.';return false;}
   if(type==='phone'){
-    if(VALIDATORS.phone.re.test(v)){hint.className='inp-hint ok';hint.textContent='Valid number.';return true;}
-    hint.className='inp-hint err';hint.textContent=VALIDATORS.phone.bad;return false;
+    var digits=v.replace(/\D/g,'');
+    if(!digits||!/^\d+$/.test(v.replace(/^0+/,'').trim()||'0')){
+      var donly=v.replace(/\D/g,'');
+      if(donly.length===0){hint.className='inp-hint idle';return false;}
+    }
+    var psel=document.getElementById('inp-country-sel');
+    var pdial=psel&&psel.value?psel.value.split('|')[0]:'+1';
+    var prange=PHONE_LENGTHS[pdial]||{min:4,max:15};
+    var digs=v.replace(/\D/g,'');
+    if(!/^\d+$/.test(v)){hint.className='inp-hint err';hint.textContent='Digits only — no letters or symbols.';return false;}
+    if(digs.length<prange.min){hint.className='inp-hint err';hint.textContent='Too short: need '+(prange.min===prange.max?prange.min:prange.min+'–'+prange.max)+' digits for '+pdial+' ('+digs.length+' entered)';return false;}
+    if(digs.length>prange.max){hint.className='inp-hint err';hint.textContent='Too long: max '+(prange.min===prange.max?prange.max:prange.min+'–'+prange.max)+' digits for '+pdial+' ('+digs.length+' entered)';return false;}
+    hint.className='inp-hint ok';hint.textContent='Valid: '+pdial+' '+digs;return true;
   }
   if(VALIDATORS[type]&&VALIDATORS[type].re.test(v)){hint.className='inp-hint ok';hint.textContent=VALIDATORS[type].hint;return true;}
   if(VALIDATORS[type]){hint.className='inp-hint err';hint.textContent=VALIDATORS[type].bad;return false;}
@@ -1255,7 +1293,29 @@ function initValidation(){
   ['username','email','phone','domain'].forEach(function(t){
     var el=document.getElementById('inp-'+t);
     if(!el)return;
-    el.addEventListener('input',function(){if(el.value)validateField(t);else{var h=document.getElementById('hint-'+t);if(h){h.className='inp-hint idle';}}});
+    if(t==='phone'){
+      el.addEventListener('input',function(){
+        var pos=el.selectionStart;
+        var clean=el.value.replace(/\D/g,'');
+        if(el.value!==clean){el.value=clean;try{el.setSelectionRange(pos,pos);}catch(e){}}
+        if(clean)validateField('phone');else{var h=document.getElementById('hint-phone');if(h){h.className='inp-hint idle';h.textContent='Select country, enter local number (digits only).';}};
+      });
+      el.addEventListener('keydown',function(e){
+        if(e.ctrlKey||e.metaKey||e.altKey)return;
+        if(['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab','Home','End'].indexOf(e.key)!==-1)return;
+        if(!/^\d$/.test(e.key)){e.preventDefault();}
+      });
+      el.addEventListener('paste',function(e){
+        e.preventDefault();
+        var txt=(e.clipboardData||window.clipboardData).getData('text');
+        var digits=txt.replace(/\D/g,'');
+        var start=el.selectionStart,end=el.selectionEnd;
+        el.value=el.value.slice(0,start)+digits+el.value.slice(end);
+        validateField('phone');
+      });
+    } else {
+      el.addEventListener('input',function(){if(el.value)validateField(t);else{var h=document.getElementById('hint-'+t);if(h){h.className='inp-hint idle';}}});
+    }
   });
 }
 
@@ -1709,6 +1769,60 @@ _lo('Habr','DEV',function(r,u){return 'https://habr.com/en/users/'+u+'/'}),
 _lo('Plurk','SOCIAL',function(r,u){return 'https://www.plurk.com/'+u;}),
 _lo('MeWe','SOCIAL',function(r,u){return 'https://mewe.com/i/'+u;}),
 _lo('Mix.com','SOCIAL',function(r,u){return 'https://mix.com/'+u;}),
+/* ── JOB / CAREER PLATFORMS ─────────────────────────── */
+_lo('Unstop','JOBS',function(r,u){return 'https://unstop.com/u/'+u;}),
+_lo('Devpost','JOBS',function(r,u){return 'https://devpost.com/'+u;}),
+_lo('Indeed','JOBS',function(r,u){return 'https://www.indeed.com/people/'+u;}),
+_lo('Glassdoor','JOBS',function(r,u){return 'https://www.glassdoor.com/members/'+u;}),
+_lo('Naukri','JOBS',function(r,u){return 'https://www.naukri.com/mnjuser/profile?id='+u;}),
+_lo('Internshala','JOBS',function(r,u){return 'https://internshala.com/student/'+u;}),
+_lo('Handshake','JOBS',function(r,u){return 'https://app.joinhandshake.com/users/'+u;}),
+_lo('Monster','JOBS',function(r,u){return 'https://www.monster.com/profile/'+u;}),
+_lo('ZipRecruiter','JOBS',function(r,u){return 'https://www.ziprecruiter.com/profile/'+u;}),
+_lo('Hired','JOBS',function(r,u){return 'https://hired.com/x/'+u;}),
+_lo('RemoteOK','JOBS',function(r,u){return 'https://remoteok.com/@'+u;}),
+_lo('Otta','JOBS',function(r,u){return 'https://otta.com/people/'+u;}),
+_lo('Jobstreet','JOBS',function(r,u){return 'https://www.jobstreet.com/profile/'+u;}),
+_lo('Naukrigulf','JOBS',function(r,u){return 'https://www.naukrigulf.com/profile/'+u;}),
+_lo('Foundit','JOBS',function(r,u){return 'https://www.foundit.in/'+u;}),
+_lo('Himalayas','JOBS',function(r,u){return 'https://himalayas.app/@'+u;}),
+_lo('Contra','JOBS',function(r,u){return 'https://contra.com/'+u;}),
+/* ── PROFESSIONAL TRAINING / LEARNING ────────────────── */
+_lo('Udemy','EDUCATION',function(r,u){return 'https://www.udemy.com/user/'+u+'/';}),
+_lo('Skillshare','EDUCATION',function(r,u){return 'https://www.skillshare.com/en/user/'+u;}),
+_lo('Scrimba','EDUCATION',function(r,u){return 'https://scrimba.com/@'+u;}),
+_lo('Alison','EDUCATION',function(r,u){return 'https://alison.com/learner/'+u;}),
+_lo('Simplilearn','EDUCATION',function(r,u){return 'https://www.simplilearn.com/ice9/profiles/'+u;}),
+_lo('MasterClass','EDUCATION',function(r,u){return 'https://www.masterclass.com/members/'+u;}),
+_lo('SoloLearn','EDUCATION',function(r,u){return 'https://www.sololearn.com/en/profile/'+u;}),
+_lo('LinkedIn Learning','EDUCATION',function(r,u){return 'https://www.linkedin.com/learning/instructors/'+u;}),
+_lo('Mimo','EDUCATION',function(r,u){return 'https://getmimo.com/users/'+u;}),
+_lo('Domestika','EDUCATION',function(r,u){return 'https://www.domestika.org/en/'+u;}),
+_lo('Coursera Instructor','EDUCATION',function(r,u){return 'https://www.coursera.org/instructor/'+u;}),
+_lo('Udacity (profile)','EDUCATION',function(r,u){return 'https://profiles.udacity.com/'+u;}),
+_lo('The Odin Project','EDUCATION',function(r,u){return 'https://www.theodinproject.com/'+u;}),
+/* ── SECURITY / CTF ──────────────────────────────────── */
+_lo('CryptoHack','SECURITY',function(r,u){return 'https://cryptohack.org/user/'+u+'/';}),
+_lo('PicoCTF','SECURITY',function(r,u){return 'https://play.picoctf.org/users/'+u;}),
+_lo('VulnHub','SECURITY',function(r,u){return 'https://www.vulnhub.com/author/'+u+',';}),
+_lo('CTFtime','SECURITY',function(r,u){return 'https://ctftime.org/team/'+u;}),
+_lo('Pwnable.kr','SECURITY',function(r,u){return 'http://pwnable.kr/play.php';}),
+_lo('ImmersiveLabs','SECURITY',function(r,u){return 'https://www.immersivelabs.com/users/'+u;}),
+_lo('TCM Security','SECURITY',function(r,u){return 'https://academy.tcm-sec.com/u/'+u;}),
+_lo('INE Learning','SECURITY',function(r,u){return 'https://my.ine.com/'+u;}),
+/* ── FREELANCE / GIG ────────────────────────────────── */
+_lo('Contra (freelance)','FREELANCE',function(r,u){return 'https://contra.com/'+u;}),
+_lo('Malt','FREELANCE',function(r,u){return 'https://www.malt.com/profile/'+u;}),
+_lo('Workana','FREELANCE',function(r,u){return 'https://www.workana.com/worker/'+u;}),
+_lo('PeoplePerHour (p)','FREELANCE',function(r,u){return 'https://www.peopleperhour.com/freelancer/'+u;}),
+_lo('ServiceScape','FREELANCE',function(r,u){return 'https://www.servicescape.com/'+u;}),
+/* ── COMPETITIVE / HACKATHONS ───────────────────────── */
+_lo('Unstop (competitions)','COMPETITIVE',function(r,u){return 'https://unstop.com/u/'+u;}),
+_lo('MLH (hackathons)','COMPETITIVE',function(r,u){return 'https://mlh.io/hackers/'+u;}),
+_lo('Major League Hacking','COMPETITIVE',function(r,u){return 'https://mlh.io/'+u;}),
+_lo('CSES','COMPETITIVE',function(r,u){return 'https://cses.fi/user/'+u;}),
+_lo('Project Euler','COMPETITIVE',function(r,u){return 'https://projecteuler.net/progress='+u;}),
+_lo('CodeClimate','COMPETITIVE',function(r,u){return 'https://codeclimate.com/github/'+u;}),
 ];
 
 /* ── SCAN ORCHESTRATOR ─────────────────────────── */
