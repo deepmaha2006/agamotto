@@ -229,6 +229,7 @@ a{color:inherit;text-decoration:none}
 .scan-display{display:grid;grid-template-columns:200px 1fr;gap:clamp(32px,5vw,64px);align-items:center;padding:clamp(32px,5vw,56px) 0;margin-top:clamp(24px,4vw,48px);border-top:1px solid var(--ink-line)}
 #radar{width:200px;height:200px;overflow:visible}
 .radar-ring{stroke:rgba(160,245,50,.15);fill:none}
+.radar-sweep{transform-box:view-box;transform-origin:100px 100px}
 .scan-counts{display:flex;gap:clamp(24px,4vw,48px);margin-bottom:20px}
 .scan-count-item{text-align:center}
 .scan-count-num{display:block;font:400 clamp(32px,3.5vw,52px)/1 var(--font-display);color:var(--lime)}
@@ -295,6 +296,25 @@ a{color:inherit;text-decoration:none}
 .cta-title{font:400 clamp(40px,6.5vw,100px)/1.0 var(--font-display);text-transform:uppercase;color:var(--ink);max-width:900px;margin-inline:auto;margin-bottom:clamp(20px,3vw,36px)}
 .cta-sec .lead{color:rgba(11,11,11,.7);max-width:480px;margin-inline:auto;margin-bottom:clamp(32px,5vw,56px)}
 .cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* AUTHOR */
+.author-sec{background:var(--ink);border-top:2px solid var(--ink-line);border-bottom:2px solid var(--ink-line);padding:var(--section-y) 0}
+.author-sec .section-title{color:var(--white)}
+.author-card{display:grid;grid-template-columns:auto 1fr;gap:clamp(32px,5vw,64px);align-items:center;margin-top:clamp(40px,6vw,72px);background:var(--ink-900);border:2px solid var(--ink-line);border-radius:4px;padding:clamp(32px,5vw,56px)}
+@media(max-width:600px){.author-card{grid-template-columns:1fr;text-align:center}}
+.author-eye-wrap{flex-shrink:0}
+.author-eye-wrap svg{display:block;filter:drop-shadow(4px 4px 0 var(--lime-deep))}
+.author-name{font:400 clamp(28px,3.5vw,56px)/1 var(--font-display);text-transform:uppercase;color:var(--lime);margin-bottom:16px}
+.author-bio{font:400 16px/1.65 var(--font-body);color:rgba(255,255,255,.65);max-width:540px;margin-bottom:28px}
+.author-links{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.author-links{justify-content:center}}
+.author-link{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;border:2px solid var(--ink-line);color:rgba(255,255,255,.75);text-decoration:none;transition:all .2s;border-radius:2px}
+.author-link:hover{background:var(--lime);color:var(--ink);border-color:var(--lime);box-shadow:3px 3px 0 var(--lime-deep)}
+.author-stats{display:flex;gap:clamp(24px,4vw,48px);margin-top:28px;padding-top:24px;border-top:1px solid var(--ink-line);flex-wrap:wrap}
+@media(max-width:600px){.author-stats{justify-content:center}}
+.author-stat{text-align:center}
+.author-stat-num{font:400 clamp(24px,3vw,40px)/1 var(--font-display);color:var(--lime)}
+.author-stat-lbl{font:400 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:4px}
 
 /* FOOTER */
 .footer{background:var(--ink);border-top:2px solid var(--ink-line)}
@@ -467,7 +487,7 @@ a{color:inherit;text-decoration:none}
 <!-- STATS -->
 <section class="stats reveal" aria-label="At a glance">
   <div class="wrap-wide stats-inner">
-    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="500">0</span><span class="stat-unit">+</span></div><p class="stat-label">Platforms</p></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="392">0</span><span class="stat-unit">+</span></div><p class="stat-label">Platforms</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="4">0</span></div><p class="stat-label">Scan Types</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="20">0</span></div><p class="stat-label">Live Browser APIs</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="100">0</span><span class="stat-unit">%</span></div><p class="stat-label">Open Source</p></div>
@@ -483,7 +503,7 @@ a{color:inherit;text-decoration:none}
       <div class="way-card way-lime">
         <p class="way-label">Username</p>
         <p class="way-big">@NAME</p>
-        <p class="way-desc">Which public sites have an account under this username — 329 platforms checked concurrently.</p>
+        <p class="way-desc">Which public sites have an account under this username — 392 platforms checked concurrently.</p>
         <a href="#scanner" class="btn btn-ink btn-sm" data-tab="username">
           <span class="flood"><i></i></span><span class="label">Search a username</span>
         </a>
@@ -534,7 +554,7 @@ a{color:inherit;text-decoration:none}
       <div class="how-step reveal">
         <div class="step-num">02</div>
         <h3>We check sources</h3>
-        <p>329 platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 277 quick-search links. Each result includes the source URL.</p>
+        <p>392 platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 340 quick-search links. Each result includes the source URL.</p>
       </div>
       <div class="how-connector" aria-hidden="true">
         <svg viewBox="0 0 80 24"><path d="M0,12 L80,12" stroke="var(--lime-deep)" stroke-width="2" stroke-dasharray="5,4" fill="none"/></svg>
@@ -693,6 +713,43 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
+<!-- ABOUT THE AUTHOR -->
+<section class="author-sec" aria-labelledby="author-heading">
+  <div class="wrap-wide">
+    <p class="eyebrow on-dark reveal">The Builder</p>
+    <h2 class="section-title reveal" id="author-heading">Open source. <span class="hl">Built to last.</span></h2>
+    <div class="author-card reveal">
+      <div class="author-eye-wrap" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" width="100" height="100">
+          <circle cx="50" cy="50" r="48" fill="#a0f532" stroke="#0b0b0b" stroke-width="3"/>
+          <circle cx="50" cy="50" r="30" fill="#0b0b0b"/>
+          <path d="M6,50 Q50,-8 94,50 Q50,108 6,50 Z" fill="none" stroke="#a0f532" stroke-width="3"/>
+          <circle cx="50" cy="50" r="12" fill="#a0f532"/>
+          <path d="M50,42 Q52,48 58,50 Q52,52 50,58 Q48,52 42,50 Q48,48 50,42 Z" fill="#0b0b0b"/>
+        </svg>
+      </div>
+      <div class="author-content">
+        <p class="author-name">deepmaha2006</p>
+        <p class="author-bio">Security researcher &amp; developer building open-source tools for digital investigations. AGAMOTTO started as a personal tool to map my own public footprint — it turned into something bigger. Everything runs in your browser. No data ever leaves your machine to a middleman.</p>
+        <div class="author-links">
+          <a href="https://github.com/deepmaha2006" target="_blank" rel="noopener" class="author-link">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.08-.74.08-.73.08-.73 1.2.08 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02.01 2.04.14 3 .41 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.79 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            @deepmaha2006
+          </a>
+          <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener" class="author-link">AGAMOTTO repo ↗</a>
+          <a href="https://github.com/deepmaha2006/agamotto/issues" target="_blank" rel="noopener" class="author-link">Report an issue ↗</a>
+        </div>
+        <div class="author-stats">
+          <div class="author-stat"><p class="author-stat-num">392</p><p class="author-stat-lbl">Platforms</p></div>
+          <div class="author-stat"><p class="author-stat-num">52</p><p class="author-stat-lbl">Live APIs</p></div>
+          <div class="author-stat"><p class="author-stat-num">4</p><p class="author-stat-lbl">Scan Types</p></div>
+          <div class="author-stat"><p class="author-stat-num">MIT</p><p class="author-stat-lbl">License</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <!-- FOOTER -->
@@ -728,8 +785,8 @@ a{color:inherit;text-decoration:none}
             <h4>Learn</h4>
             <ul>
               <li><a href="#how">How it works</a></li>
-              <li><a href="https://github.com/deepmaha2006/AGAMOTTO" target="_blank" rel="noopener">GitHub</a></li>
-              <li><a href="https://github.com/deepmaha2006/AGAMOTTO/issues" target="_blank" rel="noopener">Report an issue</a></li>
+              <li><a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener">GitHub</a></li>
+              <li><a href="https://github.com/deepmaha2006/agamotto/issues" target="_blank" rel="noopener">Report an issue</a></li>
             </ul>
           </div>
           <div>
@@ -744,7 +801,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <div class="footer-bottom">
         <p>© 2026 AGAMOTTO — MIT License — deepmaha2006</p>
-        <a href="https://github.com/deepmaha2006/AGAMOTTO" target="_blank" rel="noopener" class="footer-gh" aria-label="GitHub repository">
+        <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener" class="footer-gh" aria-label="GitHub repository">
           <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.08-.74.08-.73.08-.73 1.2.08 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02.01 2.04.14 3 .41 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.79 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
         </a>
       </div>
@@ -1722,7 +1779,7 @@ async function browserScan(username){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
   var total=verified.length,found=0,scanned=0;
-  log('Scanning "'+username+'" — '+total+' verified API checks + '+linkOnly.length+' quick links ('+platforms.length+' total)...','ok');
+  log('Scanning "'+username+'" — '+total+' verified API checks + '+linkOnly.length+' quick links ('+PLATFORMS.length+' total)...','ok');
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
   _tileIdx=0;verified.forEach(function(p){makeTile(p.name);});
   /* populate quick links section immediately */
