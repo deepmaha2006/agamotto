@@ -358,7 +358,7 @@ body {
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .marquee-track { display: flex; gap: 0; }
-.marquee-row { display: flex; gap: 0; animation: marquee-scroll 28s linear infinite; white-space: nowrap; }
+.marquee-row { display: flex; gap: 0; animation: marquee-scroll 65s linear infinite; white-space: nowrap; }
 .marquee-row.rev { animation-direction: reverse; margin-top: 12px; }
 @keyframes marquee-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
 .marquee-item {
@@ -1477,6 +1477,91 @@ function toggleAdv(id) {
   btn.textContent = el.classList.contains('open') ? '▾ ADVANCED OPTIONS' : '▸ ADVANCED OPTIONS';
 }
 
+/* ── BROWSER-SIDE PLATFORM SCANNER ── */
+const BROWSER_PLATFORMS = [
+  { name:'GitHub',     cat:'code',    geo:[37.78,-122.39], url:u=>`https://github.com/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'GitLab',     cat:'code',    geo:[52.37,4.90],    url:u=>`https://gitlab.com/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://gitlab.com/api/v4/users?username=${encodeURIComponent(u)}`,{signal:s}); if(!r.ok)return false; const d=await r.json(); return Array.isArray(d)&&d.length>0&&d[0].username.toLowerCase()===u.toLowerCase(); }},
+  { name:'Reddit',     cat:'social',  geo:[37.78,-122.39], url:u=>`https://reddit.com/u/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://www.reddit.com/user/${encodeURIComponent(u)}/about.json`,{signal:s}); return r.status===200; }},
+  { name:'HackerNews', cat:'tech',    geo:[37.78,-122.39], url:u=>`https://news.ycombinator.com/user?id=${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://hacker-news.firebaseio.com/v0/user/${encodeURIComponent(u)}.json`,{signal:s}); if(!r.ok)return false; return await r.json()!==null; }},
+  { name:'NPM',        cat:'code',    geo:[37.78,-122.39], url:u=>`https://www.npmjs.com/~${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://registry.npmjs.org/-/user/org.couchdb.user:${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Dev.to',     cat:'blog',    geo:[37.78,-122.39], url:u=>`https://dev.to/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://dev.to/api/users/by_username?url=${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'DockerHub',  cat:'tech',    geo:[37.78,-122.39], url:u=>`https://hub.docker.com/u/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://hub.docker.com/v2/users/${encodeURIComponent(u)}/`,{signal:s}); return r.status===200; }},
+  { name:'Keybase',    cat:'crypto',  geo:[37.78,-122.39], url:u=>`https://keybase.io/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://keybase.io/${encodeURIComponent(u)}/lookup.json`,{signal:s}); if(!r.ok)return false; const d=await r.json(); return d?.status?.code===0&&d?.them?.length>0; }},
+  { name:'Lichess',    cat:'games',   geo:[48.86,2.35],    url:u=>`https://lichess.org/@/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://lichess.org/api/user/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Chess.com',  cat:'games',   geo:[33.74,-84.38],  url:u=>`https://chess.com/member/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Codewars',   cat:'code',    geo:[51.50,-0.12],   url:u=>`https://codewars.com/users/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://www.codewars.com/api/v1/users/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Codeforces', cat:'code',    geo:[55.75,37.62],   url:u=>`https://codeforces.com/profile/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(u)}`,{signal:s}); if(!r.ok)return false; const d=await r.json(); return d?.status==='OK'; }},
+  { name:'Gravatar',   cat:'social',  geo:[37.78,-122.39], url:u=>`https://gravatar.com/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://en.gravatar.com/${encodeURIComponent(u)}.json`,{signal:s}); return r.status===200; }},
+  { name:'Mixcloud',   cat:'music',   geo:[51.50,-0.12],   url:u=>`https://mixcloud.com/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://api.mixcloud.com/${encodeURIComponent(u)}/`,{signal:s}); return r.status===200; }},
+  { name:'Imgur',      cat:'images',  geo:[37.78,-122.39], url:u=>`https://imgur.com/user/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://api.imgur.com/3/account/${encodeURIComponent(u)}`,{signal:s,headers:{'Authorization':'Client-ID 546c25a59c58ad7'}}); if(!r.ok)return false; const d=await r.json(); return d?.success===true; }},
+  { name:'Replit',     cat:'code',    geo:[37.78,-122.39], url:u=>`https://replit.com/@${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://replit.com/api/v0/users/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Pastebin',   cat:'tech',    geo:[51.50,-0.12],   url:u=>`https://pastebin.com/u/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://pastebin.com/u/${encodeURIComponent(u)}`,{signal:s,mode:'no-cors'}); return r.type==='opaque'; }},
+  { name:'SourceHut',  cat:'code',    geo:[40.71,-74.00],  url:u=>`https://sr.ht/~${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://meta.sr.ht/api/user/~${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Exercism',   cat:'code',    geo:[51.50,-0.12],   url:u=>`https://exercism.org/profiles/${u}`,
+    check:async(u,s)=>{ const r=await fetch(`https://exercism.org/api/v1/profiles/${encodeURIComponent(u)}`,{signal:s}); return r.status===200; }},
+  { name:'Hashnode',   cat:'blog',    geo:[37.78,-122.39], url:u=>`https://hashnode.com/@${u}`,
+    check:async(u,s)=>{ const r=await fetch('https://api.hashnode.com/',{signal:s,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:`{user(username:"${u.replace(/"/g,'')}"){username}}`})}); if(!r.ok)return false; const d=await r.json(); return !!d?.data?.user?.username; }},
+];
+
+async function browserUsernameScan(username) {
+  const platforms = BROWSER_PLATFORMS;
+  const total = platforms.length;
+  termLog(`> Web scanner: checking ${total} platforms for "${escHtml(username)}"...`, 'info');
+  termLog(`> (Full 500+ scan available with local server: agamotto serve)`, 'dim');
+  updateScanStatus(`Scanning ${total} platforms...`);
+  let scanned = 0;
+  const checks = platforms.map(async p => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const found = await p.check(username, ctrl.signal);
+      clearTimeout(timer);
+      scanned++;
+      setProgress((scanned / total) * 100);
+      document.getElementById('cnt-scanned').textContent = scanned;
+      if (found) {
+        const url = p.url(username);
+        const result = { type:'result', status:'FOUND', site:p.name, url, category:p.cat, scanned, total };
+        scanResults.push(result);
+        animateStatTo('cnt-found', scanResults.length);
+        termLog(`✓ ${p.name} → ${url}`, 'ok');
+        addPlatformCard(result, true);
+        if (scanResults.length === 1) showResultsUI();
+        if (p.geo) addWorldMarker(p.geo[0], p.geo[1]);
+        else addWorldMarker(Math.random()*140-70, Math.random()*340-170);
+      } else {
+        termLog(`✗ ${p.name}`, 'miss');
+      }
+    } catch(e) {
+      clearTimeout(timer);
+      scanned++;
+      setProgress((scanned / total) * 100);
+    }
+  });
+  await Promise.all(checks);
+  termLog(`> COMPLETE — ${scanResults.length}/${total} found`, 'info');
+  if (scanResults.length === 0) showNoResults();
+  scanDone();
+}
+
 /* ── SCAN ENGINE ── */
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 const WS_BASE = `ws://${location.host}`;
@@ -1496,8 +1581,13 @@ function startScan(type) {
     document.getElementById('cnt-time').textContent = ((Date.now() - scanStartTime) / 1000).toFixed(1) + 's';
   }, 100);
   showScanning();
-  if (type === 'username') { isLocal ? wsUsernameScan(params) : apiUsernameScan(params); }
-  else { isLocal ? wsGenericScan(type, params) : apiGenericScan(type, params); }
+  if (type === 'username') {
+    if (isLocal) wsUsernameScan(params);
+    else browserUsernameScan(params.username);
+  } else {
+    if (isLocal) wsGenericScan(type, params);
+    else apiGenericScan(type, params);
+  }
 }
 
 function stopScan() {
@@ -1579,7 +1669,21 @@ async function apiGenericScan(type, params) {
     if (!res.ok) throw new Error(res.statusText);
     const data = await res.json();
     handleGenericResult(type, data.result || data);
-  } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
+  } catch (err) {
+    const isNet = err.name === 'TypeError' || err.message.includes('fetch');
+    if (isNet && !isLocal) {
+      const content = document.getElementById('results-content');
+      content.innerHTML = `<div class="idle-state">
+        <div class="idle-icon"><svg width="52" height="52" viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="22" stroke="#a0f532" stroke-width="1.5" stroke-dasharray="6 4"/><text x="26" y="32" font-size="18" text-anchor="middle" fill="#a0f532">!</text></svg></div>
+        <div class="idle-txt"><strong style="color:var(--lime)">Backend required for ${type} scan</strong><br>Run the AGAMOTTO server locally to use ${type} intelligence.</div>
+        <div style="margin-top:16px;background:var(--ink);border:1px solid var(--border);border-radius:14px;padding:12px 18px;font-size:12px;font-family:monospace;color:var(--lime)">agamotto serve --port 8080</div>
+        <div class="idle-hint" style="margin-top:12px">Then open http://localhost:8080</div>
+      </div>`;
+      scanDone();
+    } else {
+      toast('Scan failed: ' + err.message); scanDone();
+    }
+  }
 }
 
 /* ── MESSAGE HANDLERS ── */
