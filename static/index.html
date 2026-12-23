@@ -187,6 +187,36 @@ a{color:inherit;text-decoration:none}
 .scan-opts input:focus{border-color:var(--lime)}
 .toggle-label input[type="checkbox"]{accent-color:var(--lime);width:14px;height:14px}
 
+/* INPUT ERROR SHAKE */
+@keyframes inputShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.input-error{animation:inputShake .4s ease;border-color:var(--risk)!important}
+
+/* PHONE ROW + COUNTRY PICKER */
+.phone-row{display:flex;gap:8px;margin-bottom:0}
+.country-sel{flex:0 0 180px;height:58px;padding:0 14px;background:var(--ink);border:2px solid var(--ink-line);border-radius:999px;color:var(--white);font:500 13px var(--font-body);outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;transition:border-color .25s,box-shadow .25s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.country-sel:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(160,245,50,.15)}
+.country-sel option{background:var(--ink-900);color:var(--white);padding:6px}
+
+/* INPUT VALIDATION HINTS */
+.inp-hint{font:400 11px/1.5 var(--font-body);min-height:18px;margin-top:9px;padding-left:6px;transition:color .22s;letter-spacing:.02em}
+.inp-hint.idle{color:rgba(255,255,255,.32)}
+.inp-hint.ok{color:var(--lime)}
+.inp-hint.err{color:var(--risk)}
+.inp-hint.warn{color:var(--maybe)}
+
+/* RESULT CAT BADGE */
+.result-cat{font:700 9px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid rgba(160,245,50,.3);color:var(--lime);margin-left:auto}
+
+/* RESULT CARD FAVICON */
+.result-fav{width:28px;height:28px;border-radius:8px;background:var(--ink-line);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.result-fav img{width:20px;height:20px;object-fit:contain;image-rendering:auto}
+.result-link-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.result-url-text{font:600 13px/1.4 var(--font-data);color:var(--lime);word-break:break-all;flex:1}
+.result-url-text a{color:inherit;border-bottom:1px solid rgba(160,245,50,.3);padding-bottom:1px;transition:border-color .2s}
+.result-url-text a:hover{border-color:var(--lime)}
+.open-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid rgba(160,245,50,.4);border-radius:999px;font:600 10px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--lime);white-space:nowrap;transition:background .2s,border-color .2s;text-decoration:none;flex-shrink:0}
+.open-btn:hover{background:rgba(160,245,50,.12);border-color:var(--lime)}
+
 /* SCAN DISPLAY */
 .scan-display{display:grid;grid-template-columns:200px 1fr;gap:clamp(32px,5vw,64px);align-items:center;padding:clamp(32px,5vw,56px) 0;margin-top:clamp(24px,4vw,48px);border-top:1px solid var(--ink-line)}
 #radar{width:200px;height:200px;overflow:visible}
@@ -541,9 +571,10 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="scan-panel active" id="panel-username" role="tabpanel">
       <div class="scan-form-row">
-        <input class="scan-input" id="inp-username" type="text" placeholder="Enter a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username">
+        <input class="scan-input" id="inp-username" type="text" placeholder="Enter a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username" maxlength="39">
         <button class="btn btn-lime scan-go" id="btn-username"><span class="flood"><i></i></span><span class="label">Scan</span></button>
       </div>
+      <p class="inp-hint idle" id="hint-username">Letters, numbers, dots, underscores, hyphens. 1–39 characters.</p>
       <div class="scan-opts">
         <label><span>Categories</span><input id="inp-categories" type="text" placeholder="social,code" value=""></label>
         <label class="toggle-label"><input id="inp-nsfw" type="checkbox"> Include NSFW</label>
@@ -553,27 +584,31 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="scan-panel" id="panel-email" role="tabpanel" hidden>
       <div class="scan-form-row">
-        <input class="scan-input" id="inp-email" type="email" placeholder="Enter an email address" autocomplete="off" aria-label="Email address">
+        <input class="scan-input" id="inp-email" type="email" placeholder="user@example.com" autocomplete="off" aria-label="Email address" maxlength="254">
         <button class="btn btn-lime scan-go" id="btn-email"><span class="flood"><i></i></span><span class="label">Scan</span></button>
       </div>
+      <p class="inp-hint idle" id="hint-email">Valid email address (name@domain.com). No special injection characters.</p>
       <div class="scan-opts">
         <label class="toggle-label"><input id="inp-also-username" type="checkbox" checked> Also check username part</label>
       </div>
     </div>
     <div class="scan-panel" id="panel-phone" role="tabpanel" hidden>
-      <div class="scan-form-row">
-        <input class="scan-input" id="inp-phone" type="tel" placeholder="+1 555 000 0000" autocomplete="off" aria-label="Phone number">
+      <div class="phone-row">
+        <select class="country-sel" id="inp-country-sel" aria-label="Country code">
+          <option value="+1|US">🇺🇸 +1 US</option>
+        </select>
+        <input class="scan-input" id="inp-phone" type="tel" placeholder="Enter local number" autocomplete="tel-local" aria-label="Phone number" maxlength="20">
         <button class="btn btn-lime scan-go" id="btn-phone"><span class="flood"><i></i></span><span class="label">Check</span></button>
       </div>
-      <div class="scan-opts">
-        <label><span>Country</span><input id="inp-country" type="text" placeholder="US"></label>
-      </div>
+      <input type="hidden" id="inp-country" value="US">
+      <p class="inp-hint idle" id="hint-phone">Select country, enter local number (digits, spaces, hyphens only).</p>
     </div>
     <div class="scan-panel" id="panel-domain" role="tabpanel" hidden>
       <div class="scan-form-row">
-        <input class="scan-input" id="inp-domain" type="text" placeholder="example.com" autocomplete="off" autocapitalize="none" aria-label="Domain">
+        <input class="scan-input" id="inp-domain" type="text" placeholder="example.com or 192.168.1.1" autocomplete="off" autocapitalize="none" aria-label="Domain or IP" maxlength="253">
         <button class="btn btn-lime scan-go" id="btn-domain"><span class="flood"><i></i></span><span class="label">Inspect</span></button>
       </div>
+      <p class="inp-hint idle" id="hint-domain">Domain (example.com) or IPv4/IPv6 address. URLs are stripped automatically.</p>
     </div>
     <div class="scan-display" id="scan-display" hidden aria-live="polite">
       <svg id="radar" viewBox="0 0 200 200" aria-hidden="true">
@@ -771,6 +806,8 @@ function initAll(){
   initHeroForm();
   initTabLinks();
   initScanTabs();
+  populateCountrySelect();
+  initValidation();
   initScanButtons();
 }
 
@@ -983,34 +1020,204 @@ function switchTab(tab){
 /* ── SCAN BUTTONS ──────────────────────────────── */
 function initScanButtons(){
   [['btn-username','username','inp-username'],['btn-email','email','inp-email'],['btn-phone','phone','inp-phone'],['btn-domain','domain','inp-domain']].forEach(function(row){
-    var btn=document.getElementById(row[0]),inp=document.getElementById(row[2]);
+    var btnId=row[0],type=row[1],inpId=row[2];
+    var btn=document.getElementById(btnId),inp=document.getElementById(inpId);
     if(!btn||!inp)return;
-    btn.addEventListener('click',function(){var v=inp.value.trim();if(v)startScan(row[1],v);});
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var v=inp.value.trim();if(v)startScan(row[1],v);}});
+    function doScan(){
+      var raw=inp.value.trim();
+      if(!raw)return;
+      if(!validateField(type)){
+        var h=document.getElementById('hint-'+type);
+        if(h){h.className='inp-hint err';}
+        inp.classList.add('input-error');
+        setTimeout(function(){inp.classList.remove('input-error');},600);
+        return;
+      }
+      var val=sanitizeInput(type,raw);
+      if(!val){var h2=document.getElementById('hint-'+type);if(h2){h2.className='inp-hint err';h2.textContent='Input rejected: unsafe characters detected.';}return;}
+      /* Phone: prepend dial code */
+      if(type==='phone'){
+        var sel=document.getElementById('inp-country-sel');
+        var dial=(sel&&sel.value?sel.value.split('|')[0]:'+1');
+        val=dial+val.replace(/^0+/,'');
+      }
+      startScan(type,val);
+    }
+    btn.addEventListener('click',doScan);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')doScan();});
+  });
+}
+
+/* ── COUNTRY DIAL CODES ────────────────────────── */
+var DIAL_CODES=[
+  ['+1','US','United States'],['+1','CA','Canada'],['+7','RU','Russia'],['+7','KZ','Kazakhstan'],
+  ['+20','EG','Egypt'],['+27','ZA','South Africa'],['+30','GR','Greece'],['+31','NL','Netherlands'],
+  ['+32','BE','Belgium'],['+33','FR','France'],['+34','ES','Spain'],['+36','HU','Hungary'],
+  ['+39','IT','Italy'],['+40','RO','Romania'],['+41','CH','Switzerland'],['+43','AT','Austria'],
+  ['+44','GB','United Kingdom'],['+45','DK','Denmark'],['+46','SE','Sweden'],['+47','NO','Norway'],
+  ['+48','PL','Poland'],['+49','DE','Germany'],['+51','PE','Peru'],['+52','MX','Mexico'],
+  ['+53','CU','Cuba'],['+54','AR','Argentina'],['+55','BR','Brazil'],['+56','CL','Chile'],
+  ['+57','CO','Colombia'],['+58','VE','Venezuela'],['+60','MY','Malaysia'],['+61','AU','Australia'],
+  ['+62','ID','Indonesia'],['+63','PH','Philippines'],['+64','NZ','New Zealand'],['+65','SG','Singapore'],
+  ['+66','TH','Thailand'],['+81','JP','Japan'],['+82','KR','South Korea'],['+84','VN','Vietnam'],
+  ['+86','CN','China'],['+90','TR','Turkey'],['+91','IN','India'],['+92','PK','Pakistan'],
+  ['+93','AF','Afghanistan'],['+94','LK','Sri Lanka'],['+95','MM','Myanmar'],['+98','IR','Iran'],
+  ['+212','MA','Morocco'],['+213','DZ','Algeria'],['+216','TN','Tunisia'],['+218','LY','Libya'],
+  ['+220','GM','Gambia'],['+221','SN','Senegal'],['+222','MR','Mauritania'],['+223','ML','Mali'],
+  ['+224','GN','Guinea'],['+225','CI','Côte d\'Ivoire'],['+226','BF','Burkina Faso'],['+227','NE','Niger'],
+  ['+228','TG','Togo'],['+229','BJ','Benin'],['+230','MU','Mauritius'],['+231','LR','Liberia'],
+  ['+232','SL','Sierra Leone'],['+233','GH','Ghana'],['+234','NG','Nigeria'],['+235','TD','Chad'],
+  ['+236','CF','Central African Rep.'],['+237','CM','Cameroon'],['+238','CV','Cape Verde'],
+  ['+240','GQ','Equatorial Guinea'],['+241','GA','Gabon'],['+242','CG','Congo'],
+  ['+243','CD','DR Congo'],['+244','AO','Angola'],['+245','GW','Guinea-Bissau'],
+  ['+248','SC','Seychelles'],['+249','SD','Sudan'],['+250','RW','Rwanda'],['+251','ET','Ethiopia'],
+  ['+252','SO','Somalia'],['+253','DJ','Djibouti'],['+254','KE','Kenya'],['+255','TZ','Tanzania'],
+  ['+256','UG','Uganda'],['+257','BI','Burundi'],['+258','MZ','Mozambique'],['+260','ZM','Zambia'],
+  ['+261','MG','Madagascar'],['+263','ZW','Zimbabwe'],['+264','NA','Namibia'],['+265','MW','Malawi'],
+  ['+266','LS','Lesotho'],['+267','BW','Botswana'],['+268','SZ','Eswatini'],['+269','KM','Comoros'],
+  ['+291','ER','Eritrea'],['+297','AW','Aruba'],['+298','FO','Faroe Islands'],['+299','GL','Greenland'],
+  ['+350','GI','Gibraltar'],['+351','PT','Portugal'],['+352','LU','Luxembourg'],['+353','IE','Ireland'],
+  ['+354','IS','Iceland'],['+355','AL','Albania'],['+356','MT','Malta'],['+357','CY','Cyprus'],
+  ['+358','FI','Finland'],['+359','BG','Bulgaria'],['+370','LT','Lithuania'],['+371','LV','Latvia'],
+  ['+372','EE','Estonia'],['+373','MD','Moldova'],['+374','AM','Armenia'],['+375','BY','Belarus'],
+  ['+376','AD','Andorra'],['+377','MC','Monaco'],['+378','SM','San Marino'],['+380','UA','Ukraine'],
+  ['+381','RS','Serbia'],['+382','ME','Montenegro'],['+385','HR','Croatia'],['+386','SI','Slovenia'],
+  ['+387','BA','Bosnia & Herzegovina'],['+389','MK','North Macedonia'],['+420','CZ','Czech Republic'],
+  ['+421','SK','Slovakia'],['+423','LI','Liechtenstein'],['+500','FK','Falkland Islands'],
+  ['+501','BZ','Belize'],['+502','GT','Guatemala'],['+503','SV','El Salvador'],
+  ['+504','HN','Honduras'],['+505','NI','Nicaragua'],['+506','CR','Costa Rica'],
+  ['+507','PA','Panama'],['+509','HT','Haiti'],['+591','BO','Bolivia'],['+592','GY','Guyana'],
+  ['+593','EC','Ecuador'],['+595','PY','Paraguay'],['+597','SR','Suriname'],['+598','UY','Uruguay'],
+  ['+670','TL','Timor-Leste'],['+673','BN','Brunei'],['+675','PG','Papua New Guinea'],
+  ['+676','TO','Tonga'],['+677','SB','Solomon Islands'],['+678','VU','Vanuatu'],['+679','FJ','Fiji'],
+  ['+685','WS','Samoa'],['+686','KI','Kiribati'],['+687','NC','New Caledonia'],['+688','TV','Tuvalu'],
+  ['+689','PF','French Polynesia'],['+691','FM','Micronesia'],['+692','MH','Marshall Islands'],
+  ['+850','KP','North Korea'],['+852','HK','Hong Kong'],['+853','MO','Macau'],
+  ['+855','KH','Cambodia'],['+856','LA','Laos'],['+880','BD','Bangladesh'],['+886','TW','Taiwan'],
+  ['+960','MV','Maldives'],['+961','LB','Lebanon'],['+962','JO','Jordan'],['+963','SY','Syria'],
+  ['+964','IQ','Iraq'],['+965','KW','Kuwait'],['+966','SA','Saudi Arabia'],['+967','YE','Yemen'],
+  ['+968','OM','Oman'],['+970','PS','Palestine'],['+971','AE','UAE'],['+972','IL','Israel'],
+  ['+973','BH','Bahrain'],['+974','QA','Qatar'],['+975','BT','Bhutan'],['+976','MN','Mongolia'],
+  ['+977','NP','Nepal'],['+992','TJ','Tajikistan'],['+993','TM','Turkmenistan'],
+  ['+994','AZ','Azerbaijan'],['+995','GE','Georgia'],['+996','KG','Kyrgyzstan'],['+998','UZ','Uzbekistan']
+];
+
+function populateCountrySelect(){
+  var sel=document.getElementById('inp-country-sel');
+  if(!sel)return;
+  sel.innerHTML='';
+  DIAL_CODES.forEach(function(d){
+    var o=document.createElement('option');
+    o.value=d[0]+'|'+d[1];
+    o.textContent=d[0]+' '+d[2]+' ('+d[1]+')';
+    if(d[1]==='US')o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change',function(){
+    var parts=(sel.value||'').split('|');
+    document.getElementById('inp-country').value=parts[1]||'US';
+    validateField('phone');
+  });
+}
+
+/* ── INPUT VALIDATION ──────────────────────────── */
+var VALIDATORS={
+  username:{
+    re:/^[a-zA-Z0-9][a-zA-Z0-9._\-]{0,38}$/,
+    hint:'Valid. Ready to scan.',
+    bad:'Only letters, numbers, dots, underscores, hyphens. Must start with alphanumeric.'
+  },
+  email:{
+    re:/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/,
+    hint:'Valid email.',
+    bad:'Enter a valid email (user@domain.com). No quotes, semicolons, or slashes.'
+  },
+  phone:{
+    re:/^[\d\s\-().]{4,20}$/,
+    hint:'Valid number.',
+    bad:'Digits, spaces, hyphens, parentheses only. 4–20 characters.'
+  },
+  domain:{
+    re:/^(([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}|(\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]{3,45})$/,
+    hint:'Valid domain or IP.',
+    bad:'Enter a domain (example.com) or IP address. No protocol prefix needed.'
+  }
+};
+var SQL_RE=/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|EXECUTE|UNION|CAST|CONVERT|DECLARE|FETCH|OPEN|CURSOR|KILL|SHUTDOWN|TRUNCATE)\b|--|\/\*|\*\/|;\s*\w|'\s*(OR|AND)\s*'|0x[0-9a-f]+)/gi;
+var XSS_RE=/<[^>]*>|javascript:|data:[^,]+,|on\w+\s*=/gi;
+
+function sanitizeInput(type,val){
+  if(!val)return null;
+  var v=val.trim();
+  if(SQL_RE.test(v)||XSS_RE.test(v))return null;
+  if(type==='domain'){v=v.replace(/^https?:\/\//i,'').replace(/\/.*$/,'').replace(/[^a-zA-Z0-9.\-:]/g,'');}
+  if(type==='username'){v=v.replace(/[^a-zA-Z0-9._\-]/g,'');}
+  if(type==='email'){v=v.toLowerCase().replace(/[<>"';\\/]/g,'');}
+  if(type==='phone'){v=v.replace(/[^+\d\s\-().]/g,'');}
+  return v||null;
+}
+
+function validateField(type){
+  var inp=document.getElementById('inp-'+type);
+  var hint=document.getElementById('hint-'+type);
+  if(!inp||!hint)return true;
+  var raw=inp.value;
+  if(!raw){hint.className='inp-hint idle';return false;}
+  var v=sanitizeInput(type,raw);
+  if(!v){hint.className='inp-hint err';hint.textContent='Input contains unsafe characters. Remove quotes, semicolons, or HTML tags.';return false;}
+  if(type==='phone'){
+    if(VALIDATORS.phone.re.test(v)){hint.className='inp-hint ok';hint.textContent='Valid number.';return true;}
+    hint.className='inp-hint err';hint.textContent=VALIDATORS.phone.bad;return false;
+  }
+  if(VALIDATORS[type]&&VALIDATORS[type].re.test(v)){hint.className='inp-hint ok';hint.textContent=VALIDATORS[type].hint;return true;}
+  if(VALIDATORS[type]){hint.className='inp-hint err';hint.textContent=VALIDATORS[type].bad;return false;}
+  return true;
+}
+
+function initValidation(){
+  ['username','email','phone','domain'].forEach(function(t){
+    var el=document.getElementById('inp-'+t);
+    if(!el)return;
+    el.addEventListener('input',function(){if(el.value)validateField(t);else{var h=document.getElementById('hint-'+t);if(h){h.className='inp-hint idle';}}});
   });
 }
 
 /* ── BROWSER PLATFORMS ─────────────────────────── */
 var PLATFORMS=[
+  /* CODE PLATFORMS */
   {name:'GitHub',cat:'CODE',url:'https://api.github.com/users/{u}',check:function(r){return r.login;},link:function(r){return r.html_url||null;}},
   {name:'GitLab',cat:'CODE',url:'https://gitlab.com/api/v4/users?username={u}',check:function(r){return Array.isArray(r)&&r.length>0;},link:function(r){return Array.isArray(r)&&r[0]?r[0].web_url:null;}},
-  {name:'Reddit',cat:'SOCIAL',url:'https://www.reddit.com/user/{u}/about.json',check:function(r){return r.data&&r.data.name;},link:function(r){return r.data&&r.data.name?'https://reddit.com/u/'+r.data.name:null;}},
+  {name:'Bitbucket',cat:'CODE',url:'https://api.bitbucket.org/2.0/users/{u}',check:function(r){return r.username;},link:function(r){return r.links&&r.links.html?r.links.html.href:null;}},
+  {name:'Gitea.com',cat:'CODE',url:'https://gitea.com/api/v1/users/{u}',check:function(r){return r.login;},link:function(r){return r.html_url||null;}},
   {name:'HackerNews',cat:'CODE',url:'https://hacker-news.firebaseio.com/v0/user/{u}.json',check:function(r){return r&&r.id;},link:function(r){return r&&r.id?'https://news.ycombinator.com/user?id='+r.id:null;}},
   {name:'Dev.to',cat:'CODE',url:'https://dev.to/api/users/by_username?url={u}',check:function(r){return r.id;},link:function(r){return r.username?'https://dev.to/'+r.username:null;}},
   {name:'DockerHub',cat:'CODE',url:'https://hub.docker.com/v2/users/{u}/',check:function(r){return r.username;},link:function(r){return r.username?'https://hub.docker.com/u/'+r.username:null;}},
-  {name:'Keybase',cat:'SOCIAL',url:'https://keybase.io/_/api/1.0/user/lookup.json?username={u}',check:function(r){return r.them&&r.them.length>0;},link:function(r){return r.them&&r.them[0]?'https://keybase.io/'+r.them[0].basics.username:null;}},
-  {name:'Lichess',cat:'GAMING',url:'https://lichess.org/api/user/{u}',check:function(r){return r.id;},link:function(r){return r.id?'https://lichess.org/@/'+r.id:null;}},
-  {name:'Chess.com',cat:'GAMING',url:'https://api.chess.com/pub/player/{u}',check:function(r){return r.url;},link:function(r){return r.url||null;}},
   {name:'Codewars',cat:'CODE',url:'https://www.codewars.com/api/v1/users/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://www.codewars.com/users/'+r.username:null;}},
   {name:'Codeforces',cat:'CODE',url:'https://codeforces.com/api/user.info?handles={u}',check:function(r){return r.status==='OK';},link:function(r){return r.result&&r.result[0]?'https://codeforces.com/profile/'+r.result[0].handle:null;}},
-  {name:'Gravatar',cat:'SOCIAL',url:'https://en.gravatar.com/{u}.json',check:function(r){return r.entry&&r.entry.length>0;},link:function(r){return r.entry&&r.entry[0]?r.entry[0].profileUrl||null:null;}},
-  {name:'Mixcloud',cat:'MUSIC',url:'https://api.mixcloud.com/{u}/',check:function(r){return r.key;},link:function(r){return r.url||null;}},
   {name:'Exercism',cat:'CODE',url:'https://exercism.org/api/v2/profiles/{u}',check:function(r){return r.user;},link:function(r){return r.user?'https://exercism.org/profiles/'+r.user.handle:null;}},
   {name:'Hashnode',cat:'CODE',url:'https://api.hashnode.com/',method:'POST',bodyFn:function(u){return JSON.stringify({query:'{user(username:"'+u+'"){username}}'});},check:function(r){return r.data&&r.data.user&&r.data.user.username;},link:function(r){return r.data&&r.data.user?'https://'+r.data.user.username+'.hashnode.dev':null;}},
   {name:'Replit',cat:'CODE',url:'https://replit.com/data/profiles/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://replit.com/@'+r.username:null;}},
   {name:'SourceHut',cat:'CODE',url:'https://meta.sr.ht/api/user/{u}',check:function(r){return r.name;},link:function(r){return r.name?'https://sr.ht/~'+r.name:null;}},
-  {name:'NPM',cat:'CODE',url:'https://registry.npmjs.org/~{u}',check:function(){return false;},link:function(){return null;},noCors:true},
+  {name:'NPM',cat:'CODE',url:'https://registry.npmjs.org/-/user/org.couchdb.user:{u}',check:function(r){return r&&r.name;},link:function(r){return r&&r.name?'https://www.npmjs.com/~'+r.name:null;}},
+  {name:'RubyGems',cat:'CODE',url:'https://rubygems.org/api/v1/profiles/{u}.json',check:function(r){return r.handle;},link:function(r){return r.handle?'https://rubygems.org/profiles/'+r.handle:null;}},
+  {name:'WordPress',cat:'BLOGGING',url:'https://public-api.wordpress.com/rest/v1.1/users/{u}/',check:function(r){return r.ID;},link:function(r){return r.profile_URL||null;}},
+  /* SOCIAL PLATFORMS */
+  {name:'Reddit',cat:'SOCIAL',url:'https://www.reddit.com/user/{u}/about.json',check:function(r){return r.data&&r.data.name;},link:function(r){return r.data&&r.data.name?'https://reddit.com/u/'+r.data.name:null;}},
+  {name:'Keybase',cat:'SOCIAL',url:'https://keybase.io/_/api/1.0/user/lookup.json?username={u}',check:function(r){return r.them&&r.them.length>0;},link:function(r){return r.them&&r.them[0]?'https://keybase.io/'+r.them[0].basics.username:null;}},
+  {name:'Gravatar',cat:'SOCIAL',url:'https://en.gravatar.com/{u}.json',check:function(r){return r.entry&&r.entry.length>0;},link:function(r){return r.entry&&r.entry[0]?r.entry[0].profileUrl||null:null;}},
   {name:'Imgur',cat:'SOCIAL',url:'https://api.imgur.com/3/account/{u}',check:function(r){return r.data&&r.data.url;},link:function(r){return r.data&&r.data.url?'https://imgur.com/user/'+r.data.url:null;},headers:{'Authorization':'Client-ID 546c25a59c58ad7'}},
+  {name:'Mixcloud',cat:'MUSIC',url:'https://api.mixcloud.com/{u}/',check:function(r){return r.key;},link:function(r){return r.url||null;}},
+  /* GAMING PLATFORMS */
+  {name:'Lichess',cat:'GAMING',url:'https://lichess.org/api/user/{u}',check:function(r){return r.id;},link:function(r){return r.id?'https://lichess.org/@/'+r.id:null;}},
+  {name:'Chess.com',cat:'GAMING',url:'https://api.chess.com/pub/player/{u}',check:function(r){return r.url;},link:function(r){return r.url||null;}},
+  {name:'Roblox',cat:'GAMING',url:'https://users.roblox.com/v1/users/search?keyword={u}&limit=3',check:function(r,u){return r.data&&r.data.length>0&&r.data[0].name&&r.data[0].name.toLowerCase()===u.toLowerCase();},link:function(r){return r.data&&r.data[0]?'https://www.roblox.com/users/'+r.data[0].id+'/profile':null;}},
+  /* EDUCATION & LEARNING */
+  {name:'Duolingo',cat:'EDUCATION',url:'https://www.duolingo.com/2017-06-30/users?username={u}',check:function(r){return r.users&&r.users.length>0;},link:function(r){return r.users&&r.users[0]?'https://www.duolingo.com/profile/'+r.users[0].username:null;}},
+  /* SECURITY / HACKING */
+  {name:'TryHackMe',cat:'SECURITY',url:'https://tryhackme.com/api/user/exist/{u}',check:function(r){return r.exists===true||r.status==='found';},link:function(){return null;}},
+  /* Q&A */
+  {name:'StackOverflow',cat:'DEV',url:'https://api.stackexchange.com/2.3/users?inname={u}&site=stackoverflow&pagesize=5',check:function(r,u){return r.items&&r.items.some(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});},link:function(r,u){if(!r.items)return null;var m=r.items.find(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});return m?m.link:null;}},
+  /* PASTEBIN - no-cors check */
   {name:'Pastebin',cat:'SOCIAL',url:'https://pastebin.com/u/{u}',check:function(){return false;},link:function(){return null;},noCors:true}
 ];
 
@@ -1048,7 +1255,7 @@ function showDisplay(){
 function startRadar(){
   if(typeof anime==='undefined')return;
   if(_radarAnim)_radarAnim.pause();
-  _radarAnim=anime({targets:'.radar-sweep',rotate:[0,360],duration:3200,easing:'linear',loop:true,transformOrigin:'100px 100px'});
+  _radarAnim=anime({targets:'.radar-sweep',rotate:[0,360],duration:4000,easing:'linear',loop:true,transformOrigin:'100px 100px'});
 }
 function stopRadar(){if(_radarAnim){_radarAnim.pause();_radarAnim=null;}}
 function startTimer(){
@@ -1068,7 +1275,7 @@ function addBlip(){
   else setTimeout(function(){dot.remove();},1600);
 }
 async function checkLocal(){
-  try{var c=new AbortController();setTimeout(function(){c.abort();},800);var r=await fetch('http://localhost:8080/health',{signal:c.signal});return r.ok;}catch{return false;}
+  try{var c=new AbortController();setTimeout(function(){c.abort();},900);var r=await fetch('http://localhost:8080/api/health',{signal:c.signal});return r.ok;}catch{return false;}
 }
 async function wsScan(type,value){
   return new Promise(function(resolve){
@@ -1089,7 +1296,7 @@ async function browserScan(username){
   var total=PLATFORMS.length,found=0,scanned=0;
   log('Scanning '+username+' across '+total+' platforms (browser mode)...','ok');
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
-  PLATFORMS.forEach(function(p){makeTile(p.name);});
+  _tileIdx=0;PLATFORMS.forEach(function(p){makeTile(p.name);});
   var checks=PLATFORMS.map(async function(p){
     if(_scanAbort&&_scanAbort.signal.aborted)return;
     setTile(p.name,'checking');
@@ -1101,7 +1308,7 @@ async function browserScan(username){
       if(p.method==='POST'){opts.method='POST';opts.body=p.bodyFn?p.bodyFn(username):'{}';opts.headers['Content-Type']='application/json';}
       var res=await fetch(url,opts);clearTimeout(to);
       var data;if(p.noCors){data={};}else{try{data=await res.json();}catch{data={};}}
-      var hit=p.check(data),lnk=p.link?p.link(data):null;
+      var hit=p.check(data,username),lnk=p.link?p.link(data,username):null;
       scanned++;
       if(hit){found++;setTile(p.name,'found');addBlip();addCard({platform:p.name,url:lnk,category:p.cat,found:true,username:username});log('✓ '+p.name+': found '+(lnk||username),'ok');}
       else setTile(p.name,'notfound');
@@ -1115,24 +1322,68 @@ async function browserScan(username){
 }
 async function tryLocalScan(type,value){
   var local=await checkLocal();
+  if(type==='phone'&&!local){browserScanPhone(value);return;}
   if(!local){
     document.getElementById('scan-status-text').textContent=type.charAt(0).toUpperCase()+type.slice(1)+' scan needs the local backend.';
-    document.getElementById('results-content').innerHTML='<div class="result-card" style="border-color:var(--maybe)"><div class="result-card-top"><div class="result-icon">ℹ</div><span class="result-platform">'+esc(type)+' scan</span></div><p style="font-size:14px;color:rgba(255,255,255,.65);margin:8px 0 0">'+esc(type.charAt(0).toUpperCase()+type.slice(1))+' scanning needs the AGAMOTTO backend running locally.<br><code style="font-family:var(--font-data);font-size:12px;color:var(--lime);background:rgba(0,0,0,.4);padding:6px 12px;border-radius:8px;display:inline-block;margin-top:10px">agamotto serve</code></p></div>';
+    document.getElementById('results-content').innerHTML='<div class="result-card" style="border-color:var(--maybe)"><div class="result-card-top"><div class="result-fav"><span style="font:600 13px var(--font-body)">ℹ</span></div><span class="result-platform">'+esc(type)+' scan</span></div><p style="font-size:14px;color:rgba(255,255,255,.65);margin:8px 0 0">'+esc(type.charAt(0).toUpperCase()+type.slice(1))+' scanning needs the AGAMOTTO backend running locally.<br><code style="font-family:var(--font-data);font-size:12px;color:var(--lime);background:rgba(0,0,0,.4);padding:6px 12px;border-radius:8px;display:inline-block;margin-top:10px">agamotto serve</code></p></div>';
     stopTimer();stopRadar();return;
   }
   return wsScan(type,value);
+}
+
+function browserScanPhone(fullNumber){
+  var n=fullNumber.replace(/\s+/g,'');
+  /* Match dial code */
+  var country=null,dial='+1',iso='US';
+  var sorted=DIAL_CODES.slice().sort(function(a,b){return b[0].length-a[0].length;});
+  for(var i=0;i<sorted.length;i++){if(n.startsWith(sorted[i][0])){dial=sorted[i][0];iso=sorted[i][1];country=sorted[i][2];break;}}
+  if(!country){var c=DIAL_CODES.find(function(d){return d[1]==='US';});country=c?c[2]:'United States';}
+  var local=n.slice(dial.length);
+  var e164=dial+local.replace(/\D/g,'');
+  log('Phone lookup: '+e164+' ('+country+')','ok');
+  document.getElementById('scan-status-text').textContent='Analysing '+e164+'...';
+  updateCounts(0,0,0);
+  /* Show info card */
+  addCard({platform:'Phone Info',found:true,category:'PHONE',url:null,site:'Phone Info',time:'0'});
+  var wrap=document.getElementById('results-content');
+  var info=document.createElement('div');info.className='result-card';info.style.opacity='0';
+  info.innerHTML='<div class="result-card-top"><div class="result-fav"><span style="font:600 15px var(--font-body)">☎</span></div><span class="result-platform">Phone Analysis</span><span class="result-status status-found">✓ Parsed</span></div>'+
+    '<div style="margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<div style="background:rgba(0,0,0,.3);border-radius:10px;padding:12px"><div style="font:500 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px">E.164 Format</div><div style="font:600 14px var(--font-data);color:var(--lime)">'+esc(e164)+'</div></div>'+
+    '<div style="background:rgba(0,0,0,.3);border-radius:10px;padding:12px"><div style="font:500 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px">Country</div><div style="font:600 14px var(--font-data);color:var(--white)">'+esc(country)+' ('+esc(iso)+')</div></div>'+
+    '<div style="background:rgba(0,0,0,.3);border-radius:10px;padding:12px"><div style="font:500 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px">Dial Code</div><div style="font:600 14px var(--font-data);color:var(--white)">'+esc(dial)+'</div></div>'+
+    '<div style="background:rgba(0,0,0,.3);border-radius:10px;padding:12px"><div style="font:500 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px">Local</div><div style="font:600 14px var(--font-data);color:var(--white)">'+esc(local)+'</div></div>'+
+    '</div>'+
+    '<div style="margin-top:12px"><div style="font:500 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px">OSINT Search Links</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">'+
+    '<a class="open-btn" href="https://www.truecaller.com/search/'+esc(iso.toLowerCase())+'/'+esc(local.replace(/\D/g,''))+'" target="_blank" rel="noopener noreferrer">Truecaller ↗</a>'+
+    '<a class="open-btn" href="https://www.spokeo.com/phone/'+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">Spokeo ↗</a>'+
+    '<a class="open-btn" href="https://www.whitepages.com/phone/'+esc(e164)+'" target="_blank" rel="noopener noreferrer">WhitePages ↗</a>'+
+    '<a class="open-btn" href="https://www.numlookup.com/?q='+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">NumLookup ↗</a>'+
+    '</div></div>'+
+    '<div class="result-meta" style="margin-top:10px"><span>Use agamotto serve for carrier/line-type lookup</span></div>';
+  wrap.innerHTML='';wrap.appendChild(info);
+  if(typeof anime!=='undefined')anime({targets:info,opacity:[0,1],translateY:[-10,0],scale:[0.97,1],duration:480,easing:'spring(1,80,12,0)'});
+  else info.style.opacity='1';
+  updateCounts(1,1,1);stopRadar();stopTimer();
+  document.getElementById('scan-status-text').textContent='Phone analysis complete.';
+  log('Deep phone scan: run agamotto serve for carrier & breach data.','warn');
 }
 function updateCounts(f,s,t){
   document.getElementById('cnt-found').textContent=f;
   document.getElementById('cnt-scanned').textContent=s;
   if(t>0)document.getElementById('progress-bar').style.width=Math.round(s/t*100)+'%';
 }
+var _tileIdx=0;
 function makeTile(name){
   var g=document.getElementById('platform-grid');
-  var el=document.createElement('div');el.className='plat-tile';
+  var el=document.createElement('div');el.className='plat-tile';el.style.opacity='0';el.style.transform='scale(0.9)';
   el.id='plat-'+name.replace(/\s+/g,'-').toLowerCase();
   el.innerHTML='<div class="plat-icon">'+esc(name[0])+'</div><span>'+esc(name)+'</span><div class="plat-status"></div>';
   g.appendChild(el);
+  if(typeof anime!=='undefined')anime({targets:el,opacity:[0,1],scale:[0.9,1],duration:300,delay:_tileIdx*18,easing:'cubicBezier(0.22,1,0.36,1)'});
+  else el.style.opacity='1';
+  _tileIdx++;
 }
 function setTile(name,status){
   var el=document.getElementById('plat-'+name.replace(/\s+/g,'-').toLowerCase());
@@ -1144,11 +1395,42 @@ function addCard(msg){
   var wrap=document.getElementById('results-content');
   var found=msg.found!==false;
   var card=document.createElement('div');card.className='result-card';
+  card.style.opacity='0';card.style.transform='translateY(-10px) scale(0.98)';
   var now=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  var urlLine=msg.url?'<div class="result-url"><a href="'+esc(msg.url)+'" target="_blank" rel="noopener noreferrer">'+esc(msg.url)+'</a></div>':'';
-  card.innerHTML='<div class="result-card-top"><div class="result-icon">'+esc((msg.platform||'?')[0])+'</div><span class="result-platform">'+esc(msg.platform||'Unknown')+'</span><span class="result-status '+(found?'status-found':'status-notfound')+'">'+(found?'Found':'Not found')+'</span></div>'+urlLine+'<div class="result-meta"><span>Checked '+now+'</span>'+(msg.url?'<a href="'+esc(msg.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--lime)">Open source ↗</a>':'')+(msg.category?'<span>'+esc(msg.category)+'</span>':'')+'</div>';
+  var platformName=msg.platform||msg.site||'Unknown';
+  var initialLetter=esc((platformName)[0]);
+  /* Build favicon URL from result URL */
+  var favHtml='<div class="result-fav"><span style="font:600 13px var(--font-body)">'+(initialLetter)+'</span></div>';
+  if(msg.url){
+    try{
+      var domain=new URL(msg.url).hostname;
+      favHtml='<div class="result-fav"><img src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=32" alt="" loading="lazy" onerror="this.style.display=\'none\'"></div>';
+    }catch{}
+  }
+  var linkRow='';
+  if(msg.url){
+    linkRow='<div class="result-link-row">'+
+      '<div class="result-url-text"><a href="'+esc(msg.url)+'" target="_blank" rel="noopener noreferrer">'+esc(msg.url)+'</a></div>'+
+      '<a class="open-btn" href="'+esc(msg.url)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>'+
+    '</div>';
+  }
+  var catBadge=msg.category?'<span class="result-cat">'+esc(msg.category)+'</span>':'';
+  var timeBadge=msg.time?'<span>'+Number(msg.time).toFixed(2)+'s</span>':'';
+  card.innerHTML=
+    '<div class="result-card-top">'+
+      favHtml+
+      '<span class="result-platform">'+esc(platformName)+'</span>'+
+      catBadge+
+      '<span class="result-status '+(found?'status-found':'status-notfound')+'">'+(found?'✓ Found':'✗ Not found')+'</span>'+
+    '</div>'+
+    linkRow+
+    '<div class="result-meta"><span>'+now+'</span>'+timeBadge+'</div>';
   wrap.prepend(card);
-  if(typeof anime!=='undefined')anime({targets:card,opacity:[0,1],translateY:[-8,0],duration:320,easing:'cubicBezier(0.22,1,0.36,1)'});
+  if(typeof anime!=='undefined'){
+    anime({targets:card,opacity:[0,1],translateY:[-10,0],scale:[0.97,1],duration:480,easing:'spring(1,80,12,0)'});
+  } else {
+    card.style.opacity='1';card.style.transform='';
+  }
 }
 function log(msg,cls){
   var term=document.getElementById('terminal');term.hidden=false;

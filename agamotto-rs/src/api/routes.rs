@@ -12,11 +12,13 @@ use crate::api::ws;
 pub fn build_router() -> Router {
     Router::new()
         .route("/", get(index_handler))
+        .route("/health", get(health_handler))
         .route("/api/health", get(health_handler))
         .route("/ws/username", get(ws_username))
         .route("/ws/email", get(ws_email))
         .route("/ws/domain", get(ws_domain))
         .route("/ws/image", get(ws_image))
+        .route("/ws/phone", get(ws_phone))
         .route("/api/username", post(api_username))
         .layer(CorsLayer::permissive())
 }
@@ -44,6 +46,9 @@ async fn ws_domain(ws: WebSocketUpgrade) -> impl IntoResponse {
 }
 async fn ws_image(ws: WebSocketUpgrade) -> impl IntoResponse {
     ws.on_upgrade(ws::handle_image_ws)
+}
+async fn ws_phone(ws: WebSocketUpgrade) -> impl IntoResponse {
+    ws.on_upgrade(ws::handle_phone_ws)
 }
 
 async fn api_username(Json(params): Json<Value>) -> impl IntoResponse {

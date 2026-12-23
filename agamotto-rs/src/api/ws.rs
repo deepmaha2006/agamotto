@@ -181,6 +181,39 @@ pub async fn handle_image_ws(socket: WebSocket) {
     }
 }
 
+pub async fn handle_phone_ws(socket: WebSocket) {
+    let (mut tx, mut rx) = socket.split();
+    let params: Value = match rx.next().await {
+        Some(Ok(Message::Text(t))) => serde_json::from_str(&t).unwrap_or(json!({})),
+        _ => return,
+    };
+
+    let number = params["number"].as_str().unwrap_or("").trim().to_string();
+    if number.is_empty() {
+        let _ = tx.send(Message::Text(json!({"type":"error","message":"phone number required"}).to_string())).await;
+        return;
+    }
+
+    // Strict E.164 validation
+    let clean: String = number.chars().filter(|c| c.is_ascii_digit() || *c == '+').collect();
+    if !clean.starts_with('+') || clean.len() < 7 || clean.len() > 16 {
+        let _ = tx.send(Message::Text(json!({"type":"error","message":"invalid E.164 format — must start with + and be 7-15 digits"}).to_string())).await;
+        return;
+    }
+
+    let _ = tx.send(Message::Text(json!({"type":"start","message":format!("Investigating {}...", clean)}).to_string())).await;
+    let client = scanner_client();
+
+    match crate::modules::phone::scan_phone(&clean, &client).await {
+        Ok(result) => {
+            let _ = tx.send(Message::Text(json!({"type":"done","result":result}).to_string())).await;
+        }
+        Err(e) => {
+            let _ = tx.send(Message::Text(json!({"type":"error","message": e.to_string()}).to_string())).await;
+        }
+    }
+}
+
 fn scanner_client() -> reqwest::Client {
     reqwest::ClientBuilder::new()
         .timeout(std::time::Duration::from_secs(15))
