@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -271,13 +271,18 @@ a{color:inherit;text-decoration:none}
 .email-osint-section{margin-bottom:10px}
 .email-osint-label{font:600 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px}
 .email-osint-links{display:flex;flex-wrap:wrap;gap:5px}
-.quick-links-section{margin-top:24px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg,12px)}
-.quick-links-title{font:600 13px/1 var(--font-body);color:var(--text-primary);margin:0 0 12px 0;letter-spacing:.3px}
-.ql-note{font:400 11px var(--font-body);color:var(--text-muted);margin-left:8px;font-weight:400}
-.quick-links-grid{display:flex;flex-wrap:wrap;gap:6px}
-.quick-link-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border);border-radius:20px;text-decoration:none;font:500 11px var(--font-body);color:var(--text-secondary);background:transparent;transition:border-color .15s,color .15s;white-space:nowrap}
-.quick-link-pill:hover{border-color:var(--accent,#a0f532);color:var(--accent,#a0f532)}
-.qcat{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);opacity:.7}
+.quick-links-section{margin-top:28px}
+.quick-links-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.quick-links-title{font:700 11px/1 var(--font-body);letter-spacing:.18em;text-transform:uppercase;color:var(--white);margin:0}
+.ql-count{font:600 11px/1 var(--font-data);color:var(--lime);background:rgba(160,245,50,.1);border:1px solid rgba(160,245,50,.3);border-radius:20px;padding:3px 10px}
+.ql-note{font:400 11px var(--font-body);color:rgba(255,255,255,.3);letter-spacing:0;text-transform:none;margin-left:2px}
+.quick-links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.quick-link-pill{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border:1px solid rgba(255,255,255,.1);border-radius:6px;text-decoration:none;background:rgba(255,255,255,.025);transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.quick-link-pill:hover{border-color:var(--lime);background:rgba(160,245,50,.07);transform:translateY(-2px);box-shadow:0 4px 0 rgba(79,138,16,.5)}
+.qcat{font:700 9px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--lime);opacity:.75}
+.qname{font:500 12px/1.3 var(--font-body);color:rgba(255,255,255,.85);padding-right:16px}
+.qarrow{position:absolute;top:9px;right:9px;font-size:11px;color:rgba(255,255,255,.2);transition:color .15s;line-height:1}
+.quick-link-pill:hover .qarrow{color:var(--lime)}
 .terminal{background:var(--ink);border:1px solid var(--ink-line);border-radius:14px;padding:20px;margin-top:20px;font:400 12px/1.7 var(--font-data);color:rgba(255,255,255,.5);max-height:260px;overflow-y:auto}
 .terminal-line{display:block}
 .terminal-line.ok{color:var(--lime)}
@@ -300,21 +305,20 @@ a{color:inherit;text-decoration:none}
 /* AUTHOR */
 .author-sec{background:var(--ink);border-top:2px solid var(--ink-line);border-bottom:2px solid var(--ink-line);padding:var(--section-y) 0}
 .author-sec .section-title{color:var(--white)}
-.author-card{display:grid;grid-template-columns:auto 1fr;gap:clamp(32px,5vw,64px);align-items:center;margin-top:clamp(40px,6vw,72px);background:var(--ink-900);border:2px solid var(--ink-line);border-radius:4px;padding:clamp(32px,5vw,56px)}
+.author-card{display:grid;grid-template-columns:auto 1fr;gap:clamp(32px,5vw,64px);align-items:center;margin-top:clamp(32px,5vw,56px);background:var(--ink-900);border:2px solid var(--ink-line);border-radius:4px;padding:clamp(28px,4vw,48px)}
 @media(max-width:600px){.author-card{grid-template-columns:1fr;text-align:center}}
-.author-eye-wrap{flex-shrink:0}
-.author-eye-wrap svg{display:block;filter:drop-shadow(4px 4px 0 var(--lime-deep))}
-.author-name{font:400 clamp(28px,3.5vw,56px)/1 var(--font-display);text-transform:uppercase;color:var(--lime);margin-bottom:16px}
-.author-bio{font:400 16px/1.65 var(--font-body);color:rgba(255,255,255,.65);max-width:540px;margin-bottom:28px}
-.author-links{display:flex;gap:12px;flex-wrap:wrap}
+.author-eye-wrap{flex-shrink:0;display:flex;justify-content:center}
+.author-photo{width:clamp(110px,14vw,160px);height:clamp(110px,14vw,160px);border-radius:50%;object-fit:cover;border:3px solid var(--lime);box-shadow:5px 5px 0 var(--lime-deep);display:block}
+.author-name{font:400 clamp(22px,2.8vw,42px)/1 var(--font-display);text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.author-role{font:600 14px/1.4 var(--font-body);color:rgba(255,255,255,.75);margin-bottom:6px;letter-spacing:.01em}
+.author-location{font:400 12px/1 var(--font-body);color:rgba(255,255,255,.4);letter-spacing:.05em;text-transform:uppercase;margin-bottom:24px}
+.author-bio{font:400 14px/1.65 var(--font-body);color:rgba(255,255,255,.55);max-width:480px;margin-bottom:24px}
+.author-links{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){.author-links{justify-content:center}}
-.author-link{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:10px 18px;border:2px solid var(--ink-line);color:rgba(255,255,255,.75);text-decoration:none;transition:all .2s;border-radius:2px}
+.author-link{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;border:2px solid var(--ink-line);color:rgba(255,255,255,.75);text-decoration:none;transition:all .2s;border-radius:2px}
 .author-link:hover{background:var(--lime);color:var(--ink);border-color:var(--lime);box-shadow:3px 3px 0 var(--lime-deep)}
-.author-stats{display:flex;gap:clamp(24px,4vw,48px);margin-top:28px;padding-top:24px;border-top:1px solid var(--ink-line);flex-wrap:wrap}
-@media(max-width:600px){.author-stats{justify-content:center}}
-.author-stat{text-align:center}
-.author-stat-num{font:400 clamp(24px,3vw,40px)/1 var(--font-display);color:var(--lime)}
-.author-stat-lbl{font:400 11px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:4px}
+.author-skills{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid var(--ink-line)}
+.author-skill-tag{font:500 10px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border:1px solid rgba(160,245,50,.35);border-radius:3px;color:rgba(160,245,50,.8);background:rgba(160,245,50,.07)}
 
 /* FOOTER */
 .footer{background:var(--ink);border-top:2px solid var(--ink-line)}
@@ -689,7 +693,11 @@ a{color:inherit;text-decoration:none}
     </div>
     <div id="results-content" class="results-grid" aria-live="polite" aria-label="Scan results"></div>
     <div id="quick-links-section" class="quick-links-section" hidden>
-      <h3 class="quick-links-title">Quick Search Links <span class="ql-note">(unverified — click to check manually)</span></h3>
+      <div class="quick-links-header">
+        <h3 class="quick-links-title">Profile Links</h3>
+        <span id="ql-count" class="ql-count" data-n="0">0</span>
+        <span class="ql-note">click any to open &amp; verify directly</span>
+      </div>
       <div id="quick-links-grid" class="quick-links-grid"></div>
     </div>
     <div id="terminal" class="terminal" hidden aria-label="Scan log"></div>
@@ -714,36 +722,38 @@ a{color:inherit;text-decoration:none}
 </section>
 
 <!-- ABOUT THE AUTHOR -->
-<section class="author-sec" aria-labelledby="author-heading">
+<section class="author-sec" id="author" aria-labelledby="author-heading">
   <div class="wrap-wide">
-    <p class="eyebrow on-dark reveal">The Builder</p>
-    <h2 class="section-title reveal" id="author-heading">Open source. <span class="hl">Built to last.</span></h2>
+    <p class="eyebrow on-dark reveal">— Author</p>
+    <h2 class="section-title reveal" id="author-heading">Deepesh Kumar <span class="hl">Mahawar</span></h2>
     <div class="author-card reveal">
-      <div class="author-eye-wrap" aria-hidden="true">
-        <svg viewBox="0 0 100 100" fill="none" width="100" height="100">
-          <circle cx="50" cy="50" r="48" fill="#a0f532" stroke="#0b0b0b" stroke-width="3"/>
-          <circle cx="50" cy="50" r="30" fill="#0b0b0b"/>
-          <path d="M6,50 Q50,-8 94,50 Q50,108 6,50 Z" fill="none" stroke="#a0f532" stroke-width="3"/>
-          <circle cx="50" cy="50" r="12" fill="#a0f532"/>
-          <path d="M50,42 Q52,48 58,50 Q52,52 50,58 Q48,52 42,50 Q48,48 50,42 Z" fill="#0b0b0b"/>
-        </svg>
+      <div class="author-eye-wrap">
+        <img src="profile-html.webp" alt="Deepesh Kumar Mahawar" class="author-photo" loading="lazy">
       </div>
       <div class="author-content">
         <p class="author-name">deepmaha2006</p>
-        <p class="author-bio">Security researcher &amp; developer building open-source tools for digital investigations. AGAMOTTO started as a personal tool to map my own public footprint — it turned into something bigger. Everything runs in your browser. No data ever leaves your machine to a middleman.</p>
+        <p class="author-role">SOC Analyst (L1) &middot; B.Tech CSE (Cyber Security)</p>
+        <p class="author-location">Poornima College of Engineering &middot; Jaipur, India</p>
         <div class="author-links">
           <a href="https://github.com/deepmaha2006" target="_blank" rel="noopener" class="author-link">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.08-.74.08-.73.08-.73 1.2.08 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02.01 2.04.14 3 .41 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.79 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
-            @deepmaha2006
+            <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.08-.74.08-.73.08-.73 1.2.08 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.41 1.02.01 2.04.14 3 .41 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.79 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
           </a>
-          <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener" class="author-link">AGAMOTTO repo ↗</a>
-          <a href="https://github.com/deepmaha2006/agamotto/issues" target="_blank" rel="noopener" class="author-link">Report an issue ↗</a>
+          <a href="https://www.linkedin.com/in/deepesh-mahawar/" target="_blank" rel="noopener" class="author-link">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener" class="author-link">AGAMOTTO ↗</a>
         </div>
-        <div class="author-stats">
-          <div class="author-stat"><p class="author-stat-num">450+</p><p class="author-stat-lbl">Platforms</p></div>
-          <div class="author-stat"><p class="author-stat-num">52</p><p class="author-stat-lbl">Live APIs</p></div>
-          <div class="author-stat"><p class="author-stat-num">4</p><p class="author-stat-lbl">Scan Types</p></div>
-          <div class="author-stat"><p class="author-stat-num">MIT</p><p class="author-stat-lbl">License</p></div>
+        <div class="author-skills">
+          <span class="author-skill-tag">SIEM</span>
+          <span class="author-skill-tag">Threat Detection</span>
+          <span class="author-skill-tag">MITRE ATT&amp;CK</span>
+          <span class="author-skill-tag">Ethical Hacking</span>
+          <span class="author-skill-tag">Penetration Testing</span>
+          <span class="author-skill-tag">Incident Response</span>
+          <span class="author-skill-tag">Splunk · Wazuh</span>
+          <span class="author-skill-tag">Open Source</span>
         </div>
       </div>
     </div>
@@ -1930,8 +1940,11 @@ function addLinkPill(name,cat,url){
   var grid=document.getElementById('quick-links-grid');if(!grid)return;
   var a=document.createElement('a');
   a.className='quick-link-pill';a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-  a.innerHTML='<span class="qcat">'+esc(cat||'?')+'</span> '+esc(name)+' ↗';
+  a.setAttribute('title',esc(name)+' — click to verify');
+  a.innerHTML='<span class="qcat">'+esc(cat||'?')+'</span><span class="qname">'+esc(name)+'</span><span class="qarrow" aria-hidden="true">↗</span>';
   grid.appendChild(a);
+  var cnt=document.getElementById('ql-count');
+  if(cnt){var n=parseInt(cnt.getAttribute('data-n')||'0')+1;cnt.setAttribute('data-n',n);cnt.textContent=n;}
 }
 
 /* ── BROWSER EMAIL SCAN ────────────────────────── */
