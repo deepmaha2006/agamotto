@@ -1732,105 +1732,126 @@ async function browserScanEmail(email){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
   var found=0,scanned=0;
-  var totalExpected=verified.length+5;
 
-  /* populate quick links for the email's username part */
+  /* email-specific virtual "platform" entries for tile grid */
+  var emailTiles=[
+    {name:'GitHub Email',cat:'CODE'},
+    {name:'Gravatar',cat:'SOCIAL'},
+    {name:'Keybase Email',cat:'SOCIAL'},
+    {name:'EVA Validation',cat:'EMAIL'},
+    {name:'MailCheck.ai',cat:'EMAIL'}
+  ];
+  var totalExpected=verified.length+emailTiles.length;
+
+  /* show tiles for email checks + all verified platforms */
+  _tileIdx=0;
+  emailTiles.forEach(function(t){makeTile(t.name);});
+  verified.forEach(function(p){makeTile(p.name);});
+
+  /* populate quick links for the username part immediately */
   linkOnly.forEach(function(p){
     var lnk=p.link?p.link(null,user):null;
     if(lnk)addLinkPill(p.name,p.cat,lnk);
   });
 
-  /* run email-specific checks in parallel */
-  var emailChecks=[
+  /* run ALL checks in parallel: email-specific + all verified platforms on username */
+  var allChecks=[
     /* 1 — GitHub email search */
     (async function(){
+      setTile('GitHub Email','checking');
       try{
         var c=new AbortController();setTimeout(function(){c.abort();},8000);
         var r=await fetch('https://api.github.com/search/users?q='+emailEnc+'+in:email',
           {signal:c.signal,headers:{'Accept':'application/vnd.github.v3+json'}});
         var d=await r.json();scanned++;
-        if(d.items&&d.items.length>0){d.items.forEach(function(item){found++;addCard({platform:'GitHub',found:true,url:item.html_url,category:'CODE',time:'0'});addBlip();log('✓ GitHub: '+item.login,'ok');});}
-        else log('GitHub: no email match','');
-      }catch{scanned++;log('GitHub: timeout','');}
+        if(d.items&&d.items.length>0){
+          setTile('GitHub Email','found');
+          d.items.forEach(function(item){found++;addCard({platform:'GitHub (email match)',found:true,url:item.html_url,category:'CODE',time:'0'});addBlip();log('✓ GitHub email: '+item.login,'ok');});
+        } else {setTile('GitHub Email','notfound');log('GitHub: no email match','');}
+      }catch{scanned++;setTile('GitHub Email','notfound');log('GitHub: timeout','');}
       updateCounts(found,scanned,totalExpected);
     })(),
     /* 2 — Gravatar via MD5 hash */
     (async function(){
+      setTile('Gravatar','checking');
       try{
         var hash=emailMd5(email.toLowerCase().trim());
         var c=new AbortController();setTimeout(function(){c.abort();},5000);
         var r=await fetch('https://en.gravatar.com/'+hash+'.json',{signal:c.signal,mode:'cors'});
         scanned++;
-        if(r.ok){var g=await r.json();if(g.entry&&g.entry[0]){found++;addCard({platform:'Gravatar',found:true,url:g.entry[0].profileUrl||'https://gravatar.com/'+hash,category:'SOCIAL',time:'0'});addBlip();log('✓ Gravatar: profile found','ok');}}
-        else log('Gravatar: no profile','');
-      }catch{scanned++;log('Gravatar: no match','');}
+        if(r.ok){var g=await r.json();if(g.entry&&g.entry[0]){found++;setTile('Gravatar','found');addCard({platform:'Gravatar',found:true,url:g.entry[0].profileUrl||'https://gravatar.com/'+hash,category:'SOCIAL',time:'0'});addBlip();log('✓ Gravatar: profile found','ok');}
+        else setTile('Gravatar','notfound');}
+        else{setTile('Gravatar','notfound');log('Gravatar: no profile','');}
+      }catch{scanned++;setTile('Gravatar','notfound');log('Gravatar: no match','');}
       updateCounts(found,scanned,totalExpected);
     })(),
     /* 3 — Keybase email lookup */
     (async function(){
+      setTile('Keybase Email','checking');
       try{
         var c=new AbortController();setTimeout(function(){c.abort();},6000);
         var r=await fetch('https://keybase.io/_/api/1.0/user/lookup.json?emails='+emailEnc,{signal:c.signal,mode:'cors'});
         scanned++;
-        if(r.ok){var d=await r.json();if(d.them&&d.them.length>0&&d.them[0]){var kb=d.them[0];found++;addCard({platform:'Keybase',found:true,url:'https://keybase.io/'+kb.basics.username,category:'SOCIAL',time:'0'});addBlip();log('✓ Keybase: '+kb.basics.username,'ok');}}
-        else log('Keybase: no match','');
-      }catch{scanned++;log('Keybase: no match','');}
+        if(r.ok){var d=await r.json();if(d.them&&d.them.length>0&&d.them[0]){var kb=d.them[0];found++;setTile('Keybase Email','found');addCard({platform:'Keybase (email match)',found:true,url:'https://keybase.io/'+kb.basics.username,category:'SOCIAL',time:'0'});addBlip();log('✓ Keybase: '+kb.basics.username,'ok');}
+        else setTile('Keybase Email','notfound');}
+        else setTile('Keybase Email','notfound');
+      }catch{scanned++;setTile('Keybase Email','notfound');log('Keybase: no match','');}
       updateCounts(found,scanned,totalExpected);
     })(),
     /* 4 — EVA email validation */
     (async function(){
+      setTile('EVA Validation','checking');
       try{
         var c=new AbortController();setTimeout(function(){c.abort();},6000);
         var r=await fetch('https://api.eva.pingutil.com/email?email='+emailEnc,{signal:c.signal,mode:'cors'});
         scanned++;
         if(r.ok){var d=await r.json();if(d.status==='success'&&d.data){var ev=d.data;
+          setTile('EVA Validation','found');
           addCard({platform:'EVA Email Validation',found:true,url:null,category:'EMAIL',
-            _extra:'Valid: '+(ev.valid_syntax?'Yes':'No')+' · Deliverable: '+(ev.deliverable?'Yes':'No')+' · Disposable: '+(ev.disposable?'Yes':'No')+' · WebMail: '+(ev.webmail?'Yes':'No')+' · Domain: '+esc(domain)});
-          found++;log('✓ EVA: deliverable='+ev.deliverable+' disposable='+ev.disposable,'ok');
-        }}
-      }catch{scanned++;log('EVA: no result','');}
+            _extra:'Valid syntax: '+(ev.valid_syntax?'✓':'✗')+' · Deliverable: '+(ev.deliverable?'✓ Yes':'✗ No')+' · Disposable: '+(ev.disposable?'⚠ Yes':'✓ No')+' · WebMail: '+(ev.webmail?'Yes':'No')});
+          found++;log('✓ EVA: deliverable='+ev.deliverable,'ok');
+        }else setTile('EVA Validation','notfound');}
+        else setTile('EVA Validation','notfound');
+      }catch{scanned++;setTile('EVA Validation','notfound');log('EVA: no result','');}
       updateCounts(found,scanned,totalExpected);
     })(),
-    /* 5 — MailCheck.ai disposable check */
+    /* 5 — MailCheck.ai */
     (async function(){
+      setTile('MailCheck.ai','checking');
       try{
         var c=new AbortController();setTimeout(function(){c.abort();},5000);
         var r=await fetch('https://api.mailcheck.ai/email/'+emailEnc,{signal:c.signal,mode:'cors'});
         scanned++;
         if(r.ok){var d=await r.json();
+          setTile('MailCheck.ai','found');
           addCard({platform:'MailCheck.ai',found:true,url:null,category:'EMAIL',
-            _extra:'Disposable: '+(d.disposable?'⚠ Yes':'No')+' · MX Valid: '+(d.mx?'Yes':'No')+' · Alias: '+(d.alias?'Yes':'No')});
+            _extra:'Disposable: '+(d.disposable?'⚠ Yes':'✓ No')+' · MX Valid: '+(d.mx?'✓ Yes':'✗ No')+' · Alias: '+(d.alias?'Yes':'No')});
           found++;log('MailCheck: disposable='+d.disposable,'ok');
-        }
-      }catch{scanned++;log('MailCheck: no result','');}
+        }else setTile('MailCheck.ai','notfound');
+      }catch{scanned++;setTile('MailCheck.ai','notfound');log('MailCheck: no result','');}
       updateCounts(found,scanned,totalExpected);
-    })()
+    })(),
+    /* 6 — All 46 verified platforms (username part) */
+    ...verified.map(async function(p){
+      if(_scanAbort&&_scanAbort.signal.aborted)return;
+      setTile(p.name,'checking');
+      var ctrl=new AbortController();
+      var to=setTimeout(function(){ctrl.abort();},7000);
+      var url=p.url.replace('{u}',encodeURIComponent(user));
+      try{
+        var opts={signal:ctrl.signal,headers:p.headers||{},mode:p.noCors?'no-cors':'cors'};
+        if(p.method==='POST'){opts.method='POST';opts.body=p.bodyFn?p.bodyFn(user):'{}';opts.headers=Object.assign({'Content-Type':'application/json'},p.headers||{});}
+        var res=await fetch(url,opts);clearTimeout(to);
+        var data;if(p.noCors){data={};}else{try{data=await res.json();}catch{data={};}}
+        var hit=p.check(data,user),lnk=p.link?p.link(data,user):null;
+        scanned++;
+        if(hit){found++;setTile(p.name,'found');addBlip();addCard({platform:p.name,url:lnk,category:p.cat,found:true,time:'0'});log('✓ '+p.name+': found '+user,'ok');}
+        else setTile(p.name,'notfound');
+      }catch{clearTimeout(to);scanned++;setTile(p.name,'notfound');}
+      updateCounts(found,scanned,totalExpected);
+    })
   ];
-  await Promise.allSettled(emailChecks);
-
-  /* platform scan on the username part */
-  log('Scanning username "'+user+'" across '+verified.length+' verified platforms...','ok');
-  document.getElementById('scan-status-text').textContent='Platform scan for "'+user+'"...';
-  _tileIdx=0;verified.forEach(function(p){makeTile(p.name);});
-  var checks=verified.map(async function(p){
-    if(_scanAbort&&_scanAbort.signal.aborted)return;
-    setTile(p.name,'checking');
-    var ctrl=new AbortController();
-    var to=setTimeout(function(){ctrl.abort();},7000);
-    var url=p.url.replace('{u}',encodeURIComponent(user));
-    try{
-      var opts={signal:ctrl.signal,headers:p.headers||{},mode:p.noCors?'no-cors':'cors'};
-      if(p.method==='POST'){opts.method='POST';opts.body=p.bodyFn?p.bodyFn(user):'{}';opts.headers=Object.assign({'Content-Type':'application/json'},p.headers||{});}
-      var res=await fetch(url,opts);clearTimeout(to);
-      var data;if(p.noCors){data={};}else{try{data=await res.json();}catch{data={};}}
-      var hit=p.check(data,user),lnk=p.link?p.link(data,user):null;
-      scanned++;
-      if(hit){found++;setTile(p.name,'found');addBlip();addCard({platform:p.name,url:lnk,category:p.cat,found:true,time:'0'});log('✓ '+p.name+': found '+user,'ok');}
-      else setTile(p.name,'notfound');
-    }catch{clearTimeout(to);scanned++;setTile(p.name,'notfound');}
-    updateCounts(found,scanned,totalExpected);
-  });
-  await Promise.allSettled(checks);
+  await Promise.allSettled(allChecks);
 
   /* Email OSINT investigation card */
   var infoCard=document.createElement('div');infoCard.className='result-card';infoCard.style.opacity='0';
