@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AGAMOTTO — The Eye of Agamotto: See beyond the ordinary</title>
-<meta name="description" content="Hunt usernames across 500+ platforms, investigate emails, analyse domains. Open source OSINT — results show every source.">
+<meta name="description" content="Hunt usernames across 329 platforms, investigate emails, analyse domains. Open source OSINT — results show every source.">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
@@ -1589,12 +1592,11 @@ async function startScan(type,value){
   if(_scanAbort)_scanAbort.abort();
   _scanAbort=new AbortController();
   resetUI();
-  var isQuick=(type==='email'||type==='phone'||type==='domain');
-  showDisplay(!isQuick);
-  if(isQuick){await tryLocalScan(type,value);return;}
-  var local=await checkLocal();
-  if(local)await wsScan('username',value);
-  else await browserScan(value);
+  if(type==='phone'){showDisplay(false);browserScanPhone(value);return;}
+  if(type==='email'){showDisplay(false);await browserScanEmail(value);return;}
+  if(type==='domain'){showDisplay(false);await browserScanDomain(value);return;}
+  showDisplay(true);
+  await browserScan(value);
 }
 
 function resetUI(){
@@ -1647,24 +1649,6 @@ function addBlip(){
   if(typeof anime!=='undefined')anime({targets:dot,opacity:[0,.9,0],r:[3,5,2],duration:1600,easing:'cubicBezier(0.22,1,0.36,1)',complete:function(){dot.remove();}});
   else setTimeout(function(){dot.remove();},1600);
 }
-async function checkLocal(){
-  try{var c=new AbortController();setTimeout(function(){c.abort();},900);var r=await fetch('http://localhost:8080/api/health',{signal:c.signal});return r.ok;}catch{return false;}
-}
-async function wsScan(type,value){
-  return new Promise(function(resolve){
-    var ws;try{ws=new WebSocket('ws://localhost:8080/ws/'+type);}catch{resolve();browserScan(value);return;}
-    ws.onopen=function(){ws.send(JSON.stringify(type==='username'?{username:value}:{[type]:value}));log('Connected to local backend.','ok');};
-    ws.onerror=function(){ws.close();resolve();browserScan(value);};
-    ws.onclose=function(){stopRadar();stopTimer();resolve();};
-    ws.onmessage=function(e){
-      try{var m=JSON.parse(e.data);
-        if(m.type==='progress')updateCounts(m.found||0,m.checked||0,m.total||0);
-        else if(m.type==='result'){addCard(m);addBlip();}
-        else if(m.type==='done')ws.close();
-      }catch{}
-    };
-  });
-}
 async function browserScan(username){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
@@ -1708,15 +1692,6 @@ function addLinkPill(name,cat,url){
   a.className='quick-link-pill';a.href=url;a.target='_blank';a.rel='noopener noreferrer';
   a.innerHTML='<span class="qcat">'+esc(cat||'?')+'</span> '+esc(name)+' ↗';
   grid.appendChild(a);
-}
-async function tryLocalScan(type,value){
-  var local=await checkLocal();
-  if(!local){
-    if(type==='phone'){browserScanPhone(value);return;}
-    if(type==='email'){await browserScanEmail(value);return;}
-    if(type==='domain'){await browserScanDomain(value);return;}
-  }
-  return wsScan(type,value);
 }
 
 /* ── BROWSER EMAIL SCAN ────────────────────────── */
