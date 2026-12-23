@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AGAMOTTO — The Eye of Agamotto: See beyond the ordinary</title>
+<title>AGAMOTTO v2.4 — 392 Platforms | OSINT Tool</title>
 <meta name="description" content="Hunt usernames across 329 platforms, investigate emails, analyse domains. Open source OSINT — results show every source.">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -595,10 +595,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <p class="inp-hint idle" id="hint-username">Letters, numbers, dots, underscores, hyphens. 1–39 characters.</p>
       <div class="scan-opts">
-        <label><span>Categories</span><input id="inp-categories" type="text" placeholder="social,code" value=""></label>
-        <label class="toggle-label"><input id="inp-nsfw" type="checkbox"> Include NSFW</label>
-        <label><span>Timeout</span><input id="inp-timeout" type="number" value="5" min="1" max="30"> sec</label>
-        <label><span>Concurrent</span><input id="inp-concurrent" type="number" value="20" min="1" max="50"></label>
+        <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52 verified API checks + 340 quick-search links — all run in parallel</span>
       </div>
     </div>
     <div class="scan-panel" id="panel-email" role="tabpanel" hidden>
@@ -1725,7 +1722,7 @@ async function browserScan(username){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
   var total=verified.length,found=0,scanned=0;
-  log('Scanning '+username+' across '+total+' verified platforms + '+linkOnly.length+' quick links...','ok');
+  log('Scanning "'+username+'" — '+total+' verified API checks + '+linkOnly.length+' quick links ('+platforms.length+' total)...','ok');
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
   _tileIdx=0;verified.forEach(function(p){makeTile(p.name);});
   /* populate quick links section immediately */
@@ -1754,7 +1751,7 @@ async function browserScan(username){
   await Promise.allSettled(checks);
   stopRadar();stopTimer();
   document.getElementById('scan-status-text').textContent='Done. '+found+' found on '+scanned+' verified platforms ('+linkOnly.length+' quick links added below).';
-  log('Scan complete. '+found+'/'+scanned+' verified platforms found '+username+'.','ok');
+  log('Scan complete. '+found+'/'+scanned+' verified API checks found "'+username+'" ('+linkOnly.length+' quick links ready below).','ok');
 }
 function addLinkPill(name,cat,url){
   var section=document.getElementById('quick-links-section');
