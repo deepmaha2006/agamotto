@@ -3,704 +3,785 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexusOSINT — Open Source Intelligence Platform</title>
+<title>AGAMOTTO — The Eye of Agamotto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <style>
-/* ═══════════════════════════════════════
-   DESIGN TOKENS — Osintly Signal Intelligence
-   ═══════════════════════════════════════ */
 :root{
-  /* Canvas layers */
-  --bg:#101010;--bg1:#141414;--bg2:#161616;--bg3:#1e1e1e;--bg4:#2b2b2b;
-  /* Borders */
-  --bd:#262626;--bd2:#1e1e1e;--bd3:#333;
-  /* Text */
-  --tx:#fdf7ff;--tx2:#a39fb2;--tx3:#555;
-  /* Brand — Osintly electric blue */
-  --ac:#3a5bff;--ac-h:#5572ff;--ac-g:rgba(58,91,255,.2);--ac-g2:rgba(58,91,255,.08);
-  /* Success — Osintly green */
-  --gr:#00bb8c;--gr-h:#00d4a0;--gr-g:rgba(0,187,140,.18);--gr-b:rgba(0,187,140,.08);
-  /* Status */
-  --red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;
-  /* Motion — Osintly spec */
-  --fast:150ms;--base:240ms;--mod:500ms;
-  --ease-out:cubic-bezier(0,0,.2,1);
-  --ease-spring:cubic-bezier(.22,1,.36,1);
-  --ease-std:cubic-bezier(.4,0,.2,1);
-  /* Shape — Osintly pill + card radius */
-  --pill:9999px;--card:22.4px;--sm:11.2px;--xs:10px;
-  /* Shadow */
-  --sh1:rgb(0,0,0) 0px 12px 28px -16px;
-  --sh2:rgba(0,0,0,.08) 0px 1px 2px 0px;
-  --sh-ac:rgb(58,91,255) 0px 0px 24px 0px;
-  --sh-gr:rgb(0,187,140) 0px 0px 24px 0px;
+  --bg:#060609;--bg1:#0a0a10;--bg2:#0d0d16;--bg3:#111118;--bg4:#161620;
+  --panel:rgba(10,10,16,0.96);
+  --green:#00ff88;--green-dim:#00cc66;--green-bg:rgba(0,255,136,0.05);--green-bd:rgba(0,255,136,0.15);
+  --cyan:#00d4ff;--cyan-bg:rgba(0,212,255,0.05);--cyan-bd:rgba(0,212,255,0.15);
+  --red:#ff0055;--red-bg:rgba(255,0,85,0.07);--red-bd:rgba(255,0,85,0.2);
+  --yellow:#ffcc00;--purple:#8b5cf6;
+  --tx:#c8d6e5;--tx2:#6b7a99;--tx3:#2d3448;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',system-ui,sans-serif;
+  --bd:rgba(0,255,136,0.08);--bd2:rgba(255,255,255,0.04);
+  --r:4px;--r2:8px;--r3:12px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font-family:'Geist',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:var(--pill)}
+body{background:var(--bg);color:var(--tx);font-family:var(--mono);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(0,255,136,0.2);color:var(--green)}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--green-bd);border-radius:9px}
 
-/* ── LOADER ── */
-#ld{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .6s var(--ease-spring),visibility .6s}
-#ld.out{opacity:0;visibility:hidden;pointer-events:none}
-.ld-mark{display:flex;align-items:center;gap:12px;opacity:0}
-.ld-icon{width:36px;height:36px;position:relative}
-.ld-icon svg{width:100%;height:100%}
-.ld-txt{font-size:22px;font-weight:600;letter-spacing:-.5px}
-.ld-txt em{color:var(--ac);font-style:normal}
-.ld-bar{width:200px;height:1px;background:var(--bd);overflow:hidden;opacity:0}
-.ld-prog{height:100%;background:linear-gradient(90deg,var(--ac),var(--gr));width:0;border-radius:var(--pill);animation:ldp 1.6s var(--ease-spring) .4s forwards}
-@keyframes ldp{to{width:100%}}
-.ld-sub{font-size:11px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;opacity:0;animation:blink 1.4s .8s infinite}
-@keyframes blink{0%,100%{opacity:.5}50%{opacity:0}}
+/* CRT scanline overlay */
+body::after{content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);animation:scan-scroll 8s linear infinite}
+@keyframes scan-scroll{from{background-position:0 0}to{background-position:0 100%}}
 
-/* ── BACKGROUND EFFECTS ── */
-#mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.mesh-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.06;will-change:transform}
-.mb1{width:600px;height:600px;background:var(--ac);top:-200px;left:-200px}
-.mb2{width:500px;height:500px;background:var(--gr);bottom:-150px;right:-100px}
-.mb3{width:300px;height:300px;background:var(--ac);top:50%;left:50%;transform:translate(-50%,-50%)}
-#grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(58,91,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(58,91,255,.022) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
+/* LOADER */
+#boot{position:fixed;inset:0;background:#000;z-index:8000;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:48px;font-family:var(--mono);transition:opacity .5s,visibility .5s}
+#boot.out{opacity:0;visibility:hidden;pointer-events:none}
+.boot-ascii{color:var(--green);font-size:clamp(7px,1.1vw,13px);line-height:1.2;margin-bottom:24px;white-space:pre}
+.boot-lines{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:hidden}
+.boot-line{font-size:12px;color:var(--tx2);opacity:0;transform:translateX(-8px);transition:all .2s}
+.boot-line.ok{color:var(--green)}
+.boot-line.warn{color:var(--yellow)}
+.boot-line.vis{opacity:1;transform:none}
+.boot-cursor{display:inline-block;width:8px;height:14px;background:var(--green);animation:blink .7s step-end infinite;vertical-align:middle;margin-left:4px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.boot-bar{margin-top:24px;width:320px;height:2px;background:rgba(0,255,136,0.1);border-radius:9px;overflow:hidden}
+.boot-prog{height:100%;background:var(--green);width:0;transition:width .4s}
 
-/* ── HEADER ── */
-header{position:sticky;top:0;z-index:100;background:rgba(16,16,16,.8);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-bottom:1px solid var(--bd2);padding:0 28px}
-.hdr{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo-icon{width:28px;height:28px;flex-shrink:0}
-.logo-name{font-size:16px;font-weight:600;color:var(--tx);letter-spacing:-.3px}
-.logo-name em{color:var(--ac);font-style:normal}
-.logo-badge{font-size:9px;font-weight:600;background:var(--ac-g2);border:1px solid rgba(58,91,255,.25);color:var(--ac);padding:2px 8px;border-radius:var(--pill);letter-spacing:.08em;text-transform:uppercase}
-nav{display:flex;align-items:center;gap:6px}
-nav a{font-size:13px;font-weight:450;color:var(--tx2);text-decoration:none;padding:7px 14px;border-radius:var(--pill);transition:color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
-nav a:hover{color:var(--tx);background:rgba(255,255,255,.04)}
-nav a.nav-cta{color:var(--tx);border:1px solid var(--bd);background:var(--bg2)}
-nav a.nav-cta:hover{border-color:var(--ac);color:var(--ac)}
-.nav-dot{width:5px;height:5px;background:var(--gr);border-radius:50%;animation:blink 1.6s infinite;flex-shrink:0}
+/* WORLD MAP CANVAS */
+#world-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#world-canvas.vis{opacity:1}
 
-/* ── HERO ── */
-.hero{text-align:center;padding:100px 24px 72px;position:relative;z-index:1;max-width:900px;margin:0 auto}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--tx2);background:rgba(255,255,255,.03);border:1px solid var(--bd);padding:6px 16px;border-radius:var(--pill);margin-bottom:32px;letter-spacing:.04em;opacity:0}
-.hero-badge-dot{width:5px;height:5px;background:var(--gr);border-radius:50%;flex-shrink:0;animation:blink 1.6s infinite}
-.hero-h1{font-size:clamp(44px,6.5vw,64px);font-weight:500;letter-spacing:-1.5px;line-height:1.05;color:var(--tx);margin-bottom:24px;overflow:visible}
-.hero-h1 .word{display:inline-block;opacity:0;will-change:transform}
-.hero-h1 .accent{color:var(--ac)}
-.hero-p{font-size:17px;color:var(--tx2);max-width:520px;margin:0 auto 40px;line-height:1.65;font-weight:400;opacity:0}
-.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:60px;opacity:0}
-/* Primary CTA — Osintly spec: #3a5bff bg, #fff text, 18px radius */
-.btn-primary{display:inline-flex;align-items:center;gap:9px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;padding:13px 28px;border-radius:18px;border:none;cursor:pointer;text-decoration:none;font-family:inherit;transition:background var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out),transform var(--fast) var(--ease-out);will-change:transform}
-.btn-primary:hover{background:var(--ac-h);box-shadow:var(--sh-ac);transform:translateY(-1px)}
-.btn-primary:active{transform:scale(.98)}
-/* Secondary — Osintly spec: ghost, 11.2px radius */
-.btn-sec{display:inline-flex;align-items:center;gap:8px;background:rgba(32,32,32,.3);color:var(--tx2);font-size:14px;font-weight:500;padding:12px 22px;border-radius:var(--sm);border:1px solid var(--bd);cursor:pointer;text-decoration:none;font-family:inherit;transition:color var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
-.btn-sec:hover{color:var(--tx);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
-/* Hero stats */
-.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;opacity:0;background:rgba(255,255,255,.015)}
-.hstat{padding:22px 36px;text-align:center;border-right:1px solid var(--bd2);flex:1;min-width:120px}
-.hstat:last-child{border-right:none}
-.hstat .num{font-size:30px;font-weight:600;color:var(--tx);letter-spacing:-.75px;line-height:1}
-.hstat .lbl{font-size:11px;color:var(--tx3);margin-top:5px;letter-spacing:.06em;text-transform:uppercase}
+/* HEX GRID */
+#hex-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4}
 
-/* ── SCROLL REVEAL ── */
-.reveal{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity var(--mod) var(--ease-spring),transform var(--mod) var(--ease-spring),filter var(--mod) var(--ease-spring)}
-.reveal.vis{opacity:1;transform:none;filter:none}
-@media(prefers-reduced-motion:reduce){.reveal,.hero-h1 .word,.hero-badge,.hero-p,.hero-actions,.hero-stats{opacity:1;transform:none;filter:none;animation:none;transition:none}}
+/* HEADER */
+header{position:sticky;top:0;z-index:500;background:rgba(6,6,9,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);font-family:var(--mono)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;max-width:1600px;margin:0 auto;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.logo-mark{width:28px;height:28px;position:relative}
+.logo-mark svg{width:100%;height:100%}
+.logo-txt{font-size:14px;font-weight:700;color:var(--green);letter-spacing:.05em}
+.logo-txt span{color:var(--tx2)}
+.hdr-status{display:flex;align-items:center;gap:16px;flex:1;justify-content:center;overflow:hidden}
+.hstat-pill{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:500;color:var(--tx2);letter-spacing:.08em;white-space:nowrap;padding:4px 10px;border:1px solid var(--bd2);border-radius:var(--r)}
+.hstat-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink .7s step-end infinite;flex-shrink:0}
+.hstat-dot.r{background:var(--red)}
+.hstat-dot.y{background:var(--yellow)}
+.hdr-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-btn{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--tx2);text-decoration:none;padding:5px 12px;border:1px solid var(--bd2);border-radius:var(--r);cursor:pointer;background:transparent;transition:all .15s;white-space:nowrap}
+.nav-btn:hover{color:var(--green);border-color:var(--green-bd)}
+.nav-btn.active{color:var(--green);border-color:var(--green-bd);background:var(--green-bg)}
 
-/* ── MAIN LAYOUT ── */
-.app{max-width:1200px;margin:0 auto;padding:0 28px 100px;position:relative;z-index:1}
-.scanner-grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
-@media(max-width:960px){.scanner-grid{grid-template-columns:1fr}}
+/* MAIN LAYOUT */
+.app{max-width:1600px;margin:0 auto;padding:16px;display:grid;grid-template-columns:380px 1fr;gap:16px;position:relative;z-index:10;min-height:calc(100vh - 52px)}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
 
-/* ── SCAN TABS ── */
-.scan-tabs{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--bd2);padding:4px;border-radius:var(--pill);margin-bottom:14px;overflow-x:auto}
-.stab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;border-radius:var(--pill);cursor:pointer;color:var(--tx3);font-size:10.5px;font-weight:500;letter-spacing:.05em;user-select:none;white-space:nowrap;transition:color var(--fast) var(--ease-out),background var(--fast) var(--ease-out);text-transform:uppercase}
-.stab .ico{font-size:16px}
-.stab:hover{color:var(--tx2);background:rgba(255,255,255,.03)}
-.stab.active{background:var(--ac-g2);color:var(--tx);border:1px solid rgba(58,91,255,.2)}
-/* Underline pill tab */
-.tab-line{height:2px;background:var(--ac);border-radius:var(--pill);position:absolute;bottom:4px;transition:left var(--base) var(--ease-spring),width var(--base) var(--ease-spring)}
+/* SCAN PANEL */
+.scan-panel{display:flex;flex-direction:column;gap:12px}
 
-/* ── INPUT CARD — Osintly wf-window style ── */
-.icard{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);padding:24px;position:sticky;top:80px;box-shadow:var(--sh2)}
-.card-ttl{font-size:10.5px;font-weight:600;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
-.fg{margin-bottom:14px}
-.fl{display:block;font-size:12px;font-weight:500;color:var(--tx2);margin-bottom:7px}
-.fl small{font-weight:400;color:var(--tx3)}
-/* Input — Osintly spec: 0px radius textarea, 16px Geist */
-.fi{width:100%;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx);padding:11px 16px;border-radius:var(--sm);font-size:14px;font-family:inherit;transition:border-color var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out);outline:none}
-.fi:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-g)}
-.fi::placeholder{color:var(--tx3)}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-/* Toggle — Osintly switch */
-.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd2)}
-.tog-lbl{font-size:12px;color:var(--tx2)}
-.tog{position:relative;width:38px;height:22px;cursor:pointer;flex-shrink:0}
-.tog input{opacity:0;width:0;height:0;position:absolute}
-.tog-sl{position:absolute;inset:0;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:var(--pill);transition:background var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out)}
-.tog-sl::before{content:'';position:absolute;width:16px;height:16px;background:var(--tx3);border-radius:50%;top:2px;left:2px;transition:transform var(--fast) var(--ease-spring),background var(--fast) var(--ease-out)}
-.tog input:checked+.tog-sl{background:var(--ac-g2);border-color:var(--ac)}
-.tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--ac)}
-/* Scan button — primary Osintly style */
-.btn-scan{width:100%;padding:14px;background:var(--ac);color:#fff;font-size:14px;font-weight:600;font-family:inherit;border:none;border-radius:var(--sm);cursor:pointer;margin-top:10px;transition:background var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out),transform var(--fast) var(--ease-out);position:relative;overflow:hidden}
-.btn-scan::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background var(--fast) var(--ease-out)}
-.btn-scan:hover{background:var(--ac-h);box-shadow:var(--sh-ac)}
-.btn-scan:hover::after{background:rgba(255,255,255,.04)}
-.btn-scan:disabled{opacity:.45;cursor:not-allowed}
-.ibox{background:var(--ac-g2);border:1px solid rgba(58,91,255,.18);border-radius:var(--xs);padding:10px 14px;font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.55}
+/* TABS */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:rgba(0,0,0,0.5);border:1px solid var(--bd);padding:3px;border-radius:var(--r2)}
+.tab{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);padding:7px 4px;border-radius:var(--r);cursor:pointer;border:none;background:transparent;transition:all .15s;text-align:center;user-select:none}
+.tab:hover{color:var(--tx2)}
+.tab.active{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+
+/* INPUT CARD */
+.icard{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r2);padding:20px;position:sticky;top:68px}
+.card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--bd2)}
+.card-title{font-size:10px;font-weight:700;color:var(--tx2);letter-spacing:.12em;text-transform:uppercase}
+.prompt-sym{color:var(--green);font-size:12px}
 .form-tab{display:none}.form-tab.active{display:block}
 
-/* ── CLI BOX ── */
-.cli-box{margin-top:14px;background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);padding:20px;box-shadow:var(--sh2)}
-.cli-ttl{font-size:10.5px;font-weight:600;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
-.cli-cmd{background:rgba(0,0,0,.4);border:1px solid var(--bd2);border-radius:var(--xs);padding:10px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:12.5px;color:var(--ac);cursor:pointer;margin-bottom:8px;transition:background var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out);position:relative}
-.cli-cmd.g{color:var(--gr)}
-.cli-cmd:hover{background:rgba(58,91,255,.06);border-color:rgba(58,91,255,.25)}
-.cli-cmd::before{content:'$';margin-right:8px;color:var(--tx3)}
-.cli-hint{font-size:11px;color:var(--tx3);margin-top:6px}
+/* FIELD */
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:9px;font-weight:600;color:var(--tx2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.fl .opt{color:var(--tx3);font-weight:400;text-transform:lowercase;letter-spacing:0}
+.fi{width:100%;background:rgba(0,0,0,0.5);border:1px solid rgba(0,255,136,0.1);color:var(--green);padding:9px 12px;border-radius:var(--r);font-size:12px;font-family:var(--mono);transition:border-color .15s,box-shadow .15s;outline:none}
+.fi:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,255,136,0.1),0 0 20px rgba(0,255,136,0.05)}
+.fi::placeholder{color:var(--tx3)}
+.fi.upload-area{cursor:pointer;text-align:center;padding:20px;border-style:dashed;color:var(--tx2)}
+.fi.upload-area:hover{border-color:var(--green);color:var(--green)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-/* ── RESULTS PANEL — Osintly wf-window ── */
-.rcard{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;min-height:540px;box-shadow:rgba(0,0,0,.1) 1px 5.5px 12px 0px,rgba(0,0,0,.1) 1px 1px 2px -1px}
-.rtop{padding:16px 20px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-/* Stat blocks — Osintly spec: radius 14.4px · pad 8px */
-.sblocks{display:flex;gap:8px;flex-wrap:wrap}
-.sblock{background:var(--bg3);border:1px solid var(--bd2);border-radius:14.4px;padding:8px 16px;text-align:center;min-width:76px}
-.sval{font-size:24px;font-weight:700;color:var(--ac);letter-spacing:-.5px;line-height:1}
-.sval.g{color:var(--gr)}
-.slbl{font-size:10.5px;color:var(--tx2);margin-top:3px;font-weight:500;letter-spacing:.04em}
-.erow{display:flex;gap:5px}
-.btn-exp{padding:5px 12px;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx2);font-size:11px;font-family:inherit;border-radius:var(--pill);cursor:pointer;transition:color var(--fast) var(--ease-out),border-color var(--fast) var(--ease-out),background var(--fast) var(--ease-out)}
-.btn-exp:hover{color:var(--tx);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
-/* Progress bar */
-.prog-wrap{height:1.5px;background:rgba(255,255,255,.04)}
-.prog-fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--gr));width:0%;transition:width .3s var(--ease-std)}
+/* TOGGLE */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--bd2)}
+.tog-lbl{font-size:10px;color:var(--tx2);letter-spacing:.05em}
+.tog{position:relative;width:34px;height:18px;cursor:pointer;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;inset:0;background:rgba(0,255,136,0.05);border:1px solid var(--bd);border-radius:9px;transition:all .15s}
+.tog-sl::before{content:'';position:absolute;width:12px;height:12px;background:var(--tx3);border-radius:50%;top:2px;left:2px;transition:all .15s}
+.tog input:checked+.tog-sl{background:rgba(0,255,136,0.12);border-color:var(--green)}
+.tog input:checked+.tog-sl::before{transform:translateX(16px);background:var(--green)}
 
-/* Search/filter bar */
-.fbar{padding:12px 20px;border-bottom:1px solid var(--bd2);display:none;gap:8px;align-items:center}
+/* SCAN BUTTON */
+.btn-scan{width:100%;padding:11px;background:transparent;color:var(--green);font-size:11px;font-weight:700;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--green);border-radius:var(--r);cursor:pointer;margin-top:12px;transition:all .15s;position:relative;overflow:hidden}
+.btn-scan::before{content:'';position:absolute;inset:0;background:var(--green-bg);opacity:0;transition:opacity .15s}
+.btn-scan:hover::before{opacity:1}
+.btn-scan:hover{box-shadow:0 0 20px rgba(0,255,136,0.15)}
+.btn-scan:disabled{opacity:.35;cursor:not-allowed}
+
+/* INFO BOX */
+.infobox{background:var(--cyan-bg);border:1px solid var(--cyan-bd);border-radius:var(--r);padding:8px 12px;font-size:10px;color:var(--cyan);margin-bottom:12px;line-height:1.6;letter-spacing:.02em}
+
+/* RESULTS PANEL */
+.rcard{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r2);display:flex;flex-direction:column;min-height:calc(100vh - 100px);overflow:hidden}
+
+/* RESULTS HEADER */
+.r-top{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.r-counters{display:flex;gap:16px;align-items:center}
+.rcnt{text-align:center}
+.rcnt-val{font-size:22px;font-weight:700;color:var(--green);line-height:1;letter-spacing:-.5px}
+.rcnt-val.dim{color:var(--tx2)}
+.rcnt-lbl{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.r-actions{display:flex;gap:6px}
+.r-btn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--tx2);padding:5px 10px;border:1px solid var(--bd2);border-radius:var(--r);cursor:pointer;background:transparent;transition:all .15s;text-transform:uppercase}
+.r-btn:hover{color:var(--green);border-color:var(--green-bd)}
+
+/* PROGRESS BAR */
+.prog{height:1px;background:var(--bd2);flex-shrink:0}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));width:0;transition:width .3s;box-shadow:0 0 8px var(--green)}
+
+/* FILTER BAR */
+.fbar{padding:10px 18px;border-bottom:1px solid var(--bd);display:none;gap:8px;align-items:center;flex-shrink:0}
 .fbar.show{display:flex}
-.sinp{flex:1;background:rgba(255,255,255,.025);border:1px solid var(--bd2);color:var(--tx);padding:8px 14px;border-radius:var(--pill);font-size:13px;font-family:inherit;outline:none;transition:border-color var(--fast) var(--ease-out)}
-.sinp:focus{border-color:var(--ac)}
-.sinp::placeholder{color:var(--tx3)}
-.cfilts{display:flex;gap:4px;overflow-x:auto;padding-bottom:1px}
-.cbtn{padding:4px 12px;background:transparent;border:1px solid var(--bd2);color:var(--tx2);font-size:11px;font-family:inherit;border-radius:var(--pill);cursor:pointer;white-space:nowrap;transition:all var(--fast) var(--ease-out);font-weight:500}
-.cbtn:hover,.cbtn.active{background:var(--gr-b);border-color:rgba(0,187,140,.3);color:var(--tx)}
+.search-inp{flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--bd2);color:var(--tx);padding:7px 12px;border-radius:9px;font-size:12px;font-family:var(--mono);outline:none;transition:border-color .15s}
+.search-inp:focus{border-color:var(--green)}
+.search-inp::placeholder{color:var(--tx3)}
+.catfilts{display:flex;gap:4px;overflow-x:auto;padding-bottom:1px}
+.catbtn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.08em;padding:4px 10px;border:1px solid var(--bd2);color:var(--tx3);border-radius:9px;cursor:pointer;background:transparent;white-space:nowrap;transition:all .15s;text-transform:uppercase}
+.catbtn:hover,.catbtn.active{color:var(--green);border-color:var(--green-bd);background:var(--green-bg)}
 
-/* Section heading */
-.sh{padding:12px 20px 8px;font-size:11px;font-weight:600;color:var(--tx2);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-.sh-ct{background:var(--gr-b);border:1px solid rgba(0,187,140,.2);color:var(--gr);font-size:11px;padding:1px 8px;border-radius:var(--pill)}
+/* SECTION HEADING */
+.sec-hdr{padding:10px 18px 6px;font-size:9px;font-weight:700;color:var(--tx2);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd2)}
+.sec-hdr .ct{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green);font-size:9px;padding:1px 6px;border-radius:9px}
+.sec-hdr .ln{flex:1;height:1px;background:var(--bd2)}
 
-/* ── PLATFORM CARD GRID — Osintly logo wall ── */
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:4px 20px 20px}
-/* Card — Osintly wf-window: #181818, 22.4px radius, shadow */
-.pcard{position:relative;background:#181818;border:1px solid var(--bd2);border-radius:var(--card);overflow:hidden;cursor:pointer;box-shadow:var(--sh2);transition:border-color var(--fast) var(--ease-out),box-shadow var(--fast) var(--ease-out);transform-style:preserve-3d;will-change:transform}
-.pcard:hover{border-color:rgba(0,187,140,.4);box-shadow:0 0 0 1px rgba(0,187,140,.12),var(--sh2)}
-.pcard-inner{padding:16px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
-.plogo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+/* PLATFORM GRID */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:12px 18px 18px}
+.pcard{background:#0d0d16;border:1px solid var(--bd2);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:all .15s;position:relative}
+.pcard:hover{border-color:var(--green-bd);box-shadow:0 0 16px rgba(0,255,136,0.08),inset 0 0 20px rgba(0,255,136,0.02)}
+.pcard-inner{padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.plogo{width:36px;height:36px;border-radius:8px;background:rgba(0,255,136,0.04);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pfav{width:100%;height:100%;object-fit:contain}
-.pfallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--gr)}
-.pname{font-size:12px;font-weight:500;color:var(--tx);line-height:1.3;word-break:break-word}
-.pctag{font-size:10px;font-weight:500;color:var(--gr);background:var(--gr-b);border:1px solid rgba(0,187,140,.18);padding:2px 7px;border-radius:var(--pill);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-/* Hover overlay */
-.poverlay{position:absolute;inset:0;background:rgba(0,187,140,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;text-decoration:none;transition:opacity var(--fast) var(--ease-out);border-radius:var(--card)}
+.pfallback{font-size:15px;font-weight:800;color:var(--green)}
+.pname{font-size:10px;font-weight:600;color:var(--tx);text-align:center;line-height:1.3;word-break:break-word;letter-spacing:.02em}
+.pcat{font-size:8px;color:var(--green);text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.poverlay{position:absolute;inset:0;background:rgba(0,255,136,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:0;text-decoration:none;transition:opacity .15s;border-radius:var(--r2)}
 .pcard:hover .poverlay{opacity:1}
-.pov-txt{color:#101010;font-size:12px;font-weight:700;letter-spacing:.02em}
-.pov-url{color:rgba(0,0,0,.55);font-size:10px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+.pov-txt{color:#000;font-size:10px;font-weight:800;letter-spacing:.05em}
+.pov-url{color:rgba(0,0,0,0.6);font-size:9px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ── SCAN RADAR ANIMATION ── */
-.scng{padding:48px 24px 24px;text-align:center}
-.radar{width:80px;height:80px;margin:0 auto 24px;position:relative;flex-shrink:0}
-.radar-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(58,91,255,.2)}
-.radar-ring:nth-child(2){inset:12px;border-color:rgba(58,91,255,.15)}
-.radar-ring:nth-child(3){inset:24px;border-color:rgba(58,91,255,.1)}
-.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(58,91,255,.35) 0deg,rgba(58,91,255,.08) 60deg,transparent 60deg);animation:sweep 2.4s linear infinite}
-.radar-dot{position:absolute;width:4px;height:4px;background:var(--ac);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--ac)}
-@keyframes sweep{to{transform:rotate(360deg)}}
-.sstat{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:5px}
-.ssub{font-size:12px;color:var(--tx2)}
-/* Terminal */
-.term{background:rgba(0,0,0,.5);border:1px solid var(--bd2);border-radius:var(--xs);margin:12px 20px;padding:12px 14px;font-family:'Geist Mono','JetBrains Mono',monospace;font-size:11.5px;max-height:110px;overflow-y:auto;line-height:1.75}
-.term:empty{display:none}
-.t-found{color:var(--gr)}.t-notfound{color:rgba(239,68,68,.35)}.t-info{color:var(--ac)}.t-dim{color:var(--tx2)}
+/* SCAN ANIMATION */
+.scan-anim{padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.scan-rings{width:80px;height:80px;position:relative;flex-shrink:0}
+.scan-ring{position:absolute;border-radius:50%;border:1px solid rgba(0,255,136,0.15)}
+.scan-ring:nth-child(1){inset:0}
+.scan-ring:nth-child(2){inset:14px;border-color:rgba(0,255,136,0.2)}
+.scan-ring:nth-child(3){inset:28px;border-color:rgba(0,255,136,0.3)}
+.scan-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,255,136,0.4) 0deg,rgba(0,255,136,0.08) 70deg,transparent 70deg);animation:spin 1.8s linear infinite}
+.scan-core{position:absolute;width:6px;height:6px;background:var(--green);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--green),0 0 20px rgba(0,255,136,0.5)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-status-txt{font-size:13px;font-weight:600;color:var(--tx)}
+.scan-sub-txt{font-size:11px;color:var(--tx2)}
 
-/* ── INFO CARDS (email/phone/domain) ── */
-.icard2{background:rgba(255,255,255,.018);border:1px solid var(--bd2);border-radius:var(--xs);overflow:hidden;margin:0 20px 16px}
-.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(32,32,32,.7)}
+/* TERMINAL */
+.terminal{background:rgba(0,0,0,0.6);border:1px solid var(--bd);border-radius:var(--r);margin:0 18px 12px;padding:10px 12px;font-size:10.5px;font-family:var(--mono);max-height:160px;overflow-y:auto;line-height:1.9;flex-shrink:0}
+.terminal:empty{display:none}
+.t-ok{color:var(--green)}.t-miss{color:rgba(255,0,85,0.4)}.t-info{color:var(--cyan)}.t-dim{color:var(--tx2)}.t-warn{color:var(--yellow)}
+
+/* INFO RESULT CARDS */
+.iresult{background:rgba(0,0,0,0.4);border:1px solid var(--bd2);border-radius:var(--r);overflow:hidden;margin:0 18px 12px}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:11px;border-bottom:1px solid rgba(255,255,255,0.03)}
 .irow:last-child{border:none}
-.irow .k{color:var(--tx2);font-size:12px}
-.irow .v{font-weight:450;text-align:right;max-width:60%;word-break:break-all}
-.v.ok{color:var(--gr)}.v.warn{color:var(--yellow)}.v.bad{color:var(--red)}
-.chip{display:inline-block;background:var(--ac-g2);border:1px solid rgba(58,91,255,.2);color:var(--ac);font-size:12px;padding:3px 10px;border-radius:var(--pill);margin:3px}
-.chip.br{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);color:rgba(255,150,150,.9)}
-.dns-t{width:calc(100%-40px);border-collapse:collapse;margin:0 20px 16px}
-.dns-t td{padding:7px 10px;font-size:12px;font-family:'Geist Mono',monospace;border-bottom:1px solid rgba(32,32,32,.5)}
-.dns-t td:first-child{color:var(--ac);font-weight:600;width:70px}
-.mi{padding:10px 20px;border-bottom:1px solid rgba(32,32,32,.4)}
-.mu{color:var(--ac);text-decoration:none;font-size:11.5px}
-.mt{color:var(--tx2);font-size:11px;margin-top:3px}
-.ep{display:block;font-size:12.5px;color:var(--tx);padding:3px 0}
-.notice{margin:0 20px 16px;padding:10px 16px;background:rgba(234,179,8,.05);border:1px solid rgba(234,179,8,.2);border-radius:var(--xs);font-size:12px;color:var(--yellow)}
-.notice.ok{background:var(--gr-b);border-color:rgba(0,187,140,.2);color:var(--gr)}
-.notice.info{background:rgba(255,255,255,.025);border-color:var(--bd2);color:var(--tx2)}
+.ik{color:var(--tx2);font-size:10px;letter-spacing:.04em}
+.iv{font-weight:500;text-align:right;max-width:60%;word-break:break-all}
+.iv.ok{color:var(--green)}.iv.bad{color:var(--red)}.iv.warn{color:var(--yellow)}
+.chip{display:inline-block;background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green);font-size:9px;padding:2px 7px;border-radius:9px;margin:2px;letter-spacing:.04em}
+.chip.r{background:var(--red-bg);border-color:var(--red-bd);color:var(--red)}
 
-/* ── IDLE STATE ── */
-.idle{padding:80px 24px;text-align:center;color:var(--tx2)}
-.idle-icon{width:56px;height:56px;margin:0 auto 20px;opacity:.2}
-.idle-icon svg{width:100%;height:100%}
-.idle p{font-size:14px;line-height:1.65;color:var(--tx2)}
-.idle p span{color:var(--tx3)}
+/* IDLE STATE */
+.idle-state{padding:60px 24px;text-align:center;color:var(--tx3);display:flex;flex-direction:column;align-items:center;gap:16px}
+.idle-icon{opacity:.12}
+.idle-txt{font-size:12px;color:var(--tx3);line-height:1.8}
+.idle-hint{font-size:9px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase}
 
-/* ── TOAST ── */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:10px 18px;border-radius:var(--pill);font-size:13px;z-index:9999;box-shadow:var(--sh1);animation:tin var(--base) var(--ease-spring)}
-@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* IMAGE SEARCH SPECIFIC */
+.img-preview{width:100%;max-height:160px;object-fit:contain;border-radius:var(--r);border:1px solid var(--bd);margin-bottom:10px;display:none}
+.img-src-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.img-src-btn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--tx2);padding:7px 6px;border:1px solid var(--bd2);border-radius:var(--r);cursor:pointer;background:transparent;transition:all .15s;text-transform:uppercase;text-align:center}
+.img-src-btn:hover{color:var(--green);border-color:var(--green-bd)}
+.img-src-btn.active{color:var(--green);border-color:var(--green-bd);background:var(--green-bg)}
+.exif-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 18px 12px}
+.exif-cell{background:rgba(0,0,0,0.4);border:1px solid var(--bd2);border-radius:var(--r);padding:8px 10px}
+.exif-k{font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.exif-v{font-size:11px;color:var(--tx);word-break:break-all}
+.search-link-grid{display:flex;flex-direction:column;gap:6px;padding:0 18px 12px}
+.search-link{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(0,0,0,0.3);border:1px solid var(--bd2);border-radius:var(--r);text-decoration:none;transition:all .15s}
+.search-link:hover{border-color:var(--cyan-bd);background:var(--cyan-bg)}
+.sl-name{font-size:11px;color:var(--tx)}
+.sl-arrow{font-size:11px;color:var(--tx3)}
+.search-link:hover .sl-arrow{color:var(--cyan)}
 
-/* ── RESPONSIVE ── */
-@media(max-width:760px){.hero{padding:72px 20px 48px}.hero-stats{flex-direction:column;align-items:stretch}.hstat{border-right:none!important;border-bottom:1px solid var(--bd2)}.pgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
-@media(max-width:700px){nav a.nav-cta{display:none}}
-@media(max-width:640px){.app{padding:0 16px 60px}.icard,.rcard{border-radius:16px}.hero-h1{letter-spacing:-.8px}}
-@media(max-width:600px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}}
-@media(max-width:420px){header{padding:0 16px}.hero{padding:52px 16px 32px}.erow{display:none}.pgrid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:400px){.scan-tabs{padding:3px;gap:2px}.stab{padding:7px 4px;font-size:9.5px}}
+/* GPS MAP */
+.gps-map{margin:0 18px 12px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.gps-map iframe{width:100%;height:200px;border:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:9px 16px;border-radius:var(--r);font-size:11px;font-family:var(--mono);z-index:9500;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+
+/* NOTICE */
+.notice{margin:0 18px 12px;padding:8px 12px;border-radius:var(--r);font-size:10px;line-height:1.6}
+.notice.ok{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green)}
+.notice.info{background:var(--cyan-bg);border:1px solid var(--cyan-bd);color:var(--cyan)}
+.notice.warn{background:rgba(255,204,0,0.05);border:1px solid rgba(255,204,0,0.2);color:var(--yellow)}
+.notice.bad{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red)}
+
+/* DNS TABLE */
+.dns-table{width:calc(100% - 36px);border-collapse:collapse;margin:0 18px 12px;font-size:10px}
+.dns-table td{padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.03);font-family:var(--mono)}
+.dns-table td:first-child{color:var(--cyan);font-weight:700;width:50px}
+.dns-table td:last-child{color:var(--tx3);width:50px}
+
+/* CLI INSTALL */
+.cli-card{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r2);padding:16px}
+.cli-ttl{font-size:9px;font-weight:700;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.cli-line{background:rgba(0,0,0,0.6);border:1px solid var(--bd2);border-radius:var(--r);padding:8px 12px;font-size:11px;color:var(--green);cursor:pointer;margin-bottom:6px;transition:all .15s;position:relative}
+.cli-line::before{content:'$';margin-right:8px;color:var(--tx3)}
+.cli-line:hover{border-color:var(--green-bd);background:var(--green-bg)}
+.cli-hint{font-size:9px;color:var(--tx3);letter-spacing:.04em}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.reveal.vis{opacity:1;transform:none}
+
+@media(max-width:760px){.hdr-status{display:none}.pgrid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+@media(max-width:640px){.app{padding:10px;gap:10px}.tabs{grid-template-columns:repeat(4,1fr)}.frow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<!-- LOADER -->
-<div id="ld">
-  <div class="ld-mark">
-    <div class="ld-icon">
-      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="18" cy="18" r="16" stroke="#3a5bff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".4"/>
-        <circle cx="18" cy="18" r="10" stroke="#3a5bff" stroke-width="1.5" stroke-dasharray="3 2" opacity=".6"/>
-        <circle cx="18" cy="18" r="4" fill="#3a5bff"/>
-        <circle cx="18" cy="18" r="2" fill="#00bb8c"/>
-      </svg>
-    </div>
-    <div class="ld-txt">Nexus<em>OSINT</em></div>
-  </div>
-  <div class="ld-bar"><div class="ld-prog"></div></div>
-  <div class="ld-sub">Initializing intelligence engine</div>
+<!-- BOOT LOADER -->
+<div id="boot">
+  <div class="boot-ascii" id="boot-ascii"></div>
+  <div class="boot-lines" id="boot-lines"></div>
+  <div class="boot-bar"><div class="boot-prog" id="boot-prog"></div></div>
+  <span class="boot-cursor"></span>
 </div>
 
-<!-- BG MESH -->
-<div id="mesh">
-  <div class="mesh-blob mb1"></div>
-  <div class="mesh-blob mb2"></div>
-  <div class="mesh-blob mb3"></div>
-</div>
-<div id="grid-bg"></div>
+<!-- WORLD MAP CANVAS -->
+<canvas id="world-canvas"></canvas>
+<!-- HEX GRID CANVAS -->
+<canvas id="hex-canvas"></canvas>
 
 <!-- HEADER -->
 <header>
   <div class="hdr">
     <a href="/" class="logo">
-      <div class="logo-icon">
-        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="14" cy="14" r="12" stroke="#3a5bff" stroke-width="1.5" opacity=".4"/>
-          <circle cx="14" cy="14" r="7" stroke="#3a5bff" stroke-width="1.5" opacity=".7"/>
-          <circle cx="14" cy="14" r="2.5" fill="#3a5bff"/>
-          <line x1="14" y1="2" x2="14" y2="6" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="14" y1="22" x2="14" y2="26" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="14" x2="6" y2="14" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="22" y1="14" x2="26" y2="14" stroke="#3a5bff" stroke-width="1.5" stroke-linecap="round"/>
+      <div class="logo-mark">
+        <svg viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="12" stroke="#00ff88" stroke-width="1" opacity=".3"/>
+          <circle cx="14" cy="14" r="8" stroke="#00ff88" stroke-width="1" opacity=".5"/>
+          <circle cx="14" cy="14" r="4" stroke="#00ff88" stroke-width="1" opacity=".8"/>
+          <circle cx="14" cy="14" r="1.5" fill="#00ff88"/>
+          <line x1="14" y1="2" x2="14" y2="5" stroke="#00ff88" stroke-width="1" opacity=".5"/>
+          <line x1="14" y1="23" x2="14" y2="26" stroke="#00ff88" stroke-width="1" opacity=".5"/>
+          <line x1="2" y1="14" x2="5" y2="14" stroke="#00ff88" stroke-width="1" opacity=".5"/>
+          <line x1="23" y1="14" x2="26" y2="14" stroke="#00ff88" stroke-width="1" opacity=".5"/>
         </svg>
       </div>
-      <span class="logo-name">Nexus<em>OSINT</em></span>
-      <span class="logo-badge">v1.0</span>
+      <span class="logo-txt">AGAM<span>OTTO</span></span>
     </a>
-    <nav>
-      <div class="nav-dot"></div>
-      <a href="https://github.com/nexusosint/nexusosint" target="_blank">GitHub</a>
-      <a href="#scanner" class="nav-cta">Start Scanning</a>
-    </nav>
+    <div class="hdr-status">
+      <div class="hstat-pill"><span class="hstat-dot"></span>SYSTEM ONLINE</div>
+      <div class="hstat-pill"><span class="hstat-dot y"></span>NODES: <span id="hdr-nodes">847</span></div>
+      <div class="hstat-pill"><span class="hstat-dot"></span>PLATFORMS: <span id="hdr-plat">500+</span></div>
+      <div class="hstat-pill"><span class="hstat-dot r"></span>THREATS: 0</div>
+    </div>
+    <div class="hdr-nav">
+      <a href="https://github.com/deepmaha2006/AGAMOTTO" target="_blank" class="nav-btn">[ GITHUB ]</a>
+      <a href="#scanner" class="nav-btn active">[ SCAN ]</a>
+    </div>
   </div>
 </header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-badge">
-    <span class="hero-badge-dot"></span>
-    Open Source · Free Forever · 500+ Platforms
-  </div>
-  <h1 class="hero-h1" id="hero-h1">
-    <!-- Words split by JS for stagger animation -->
-  </h1>
-  <p class="hero-p" id="hero-p">Hunt usernames across 500+ platforms. Investigate emails, phones, domains, and people — in seconds.</p>
-  <div class="hero-actions">
-    <a href="#scanner" class="btn-primary">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Start Scanning
-    </a>
-    <a href="https://github.com/nexusosint/nexusosint" target="_blank" class="btn-sec">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-      View Source
-    </a>
-  </div>
-  <div class="hero-stats" id="hero-stats">
-    <div class="hstat"><div class="num" id="hs-plat">0</div><div class="lbl">Platforms</div></div>
-    <div class="hstat"><div class="num" id="hs-types">0</div><div class="lbl">Scan Types</div></div>
-    <div class="hstat"><div class="num" id="hs-time">0s</div><div class="lbl">Avg Speed</div></div>
-    <div class="hstat"><div class="num" id="hs-free">100%</div><div class="lbl">Free & Open</div></div>
-  </div>
-</section>
-
-<!-- SCANNER -->
+<!-- MAIN APP -->
 <div class="app" id="scanner">
-  <div class="scanner-grid reveal">
 
-    <!-- INPUT COLUMN -->
-    <div>
-      <div class="scan-tabs" id="tabs">
-        <div class="stab active" data-tab="username"><span class="ico">👤</span><span>USERNAME</span></div>
-        <div class="stab" data-tab="email"><span class="ico">✉️</span><span>EMAIL</span></div>
-        <div class="stab" data-tab="phone"><span class="ico">📱</span><span>PHONE</span></div>
-        <div class="stab" data-tab="domain"><span class="ico">🌐</span><span>DOMAIN</span></div>
-        <div class="stab" data-tab="person"><span class="ico">🔍</span><span>PERSON</span></div>
-      </div>
-
-      <div class="icard">
-        <!-- Username -->
-        <div class="form-tab active" id="form-username">
-          <div class="card-ttl">Username Hunt</div>
-          <div class="fg"><label class="fl">Username</label><input class="fi" id="inp-username" placeholder="johndoe" autocomplete="off" spellcheck="false"></div>
-          <div class="fg"><label class="fl">Categories <small>(blank = all)</small></label><input class="fi" id="inp-categories" placeholder="social, tech, gaming..." autocomplete="off"></div>
-          <div class="frow">
-            <div class="fg"><label class="fl">Timeout (s)</label><input class="fi" id="inp-timeout" type="number" value="10" min="3" max="30"></div>
-            <div class="fg"><label class="fl">Concurrent</label><input class="fi" id="inp-concurrent" type="number" value="50" min="5" max="100"></div>
-          </div>
-          <div class="tog-row"><span class="tog-lbl">Include NSFW sites</span><label class="tog"><input type="checkbox" id="inp-nsfw"><span class="tog-sl"></span></label></div>
-          <button class="btn-scan" id="btn-username" onclick="startScan('username')">⚡ Hunt Username</button>
-        </div>
-        <!-- Email -->
-        <div class="form-tab" id="form-email">
-          <div class="card-ttl">Email Investigation</div>
-          <div class="fg"><label class="fl">Email Address</label><input class="fi" id="inp-email" placeholder="john@example.com" autocomplete="off" type="email"></div>
-          <div class="tog-row"><span class="tog-lbl">Also hunt derived usernames</span><label class="tog"><input type="checkbox" id="inp-also-username" checked><span class="tog-sl"></span></label></div>
-          <button class="btn-scan" onclick="startScan('email')">⚡ Investigate Email</button>
-        </div>
-        <!-- Phone -->
-        <div class="form-tab" id="form-phone">
-          <div class="card-ttl">Phone Lookup</div>
-          <div class="fg"><label class="fl">Phone Number</label><input class="fi" id="inp-phone" placeholder="+1 555 867 5309" autocomplete="off"></div>
-          <div class="fg"><label class="fl">Country Hint (ISO)</label><input class="fi" id="inp-country" placeholder="US" value="US" maxlength="2" style="text-transform:uppercase"></div>
-          <div class="ibox">💡 Country · carrier · line type · WhatsApp detection</div>
-          <button class="btn-scan" onclick="startScan('phone')">⚡ Lookup Phone</button>
-        </div>
-        <!-- Domain -->
-        <div class="form-tab" id="form-domain">
-          <div class="card-ttl">Domain Investigation</div>
-          <div class="fg"><label class="fl">Domain or IP</label><input class="fi" id="inp-domain" placeholder="example.com or 8.8.8.8" autocomplete="off"></div>
-          <div class="ibox">💡 WHOIS · DNS · SSL · Tech stack · Security headers</div>
-          <button class="btn-scan" onclick="startScan('domain')">⚡ Investigate Domain</button>
-        </div>
-        <!-- Person -->
-        <div class="form-tab" id="form-person">
-          <div class="card-ttl">Person Search</div>
-          <div class="fg"><label class="fl">Full Name</label><input class="fi" id="inp-name" placeholder="John Doe" autocomplete="off"></div>
-          <div class="fg"><label class="fl">Location <small>(optional)</small></label><input class="fi" id="inp-location" placeholder="New York, USA" autocomplete="off"></div>
-          <div class="fg"><label class="fl">Company <small>(for email patterns)</small></label><input class="fi" id="inp-company" placeholder="Acme Corp" autocomplete="off"></div>
-          <div class="tog-row"><span class="tog-lbl">Also hunt username variations</span><label class="tog"><input type="checkbox" id="inp-also-un"><span class="tog-sl"></span></label></div>
-          <button class="btn-scan" onclick="startScan('person')">⚡ Search Person</button>
-        </div>
-      </div>
-
-      <!-- CLI Box -->
-      <div class="cli-box reveal" id="install">
-        <div class="cli-ttl">Install CLI — Full 500+ Site Scan</div>
-        <div class="cli-cmd" onclick="copyText('pip install nexusosint')">pip install nexusosint</div>
-        <div class="cli-cmd g" onclick="copyText('nexus username johndoe')">nexus username johndoe</div>
-        <div class="cli-hint">Click to copy · Web version scans top 100 sites</div>
-      </div>
+  <!-- LEFT: SCAN PANEL -->
+  <div class="scan-panel">
+    <!-- TABS: 2 rows of 4 -->
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="username">USER</div>
+      <div class="tab" data-tab="email">EMAIL</div>
+      <div class="tab" data-tab="phone">PHONE</div>
+      <div class="tab" data-tab="domain">DOMAIN</div>
+      <div class="tab" data-tab="person">PERSON</div>
+      <div class="tab" data-tab="image">IMAGE</div>
+      <div class="tab" data-tab="android">APK</div>
+      <div class="tab" data-tab="ip">IP/ASN</div>
     </div>
 
-    <!-- RESULTS PANEL -->
-    <div class="rcard" id="results-panel">
-      <div class="rtop">
-        <div class="sblocks">
-          <div class="sblock"><div class="sval" id="cnt-found">0</div><div class="slbl">Found</div></div>
-          <div class="sblock"><div class="sval" style="color:var(--tx2)" id="cnt-scanned">0</div><div class="slbl">Scanned</div></div>
-          <div class="sblock"><div class="sval" style="color:var(--tx2)" id="cnt-time">0.0s</div><div class="slbl">Time</div></div>
-        </div>
-        <div class="erow">
-          <button class="btn-exp" onclick="exportJSON()">↓ JSON</button>
-          <button class="btn-exp" onclick="exportCSV()">↓ CSV</button>
-          <button class="btn-exp" onclick="exportHTMLReport()">↓ HTML</button>
-        </div>
-      </div>
-      <div class="prog-wrap"><div class="prog-fill" id="progress-bar"></div></div>
-
-      <!-- Filter bar (shown when results arrive) -->
-      <div class="fbar" id="search-bar">
-        <input class="sinp" id="search-inp" placeholder="Filter results..." oninput="filterGrid()">
-        <div class="cfilts" id="cat-filter"></div>
+    <div class="icard reveal">
+      <div class="card-hdr">
+        <span class="prompt-sym">></span>
+        <span class="card-title" id="card-title">Username Hunt</span>
       </div>
 
-      <div id="results-content">
-        <div class="idle">
-          <div class="idle-icon">
-            <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
-              <circle cx="28" cy="28" r="14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <circle cx="28" cy="28" r="4" fill="currentColor" opacity=".5"/>
-            </svg>
+      <!-- USERNAME -->
+      <div class="form-tab active" id="form-username">
+        <div class="fg"><label class="fl">Target Username</label><input class="fi" id="inp-username" placeholder="johndoe" autocomplete="off" spellcheck="false"></div>
+        <div class="fg"><label class="fl">Categories <span class="opt">(blank = all)</span></label><input class="fi" id="inp-categories" placeholder="social, tech, gaming, dating..." autocomplete="off"></div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Timeout (s)</label><input class="fi" id="inp-timeout" type="number" value="10" min="3" max="30"></div>
+          <div class="fg"><label class="fl">Concurrent</label><input class="fi" id="inp-concurrent" type="number" value="50" min="5" max="100"></div>
+        </div>
+        <div class="tog-row"><span class="tog-lbl">Include NSFW sites</span><label class="tog"><input type="checkbox" id="inp-nsfw"><span class="tog-sl"></span></label></div>
+        <button class="btn-scan" id="btn-username" onclick="startScan('username')">[ EXECUTE HUNT ]</button>
+      </div>
+
+      <!-- EMAIL -->
+      <div class="form-tab" id="form-email">
+        <div class="fg"><label class="fl">Email Address</label><input class="fi" id="inp-email" placeholder="target@domain.com" type="email" autocomplete="off"></div>
+        <div class="infobox">↳ Breach lookup · Gravatar · Social profiles · Email validity · Provider fingerprint</div>
+        <div class="tog-row"><span class="tog-lbl">Hunt derived usernames</span><label class="tog"><input type="checkbox" id="inp-also-username" checked><span class="tog-sl"></span></label></div>
+        <button class="btn-scan" onclick="startScan('email')">[ INVESTIGATE EMAIL ]</button>
+      </div>
+
+      <!-- PHONE -->
+      <div class="form-tab" id="form-phone">
+        <div class="fg"><label class="fl">Phone Number</label><input class="fi" id="inp-phone" placeholder="+1 555 867 5309" autocomplete="off"></div>
+        <div class="fg"><label class="fl">Country Hint (ISO-2)</label><input class="fi" id="inp-country" placeholder="US" value="US" maxlength="2" style="text-transform:uppercase"></div>
+        <div class="infobox">↳ Carrier · line type · geo · WhatsApp presence · Telegram check</div>
+        <button class="btn-scan" onclick="startScan('phone')">[ LOOKUP PHONE ]</button>
+      </div>
+
+      <!-- DOMAIN -->
+      <div class="form-tab" id="form-domain">
+        <div class="fg"><label class="fl">Domain or IP</label><input class="fi" id="inp-domain" placeholder="target.com or 8.8.8.8" autocomplete="off"></div>
+        <div class="infobox">↳ WHOIS · DNS · SSL/TLS · Subdomains · Tech stack · Headers · Shodan · Archive</div>
+        <button class="btn-scan" onclick="startScan('domain')">[ INVESTIGATE DOMAIN ]</button>
+      </div>
+
+      <!-- PERSON -->
+      <div class="form-tab" id="form-person">
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="inp-name" placeholder="John Doe" autocomplete="off"></div>
+        <div class="fg"><label class="fl">Location <span class="opt">(optional)</span></label><input class="fi" id="inp-location" placeholder="New York, USA" autocomplete="off"></div>
+        <div class="fg"><label class="fl">Company <span class="opt">(for email patterns)</span></label><input class="fi" id="inp-company" placeholder="Acme Corp" autocomplete="off"></div>
+        <div class="tog-row"><span class="tog-lbl">Hunt username variations</span><label class="tog"><input type="checkbox" id="inp-also-un"><span class="tog-sl"></span></label></div>
+        <button class="btn-scan" onclick="startScan('person')">[ SEARCH PERSON ]</button>
+      </div>
+
+      <!-- IMAGE SEARCH -->
+      <div class="form-tab" id="form-image">
+        <div class="img-src-btns">
+          <div class="img-src-btn active" data-src="url" onclick="switchImgSrc('url')">URL</div>
+          <div class="img-src-btn" data-src="upload" onclick="switchImgSrc('upload')">UPLOAD</div>
+          <div class="img-src-btn" data-src="hash" onclick="switchImgSrc('hash')">HASH</div>
+        </div>
+        <div id="img-url-form">
+          <div class="fg"><label class="fl">Image URL</label><input class="fi" id="inp-image-url" placeholder="https://example.com/photo.jpg" autocomplete="off"></div>
+        </div>
+        <div id="img-upload-form" style="display:none">
+          <input type="file" id="inp-image-file" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+          <div class="fi upload-area" onclick="document.getElementById('inp-image-file').click()">
+            Drop image or click to upload
           </div>
-          <p>Enter a target above and hit scan.<br><span>Supports usernames, emails, phones, domains &amp; people.</span></p>
+          <img id="img-preview" class="img-preview">
         </div>
+        <div id="img-hash-form" style="display:none">
+          <div class="fg"><label class="fl">MD5 / SHA256 / pHash</label><input class="fi" id="inp-image-hash" placeholder="enter image hash..." autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="infobox">↳ EXIF extraction · GPS coordinates · Device fingerprint · TinEye · Google Lens · Yandex · Bing Visual · SauceNAO · pHash similarity · Steganography markers</div>
+        <button class="btn-scan" onclick="startScan('image')">[ ANALYZE IMAGE ]</button>
       </div>
 
-      <!-- Platform grid (outside results-content so it persists) -->
-      <div class="pgrid" id="platform-grid" style="display:none"></div>
+      <!-- ANDROID/APK -->
+      <div class="form-tab" id="form-android">
+        <div class="fg"><label class="fl">Developer or Package ID</label><input class="fi" id="inp-android" placeholder="com.example.app or Developer Name" autocomplete="off" spellcheck="false"></div>
+        <div class="fg"><label class="fl">Search Type</label>
+          <select class="fi" id="inp-android-type">
+            <option value="developer">Developer Name</option>
+            <option value="package">Package ID</option>
+          </select>
+        </div>
+        <div class="infobox">↳ Google Play · F-Droid · APKPure · APKMirror · developer profile</div>
+        <button class="btn-scan" onclick="startScan('android')">[ SEARCH APK ]</button>
+      </div>
+
+      <!-- IP/ASN -->
+      <div class="form-tab" id="form-ip">
+        <div class="fg"><label class="fl">IP Address or ASN</label><input class="fi" id="inp-ip" placeholder="8.8.8.8 or AS15169" autocomplete="off" spellcheck="false"></div>
+        <div class="infobox">↳ Geolocation · ASN · Organization · Abuse contact · Open ports · Shodan data · BGP prefix · Reverse DNS · Tor exit node check</div>
+        <button class="btn-scan" onclick="startScan('ip')">[ TRACE IP ]</button>
+      </div>
+    </div><!-- /icard -->
+
+    <!-- CLI CARD -->
+    <div class="cli-card reveal">
+      <div class="cli-ttl">Install CLI — Full 500+ Site Scan</div>
+      <div class="cli-line" onclick="copyText('cargo install --git https://github.com/deepmaha2006/AGAMOTTO')">cargo install --git https://github.com/deepmaha2006/AGAMOTTO</div>
+      <div class="cli-line" onclick="copyText('agamotto username johndoe')">agamotto username johndoe</div>
+      <div class="cli-line" onclick="copyText('agamotto email target@example.com')">agamotto email target@example.com</div>
+      <div class="cli-hint">Click any command to copy · Web UI scans top platforms</div>
+    </div>
+  </div><!-- /scan-panel -->
+
+  <!-- RIGHT: RESULTS PANEL -->
+  <div class="rcard reveal" id="results-panel">
+    <div class="r-top">
+      <div class="r-counters">
+        <div class="rcnt"><div class="rcnt-val" id="cnt-found">0</div><div class="rcnt-lbl">Found</div></div>
+        <div class="rcnt"><div class="rcnt-val dim" id="cnt-scanned">0</div><div class="rcnt-lbl">Scanned</div></div>
+        <div class="rcnt"><div class="rcnt-val dim" id="cnt-time">0.0s</div><div class="rcnt-lbl">Time</div></div>
+      </div>
+      <div class="r-actions">
+        <button class="r-btn" onclick="exportJSON()">[ JSON ]</button>
+        <button class="r-btn" onclick="exportCSV()">[ CSV ]</button>
+        <button class="r-btn" onclick="exportHTMLReport()">[ HTML ]</button>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-fill" id="progress-bar"></div></div>
+
+    <div class="fbar" id="search-bar">
+      <input class="search-inp" id="search-inp" placeholder="filter results..." oninput="filterGrid()">
+      <div class="catfilts" id="cat-filter"></div>
     </div>
 
+    <div id="results-content" style="flex:1;overflow-y:auto">
+      <div class="idle-state">
+        <div class="idle-icon">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="24" stroke="#00ff88" stroke-width="1" stroke-dasharray="6 4"/>
+            <circle cx="28" cy="28" r="14" stroke="#00ff88" stroke-width="1" stroke-dasharray="4 3"/>
+            <circle cx="28" cy="28" r="4" fill="#00ff88" opacity=".3"/>
+            <line x1="4" y1="28" x2="10" y2="28" stroke="#00ff88" stroke-width="1"/>
+            <line x1="46" y1="28" x2="52" y2="28" stroke="#00ff88" stroke-width="1"/>
+            <line x1="28" y1="4" x2="28" y2="10" stroke="#00ff88" stroke-width="1"/>
+            <line x1="28" y1="46" x2="28" y2="52" stroke="#00ff88" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="idle-txt">Select a scan type and enter a target.<br>Results will appear here in real-time.</div>
+        <div class="idle-hint">[ Awaiting target input ]</div>
+      </div>
+    </div>
+    <div class="pgrid" id="platform-grid" style="display:none"></div>
   </div>
-</div>
+
+</div><!-- /app -->
 
 <script>
-/* ═══════════════════════════════════════════════════════════
-   ANIME.JS ENTRANCE ORCHESTRATION
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════ BOOT SEQUENCE ═══════════════ */
+const ASCII = `
+ ███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗
+ ████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝
+ ██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║███████╗
+ ██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║╚════██║
+ ██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║
+ ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+        OPEN SOURCE INTELLIGENCE v2.0
+`.trim();
 
-// Split hero h1 into animated words
-const H1_TEXT = 'OSINT at Machine Speed';
-const h1El = document.getElementById('hero-h1');
-h1El.innerHTML = H1_TEXT.split(' ').map((w, i) =>
-  `<span class="word"${w === 'Machine' || w === 'Speed' ? ' style="color:var(--ac)"' : ''}>${w}</span>`
-).join(' ');
+const BOOT_MSGS = [
+  ['[OK]  Initializing kernel modules...', 'ok'],
+  ['[OK]  Loading signal intelligence engine...', 'ok'],
+  ['[OK]  Connecting to 847 intelligence nodes...', 'ok'],
+  ['[OK]  Platform database: 500+ entries loaded', 'ok'],
+  ['[OK]  EXIF analysis module online', 'ok'],
+  ['[OK]  Reverse image search engines: 6 connected', 'ok'],
+  ['[WARN] Running in stealth mode', 'warn'],
+  ['[OK]  World map renderer initialized', 'ok'],
+  ['[OK]  All systems nominal — AGAMOTTO ready', 'ok'],
+];
 
-// Loader entrance
-const ldMark = document.querySelector('.ld-mark');
-const ldBar = document.querySelector('.ld-bar');
-const ldSub = document.querySelector('.ld-sub');
+document.getElementById('boot-ascii').textContent = ASCII;
 
-anime.timeline({ easing: 'spring(1, 80, 10, 0)' })
-  .add({ targets: ldMark, opacity: [0, 1], translateY: [-16, 0], duration: 500 })
-  .add({ targets: ldBar, opacity: [0, 1], duration: 300 }, '-=200')
-  .add({ targets: ldSub, opacity: [0, .5], duration: 300 }, '-=100');
+let bootIdx = 0;
+const bootLines = document.getElementById('boot-lines');
+const bootProg = document.getElementById('boot-prog');
 
-// Hide loader + run hero entrance
-function runHeroEntrance() {
-  document.getElementById('ld').classList.add('out');
-
-  const heroTl = anime.timeline({ easing: 'cubicBezier(0.22, 1, 0.36, 1)' });
-  heroTl
-    .add({
-      targets: '.hero-badge',
-      opacity: [0, 1],
-      translateY: [-12, 0],
-      duration: 500
-    })
-    .add({
-      targets: '.hero-h1 .word',
-      opacity: [0, 1],
-      translateY: [32, 0],
-      filter: ['blur(8px)', 'blur(0px)'],
-      delay: anime.stagger(70, { easing: 'easeOutQuad' }),
-      duration: 700
-    }, '-=300')
-    .add({
-      targets: '#hero-p',
-      opacity: [0, 1],
-      translateY: [16, 0],
-      duration: 500
-    }, '-=400')
-    .add({
-      targets: '.hero-actions',
-      opacity: [0, 1],
-      translateY: [12, 0],
-      duration: 400
-    }, '-=300')
-    .add({
-      targets: '#hero-stats',
-      opacity: [0, 1],
-      translateY: [20, 0],
-      duration: 400
-    }, '-=200')
-    .add({
-      targets: '#hero-stats .hstat',
-      opacity: [0, 1],
-      translateY: [12, 0],
-      delay: anime.stagger(60),
-      duration: 300
-    }, '-=250');
-
-  // Animate hero stat numbers
-  setTimeout(() => {
-    animateNumber('hs-plat', 500, '500+');
-    animateNumber('hs-types', 5, '5');
-    animateNumber('hs-time', 15, '<15s');
-  }, 900);
-
-  // Animate mesh blobs
-  anime({
-    targets: '.mesh-blob',
-    scale: [0.8, 1],
-    opacity: [0, 0.06],
-    duration: 2000,
-    delay: anime.stagger(200),
-    easing: 'easeOutSine'
-  });
-
-  // Mesh float loop
-  anime({
-    targets: '.mb1',
-    translateX: [-20, 20],
-    translateY: [-15, 15],
-    duration: 8000,
-    direction: 'alternate',
-    loop: true,
-    easing: 'easeInOutSine'
-  });
-  anime({
-    targets: '.mb2',
-    translateX: [20, -20],
-    translateY: [10, -20],
-    duration: 10000,
-    direction: 'alternate',
-    loop: true,
-    easing: 'easeInOutSine'
-  });
-  anime({
-    targets: '.mb3',
-    translateX: [-10, 10],
-    translateY: [-10, 10],
-    duration: 6000,
-    direction: 'alternate',
-    loop: true,
-    easing: 'easeInOutSine'
-  });
+function bootStep() {
+  if (bootIdx >= BOOT_MSGS.length) {
+    setTimeout(() => {
+      document.getElementById('boot').classList.add('out');
+      runEntrance();
+    }, 400);
+    return;
+  }
+  const [msg, cls] = BOOT_MSGS[bootIdx++];
+  const line = document.createElement('div');
+  line.className = 'boot-line ' + cls;
+  line.textContent = msg;
+  bootLines.appendChild(line);
+  requestAnimationFrame(() => line.classList.add('vis'));
+  bootProg.style.width = (bootIdx / BOOT_MSGS.length * 100) + '%';
+  setTimeout(bootStep, 150 + Math.random() * 120);
 }
+setTimeout(bootStep, 500);
 
-function animateNumber(id, to, finalStr) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const obj = { val: 0 };
-  anime({
-    targets: obj,
-    val: to,
-    round: 1,
-    duration: 1200,
-    easing: 'easeOutExpo',
-    update: () => { el.textContent = Math.floor(obj.val); },
-    complete: () => { el.textContent = finalStr; }
-  });
-}
-
-window.addEventListener('load', () => setTimeout(runHeroEntrance, 1600));
-
-/* ═══════════════════════════════════════════════════════════
-   SCROLL REVEAL
-   ═══════════════════════════════════════════════════════════ */
-const ro = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('vis');
-      ro.unobserve(e.target);
+/* ═══════════════ HEX GRID CANVAS ═══════════════ */
+(function initHexGrid() {
+  const canvas = document.getElementById('hex-canvas');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; draw(); }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const s = 32, h = s * Math.sqrt(3), w = s * 2;
+    ctx.strokeStyle = 'rgba(0,255,136,0.04)';
+    ctx.lineWidth = 0.5;
+    for (let col = -1; col < canvas.width / (w * .75) + 2; col++) {
+      for (let row = -1; row < canvas.height / h + 2; row++) {
+        const x = col * w * .75;
+        const y = row * h + (col % 2 ? h / 2 : 0);
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI / 180 * (60 * i - 30);
+          const px = x + s * Math.cos(a), py = y + s * Math.sin(a);
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
     }
-  });
-}, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+})();
 
-/* ═══════════════════════════════════════════════════════════
-   3D TILT ON PLATFORM CARDS
-   ═══════════════════════════════════════════════════════════ */
-function addTilt(card) {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    const mx = (e.clientX - cx) / (r.width / 2);
-    const my = (e.clientY - cy) / (r.height / 2);
-    card.style.transform = `perspective(360px) rotateX(${-my * 7}deg) rotateY(${mx * 7}deg) translateZ(4px)`;
-  });
-  card.addEventListener('mouseleave', () => {
-    anime({ targets: card, rotateX: 0, rotateY: 0, translateZ: 0, duration: 500, easing: 'spring(1, 70, 12, 0)' });
-  });
+/* ═══════════════ WORLD MAP ═══════════════ */
+const worldCanvas = document.getElementById('world-canvas');
+const wCtx = worldCanvas.getContext('2d');
+let worldReady = false, worldProjection = null, worldPath = null;
+let geoMarkers = [], scanBeams = [], worldData = null;
+
+function resizeWorldCanvas() {
+  worldCanvas.width = window.innerWidth;
+  worldCanvas.height = window.innerHeight;
+  if (worldData) drawWorld();
+}
+window.addEventListener('resize', resizeWorldCanvas);
+resizeWorldCanvas();
+
+function drawWorld() {
+  if (!worldData || !worldProjection) return;
+  const W = worldCanvas.width, H = worldCanvas.height;
+  wCtx.clearRect(0, 0, W, H);
+
+  // Country fills
+  wCtx.beginPath();
+  worldPath(topojson.feature(worldData, worldData.objects.countries));
+  wCtx.fillStyle = 'rgba(0,255,136,0.025)';
+  wCtx.fill();
+
+  // Country borders
+  wCtx.beginPath();
+  worldPath(topojson.mesh(worldData, worldData.objects.countries, (a, b) => a !== b));
+  wCtx.strokeStyle = 'rgba(0,255,136,0.08)';
+  wCtx.lineWidth = 0.6;
+  wCtx.stroke();
+
+  // Graticule (grid lines)
+  wCtx.beginPath();
+  worldPath(d3.geoGraticule()());
+  wCtx.strokeStyle = 'rgba(0,255,136,0.025)';
+  wCtx.lineWidth = 0.4;
+  wCtx.stroke();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MOUSE PARALLAX ON HERO MESH
-   ═══════════════════════════════════════════════════════════ */
-document.addEventListener('mousemove', e => {
-  const mx = (e.clientX / window.innerWidth - 0.5) * 2;
-  const my = (e.clientY / window.innerHeight - 0.5) * 2;
-  document.querySelector('.mb1').style.transform = `translate(${mx*20}px, ${my*15}px)`;
-  document.querySelector('.mb2').style.transform = `translate(${-mx*18}px, ${-my*12}px)`;
-  document.querySelector('.mb3').style.transform = `translate(${mx*8}px, ${my*8}px)`;
+let scanLineX = 0, scanAnimFrame = null;
+
+function startWorldScan() {
+  scanLineX = 0;
+  if (scanAnimFrame) cancelAnimationFrame(scanAnimFrame);
+
+  function animateScan() {
+    if (!worldData) return;
+    const W = worldCanvas.width, H = worldCanvas.height;
+    drawWorld();
+
+    // Draw all geo markers
+    const now = Date.now();
+    geoMarkers.forEach(m => {
+      const age = (now - m.created) / 1000;
+      const pulse = (age * 2) % 1;
+      const alpha = Math.max(0, 1 - age / 30);
+
+      // Pulsing ring
+      wCtx.beginPath();
+      wCtx.arc(m.x, m.y, 3 + pulse * 14, 0, Math.PI * 2);
+      wCtx.strokeStyle = `rgba(0,255,136,${0.5 * (1 - pulse) * alpha})`;
+      wCtx.lineWidth = 1;
+      wCtx.stroke();
+
+      // Core dot
+      wCtx.beginPath();
+      wCtx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+      wCtx.fillStyle = `rgba(0,255,136,${0.9 * alpha})`;
+      wCtx.fill();
+
+      // Connection beam from center
+      if (m.beam) {
+        const cx = W / 2, cy = H / 2;
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy);
+        wCtx.lineTo(m.x, m.y);
+        wCtx.strokeStyle = `rgba(0,255,136,${0.07 * alpha})`;
+        wCtx.lineWidth = 0.5;
+        wCtx.stroke();
+      }
+    });
+
+    // Scanner vertical sweep line
+    if (scanning) {
+      scanLineX = (scanLineX + 1.2) % W;
+      const grad = wCtx.createLinearGradient(scanLineX - 80, 0, scanLineX + 20, 0);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.7, 'rgba(0,255,136,0.04)');
+      grad.addColorStop(1, 'rgba(0,255,136,0.25)');
+      wCtx.fillStyle = grad;
+      wCtx.fillRect(scanLineX - 80, 0, 100, H);
+      wCtx.beginPath();
+      wCtx.moveTo(scanLineX, 0);
+      wCtx.lineTo(scanLineX, H);
+      wCtx.strokeStyle = 'rgba(0,255,136,0.5)';
+      wCtx.lineWidth = 1;
+      wCtx.stroke();
+    }
+
+    scanAnimFrame = requestAnimationFrame(animateScan);
+  }
+  animateScan();
+}
+
+// Load world topojson
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(data => {
+  worldData = data;
+  const W = worldCanvas.width, H = worldCanvas.height;
+  worldProjection = d3.geoNaturalEarth1()
+    .scale((W / (2 * Math.PI)) * 0.9)
+    .translate([W / 2, H / 2]);
+  worldPath = d3.geoPath().projection(worldProjection).context(wCtx);
+  worldCanvas.classList.add('vis');
+  drawWorld();
+  startWorldScan();
+  worldReady = true;
+}).catch(() => {
+  // Fallback: just show canvas without map
+  worldCanvas.classList.add('vis');
+  startWorldScan();
 });
 
-/* ═══════════════════════════════════════════════════════════
-   TABS
-   ═══════════════════════════════════════════════════════════ */
-const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-const WS_BASE = `ws://${location.host}`;
-let currentTab = 'username', scanResults = [], scanTarget = '', scanType = '';
-let scanStartTime = 0, scanning = false, timerInterval = null, totalSites = 0, ws = null;
-const knownCats = new Set();
+function addWorldMarker(lat, lon) {
+  if (!worldProjection) return;
+  try {
+    const [x, y] = worldProjection([lon, lat]);
+    if (x > 0 && x < worldCanvas.width && y > 0 && y < worldCanvas.height) {
+      geoMarkers.push({ x, y, created: Date.now(), beam: true });
+    }
+  } catch {}
+}
 
-document.querySelectorAll('.stab').forEach(t => {
+// Platform geo hints (approximate)
+const PLATFORM_GEO = {
+  'GitHub': [37.78, -122.39], 'Twitter': [37.78, -122.39], 'Instagram': [37.78, -122.39],
+  'Facebook': [37.48, -122.14], 'LinkedIn': [37.75, -122.44], 'Reddit': [37.78, -122.39],
+  'YouTube': [37.78, -122.39], 'TikTok': [31.22, 121.46], 'Snapchat': [34.01, -118.49],
+  'Pinterest': [37.78, -122.39], 'Tumblr': [40.71, -74.00], 'Medium': [37.78, -122.39],
+  'DeviantArt': [34.07, -118.29], 'Flickr': [37.78, -122.39], 'Steam': [47.61, -122.33],
+  'Twitch': [37.78, -122.39], 'Discord': [37.78, -122.39], 'VK': [59.93, 30.32],
+  'Telegram': [52.52, 13.40], 'Mastodon': [52.52, 13.40],
+};
+
+/* ═══════════════ ENTRANCE ANIMATION ═══════════════ */
+function runEntrance() {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    io.observe(el);
+  });
+  anime.timeline({ easing: 'easeOutQuart' })
+    .add({ targets: 'header', opacity: [0, 1], translateY: [-8, 0], duration: 400 })
+    .add({ targets: '.scan-panel', opacity: [0, 1], translateX: [-12, 0], duration: 500 }, '-=200')
+    .add({ targets: '.rcard', opacity: [0, 1], translateX: [12, 0], duration: 500 }, '-=400');
+}
+
+/* ═══════════════ TABS ═══════════════ */
+const TAB_TITLES = {
+  username: 'Username Hunt',email:'Email Investigation',phone:'Phone Lookup',
+  domain:'Domain Investigation',person:'Person Search',image:'Image OSINT',
+  android:'Android / APK Search',ip:'IP Address / ASN Trace'
+};
+let currentTab = 'username';
+
+document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => {
     if (scanning) return;
-    document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
     document.querySelectorAll('.form-tab').forEach(x => x.classList.remove('active'));
     t.classList.add('active');
     currentTab = t.dataset.tab;
-    document.getElementById(`form-${currentTab}`).classList.add('active');
-    anime({ targets: t, scale: [.95, 1], duration: 300, easing: 'spring(1, 80, 15, 0)' });
+    document.getElementById('form-' + currentTab)?.classList.add('active');
+    document.getElementById('card-title').textContent = TAB_TITLES[currentTab] || '';
+    anime({ targets: t, scale: [.94, 1], duration: 250, easing: 'spring(1,80,15,0)' });
   });
 });
+
 document.querySelectorAll('.fi').forEach(inp => {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') startScan(currentTab); });
 });
 
-/* ═══════════════════════════════════════════════════════════
-   SCAN ENGINE
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════ SCAN ENGINE ═══════════════ */
+const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const WS_BASE = `ws://${location.host}`;
+let scanResults = [], scanTarget = '', scanType = '';
+let scanStartTime = 0, scanning = false, timerInterval = null, totalSites = 0, ws = null;
+const knownCats = new Set();
+
 function startScan(type) {
   if (scanning) { stopScan(); return; }
   scanType = type; scanResults = []; knownCats.clear();
-  updateCounters(0, 0, 0); setProgress(0); showScanning();
+  updateCounters(0, 0, 0); setProgress(0);
+  geoMarkers = [];
 
   const params = getParams(type);
   if (!params) return;
   scanTarget = params.target; scanStartTime = Date.now(); scanning = true;
 
-  document.querySelectorAll('.btn-scan').forEach(b => {
-    b.textContent = '⏹ Stop Scan';
-    anime({ targets: b, scale: [.97, 1], duration: 300, easing: 'spring(1, 80, 15, 0)' });
-  });
+  document.querySelectorAll('.btn-scan').forEach(b => { b.textContent = '[ STOP SCAN ]'; });
   timerInterval = setInterval(() => {
-    if (!scanning) return;
     document.getElementById('cnt-time').textContent = ((Date.now() - scanStartTime) / 1000).toFixed(1) + 's';
   }, 100);
 
+  showScanning();
+
   if (type === 'username') { isLocal ? wsUsernameScan(params) : apiUsernameScan(params); }
+  else if (type === 'image') { handleImageScan(params); }
   else { isLocal ? wsGenericScan(type, params) : apiGenericScan(type, params); }
 }
 
 function stopScan() {
   scanning = false;
   if (ws) { ws.close(); ws = null; }
-  clearInterval(timerInterval); resetBtns(); termLog('⏹ Scan stopped', 'dim');
-  document.querySelector('.radar')?.remove();
+  clearInterval(timerInterval); resetBtns(); termLog('[ SCAN TERMINATED ]', 'warn');
 }
 
 function resetBtns() {
-  document.getElementById('btn-username').textContent = '⚡ Hunt Username';
-  document.querySelectorAll('.btn-scan').forEach(b => {
-    if (!b.textContent.startsWith('⚡')) b.textContent = '⚡ ' + b.textContent.replace(/^[^\s]+\s*/, '');
-    if (b.textContent === '⚡ ') b.textContent = '⚡ Scan';
-  });
+  const labels = { username:'[ EXECUTE HUNT ]', email:'[ INVESTIGATE EMAIL ]', phone:'[ LOOKUP PHONE ]',
+    domain:'[ INVESTIGATE DOMAIN ]', person:'[ SEARCH PERSON ]', image:'[ ANALYZE IMAGE ]',
+    android:'[ SEARCH APK ]', ip:'[ TRACE IP ]' };
+  document.querySelectorAll('.btn-scan').forEach(b => { b.textContent = labels[currentTab] || '[ SCAN ]'; });
 }
 
 function getParams(type) {
   if (type === 'username') {
     const u = document.getElementById('inp-username').value.trim();
     if (!u) { toast('Enter a username'); return null; }
-    return { target: u, username: u, categories: document.getElementById('inp-categories').value.trim() || null, nsfw: document.getElementById('inp-nsfw').checked, timeout: parseInt(document.getElementById('inp-timeout').value) || 10, concurrent: parseInt(document.getElementById('inp-concurrent').value) || 50 };
+    return { target: u, username: u, categories: document.getElementById('inp-categories').value.trim() || null,
+      nsfw: document.getElementById('inp-nsfw').checked,
+      timeout: parseInt(document.getElementById('inp-timeout').value) || 10,
+      concurrent: parseInt(document.getElementById('inp-concurrent').value) || 50 };
   }
   if (type === 'email') {
     const e = document.getElementById('inp-email').value.trim();
-    if (!e) { toast('Enter an email address'); return null; }
+    if (!e) { toast('Enter an email'); return null; }
     return { target: e, email: e, also_username: document.getElementById('inp-also-username').checked };
   }
   if (type === 'phone') {
@@ -708,9 +789,10 @@ function getParams(type) {
     if (!n) { toast('Enter a phone number'); return null; }
     return { target: n, number: n, country: document.getElementById('inp-country').value.trim().toUpperCase() || 'US' };
   }
-  if (type === 'domain') {
-    const d = document.getElementById('inp-domain').value.trim();
-    if (!d) { toast('Enter a domain or IP'); return null; }
+  if (type === 'domain' || type === 'ip') {
+    const val = (document.getElementById('inp-domain') || document.getElementById('inp-ip'));
+    const d = (document.getElementById('inp-' + (type === 'ip' ? 'ip' : 'domain'))?.value || '').trim();
+    if (!d) { toast('Enter a target'); return null; }
     return { target: d };
   }
   if (type === 'person') {
@@ -718,19 +800,43 @@ function getParams(type) {
     if (!n) { toast('Enter a name'); return null; }
     return { target: n, name: n, location: document.getElementById('inp-location').value.trim(), company: document.getElementById('inp-company').value.trim() };
   }
+  if (type === 'image') {
+    const activeMode = document.querySelector('.img-src-btn.active')?.dataset.src || 'url';
+    if (activeMode === 'url') {
+      const url = document.getElementById('inp-image-url').value.trim();
+      if (!url) { toast('Enter an image URL'); return null; }
+      return { target: url, image_url: url, mode: 'url' };
+    }
+    if (activeMode === 'upload') {
+      const preview = document.getElementById('img-preview');
+      if (!preview.dataset.b64) { toast('Select an image first'); return null; }
+      return { target: 'uploaded image', image_data: preview.dataset.b64, mode: 'upload' };
+    }
+    if (activeMode === 'hash') {
+      const h = document.getElementById('inp-image-hash').value.trim();
+      if (!h) { toast('Enter an image hash'); return null; }
+      return { target: h, hash: h, mode: 'hash' };
+    }
+  }
+  if (type === 'android') {
+    const q = document.getElementById('inp-android').value.trim();
+    if (!q) { toast('Enter developer or package ID'); return null; }
+    return { target: q, query: q, type: document.getElementById('inp-android-type').value };
+  }
   return null;
 }
 
-/* WebSocket */
+/* WebSocket handlers */
 function wsUsernameScan(params) {
   ws = new WebSocket(`${WS_BASE}/ws/username`);
   ws.onopen = () => ws.send(JSON.stringify(params));
   ws.onmessage = e => handleUsernameMsg(JSON.parse(e.data));
-  ws.onerror = () => { toast('WebSocket error — ensure server.py is running'); scanDone(); };
+  ws.onerror = () => { toast('WS error — is server.py running?'); scanDone(); };
   ws.onclose = () => { if (scanning) scanDone(); };
 }
 function wsGenericScan(type, params) {
-  ws = new WebSocket(`${WS_BASE}/ws/${type}`);
+  const ep = type === 'ip' ? 'domain' : type;
+  ws = new WebSocket(`${WS_BASE}/ws/${ep}`);
   ws.onopen = () => ws.send(JSON.stringify(params));
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
@@ -740,77 +846,64 @@ function wsGenericScan(type, params) {
   ws.onerror = () => { toast('WebSocket error'); scanDone(); };
 }
 
-/* Vercel API */
 async function apiUsernameScan(params) {
   try {
     const qs = new URLSearchParams({ q: params.username, nsfw: params.nsfw ? '1' : '0' });
     if (params.categories) qs.set('categories', params.categories);
-    const response = await fetch(`/api/username?${qs}`);
-    if (!response.ok) throw new Error(response.statusText);
-    const isStream = response.headers.get('content-type')?.includes('text/event-stream');
-    if (isStream) {
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-        for (const line of lines) {
-          if (line.startsWith('data: ')) { try { handleUsernameMsg(JSON.parse(line.slice(6))); } catch {} }
-        }
+    const res = await fetch(`/api/username?${qs}`);
+    if (!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
+    if (data.results) {
+      totalSites = data.total;
+      for (let i = 0; i < data.results.length; i++) {
+        await new Promise(r => setTimeout(r, 10));
+        handleUsernameMsg({ type: 'result', ...data.results[i], scanned: i + 1, total: data.total });
       }
-    } else {
-      const data = await response.json();
-      if (data.results) {
-        totalSites = data.total;
-        for (let i = 0; i < data.results.length; i++) {
-          await new Promise(r => setTimeout(r, 10));
-          handleUsernameMsg({ type: 'result', ...data.results[i], scanned: i + 1, total: data.total });
-        }
-      }
-      handleUsernameMsg({ type: 'done', found: scanResults.length, total: data.total, time: data.time });
     }
+    handleUsernameMsg({ type: 'done', found: scanResults.length, total: data.total, time: data.time });
   } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
 }
 async function apiGenericScan(type, params) {
   try {
-    const response = await fetch(`/api/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
-    if (!response.ok) throw new Error(response.statusText);
-    const data = await response.json();
+    const ep = type === 'ip' ? 'domain' : type;
+    const res = await fetch(`/api/${ep}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params) });
+    if (!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
     handleGenericResult(type, data.result || data);
   } catch (err) { toast('Scan failed: ' + err.message); scanDone(); }
 }
 
-/* Handlers */
+/* ═══════════════ MESSAGE HANDLERS ═══════════════ */
 function handleUsernameMsg(msg) {
   if (msg.type === 'total') {
     totalSites = msg.total;
-    updateScanStatus(`Scanning ${msg.total} platforms for "${scanTarget}"...`);
-    termLog(`🎯 Scanning ${msg.total} platforms...`, 'info');
+    updateScanStatus(`Scanning ${msg.total} platforms for "${escHtml(scanTarget)}"...`);
+    termLog(`> Scanning ${msg.total} platforms...`, 'info');
   } else if (msg.type === 'result') {
-    const scanned = msg.scanned || 0;
-    const total = msg.total || totalSites || 100;
+    const scanned = msg.scanned || 0, total = msg.total || totalSites || 100;
     if (scanned) setProgress((scanned / total) * 100);
     document.getElementById('cnt-scanned').textContent = scanned;
     if (msg.status === 'FOUND') {
       scanResults.push(msg);
-      const found = scanResults.length;
-      animateStatTo('cnt-found', found);
-      termLog(`✓ ${msg.site} → ${msg.url}`, 'found');
+      animateStatTo('cnt-found', scanResults.length);
+      termLog(`✓ ${msg.site} → ${msg.url}`, 'ok');
       addPlatformCard(msg, true);
-      if (found === 1) showResultsUI();
+      if (scanResults.length === 1) showResultsUI();
+      // Add world map marker
+      const geo = PLATFORM_GEO[msg.site];
+      if (geo) addWorldMarker(geo[0], geo[1]);
+      else addWorldMarker(Math.random() * 140 - 70, Math.random() * 340 - 170);
+    } else if (msg.status === 'NOT_FOUND') {
+      termLog(`✗ ${msg.site}`, 'miss');
     }
   } else if (msg.type === 'done') {
     setProgress(100);
-    termLog(`✅ Done — found ${msg.found || scanResults.length}/${msg.total || totalSites} in ${msg.time}s`, 'info');
+    termLog(`> COMPLETE — ${msg.found || scanResults.length}/${msg.total || totalSites} in ${msg.time}s`, 'info');
     if (scanResults.length === 0) showNoResults();
     scanDone();
   } else if (msg.type === 'start') {
-    termLog(`🔍 ${msg.message}`, 'info');
-    totalSites = msg.total || 100;
+    termLog(`> ${msg.message}`, 'info');
+    if (msg.total) totalSites = msg.total;
   } else if (msg.type === 'error') { toast(msg.message); scanDone(); }
 }
 
@@ -821,137 +914,101 @@ function handleGenericResult(type, result) {
   content.innerHTML = '';
   if (type === 'email') renderEmailResult(result, content);
   else if (type === 'phone') renderPhoneResult(result, content);
-  else if (type === 'domain') renderDomainResult(result, content);
+  else if (type === 'domain' || type === 'ip') renderDomainResult(result, content);
   else if (type === 'person') renderPersonResult(result, content);
   scanDone();
-  anime({ targets: content.children, opacity: [0, 1], translateY: [12, 0], delay: anime.stagger(50), duration: 400, easing: 'easeOutCubic' });
+  anime({ targets: Array.from(content.children), opacity: [0, 1], translateY: [8, 0],
+    delay: anime.stagger(40), duration: 300, easing: 'easeOutCubic' });
 }
 
-/* ═══════════════════════════════════════════════════════════
-   PLATFORM GRID
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════ PLATFORM GRID ═══════════════ */
 function showScanning() {
   document.getElementById('search-bar').classList.remove('show');
-  const grid = document.getElementById('platform-grid');
-  grid.style.display = 'none';
-  grid.innerHTML = '';
-
+  document.getElementById('platform-grid').style.display = 'none';
+  document.getElementById('platform-grid').innerHTML = '';
   document.getElementById('results-content').innerHTML = `
-    <div class="scng">
-      <div class="radar">
-        <div class="radar-ring"></div>
-        <div class="radar-ring"></div>
-        <div class="radar-ring"></div>
-        <div class="radar-sweep"></div>
-        <div class="radar-dot"></div>
+    <div class="scan-anim">
+      <div class="scan-rings">
+        <div class="scan-ring"></div><div class="scan-ring"></div><div class="scan-ring"></div>
+        <div class="scan-sweep"></div><div class="scan-core"></div>
       </div>
-      <div class="sstat" id="scan-status">Connecting...</div>
-      <div class="ssub" id="scan-sub">Preparing scan for "${escHtml(scanTarget)}"</div>
+      <div class="scan-status-txt" id="scan-status">Connecting...</div>
+      <div class="scan-sub-txt" id="scan-sub">Preparing scan: ${escHtml(scanTarget)}</div>
     </div>
-    <div class="term" id="terminal"></div>`;
-
-  anime({ targets: '.radar', scale: [0, 1], opacity: [0, 1], duration: 600, easing: 'spring(1, 80, 10, 0)' });
+    <div class="terminal" id="terminal"></div>`;
+  anime({ targets: '.scan-rings', scale: [0.6, 1], opacity: [0, 1], duration: 500, easing: 'spring(1,80,10,0)' });
 }
 
 function showResultsUI() {
   document.getElementById('search-bar').classList.add('show');
-  const grid = document.getElementById('platform-grid');
-  grid.style.display = 'grid';
+  document.getElementById('platform-grid').style.display = 'grid';
   document.getElementById('results-content').innerHTML = `
-    <div id="sh-heading" class="sh">Registered Accounts <span class="sh-ct" id="sh-count">0</span></div>
-    <div class="term" id="terminal"></div>`;
+    <div class="sec-hdr">Registered Accounts <span class="ct" id="sh-count">0</span><span class="ln"></span></div>
+    <div class="terminal" id="terminal"></div>`;
 }
 
 function updateScanStatus(msg) {
   const el = document.getElementById('scan-status');
   if (el) el.textContent = msg;
   const sub = document.getElementById('scan-sub');
-  if (sub) {
-    const found = scanResults.length;
-    const scanned = parseInt(document.getElementById('cnt-scanned').textContent) || 0;
-    sub.textContent = `${found} found · ${scanned} scanned`;
-  }
-  const shCount = document.getElementById('sh-count');
-  if (shCount) shCount.textContent = scanResults.length;
-}
-
-function extractDomain(url) {
-  try { return new URL(url).hostname; } catch { return url; }
+  if (sub) sub.textContent = `${scanResults.length} found · ${document.getElementById('cnt-scanned').textContent} scanned`;
+  const shc = document.getElementById('sh-count');
+  if (shc) shc.textContent = scanResults.length;
 }
 
 function addPlatformCard(r, animate) {
   const grid = document.getElementById('platform-grid');
   if (!grid) return;
-
-  const domain = extractDomain(r.url);
+  const domain = (() => { try { return new URL(r.url).hostname; } catch { return r.url; } })();
   const letter = (r.site || '?')[0].toUpperCase();
-
   const card = document.createElement('div');
-  card.className = 'pcard';
-  card.dataset.site = r.site?.toLowerCase() || '';
-  card.dataset.cat = r.category?.toLowerCase() || '';
+  card.className = 'pcard'; card.dataset.site = (r.site||'').toLowerCase(); card.dataset.cat = (r.category||'').toLowerCase();
   card.style.opacity = '0';
-
-  card.innerHTML = `
-    <div class="pcard-inner">
-      <div class="plogo">
-        <img src="https://www.google.com/s2/favicons?sz=64&domain=${domain}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="pfallback" style="display:none">${letter}</div>
-      </div>
-      <div class="pname">${escHtml(r.site || '')}</div>
-      <div class="pctag">${escHtml(r.category || 'unknown')}</div>
+  card.innerHTML = `<div class="pcard-inner">
+    <div class="plogo">
+      <img src="https://www.google.com/s2/favicons?sz=64&domain=${domain}" class="pfav" alt=""
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="pfallback" style="display:none">${letter}</div>
     </div>
-    <a href="${escHtml(r.url)}" target="_blank" rel="noopener" class="poverlay">
-      <span class="pov-txt">View Profile →</span>
-      <span class="pov-url">${escHtml(domain)}</span>
-    </a>`;
-
+    <div class="pname">${escHtml(r.site||'')}</div>
+    <div class="pcat">${escHtml(r.category||'')}</div>
+  </div>
+  <a href="${escHtml(r.url)}" target="_blank" rel="noopener" class="poverlay">
+    <span class="pov-txt">OPEN →</span>
+    <span class="pov-url">${escHtml(domain)}</span>
+  </a>`;
   grid.appendChild(card);
-  addTilt(card);
-
-  if (animate) {
-    anime({
-      targets: card,
-      opacity: [0, 1],
-      scale: [0.82, 1],
-      translateY: [16, 0],
-      duration: 380,
-      easing: 'spring(1, 70, 14, 0)'
-    });
-  }
-
+  addCardHover(card);
+  if (animate) anime({ targets: card, opacity: [0,1], scale: [0.84,1], translateY: [10,0], duration: 320, easing: 'spring(1,70,14,0)' });
   updateCatFilters(r.category);
-  updateScanStatus(`Scanning "${scanTarget}"...`);
+  updateScanStatus('');
+}
+
+function addCardHover(card) {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const mx = (e.clientX - r.left - r.width/2) / (r.width/2);
+    const my = (e.clientY - r.top - r.height/2) / (r.height/2);
+    card.style.transform = `perspective(300px) rotateX(${-my*5}deg) rotateY(${mx*5}deg)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    anime({ targets: card, rotateX: 0, rotateY: 0, duration: 400, easing: 'spring(1,70,12,0)' });
+  });
 }
 
 function showNoResults() {
-  const grid = document.getElementById('platform-grid');
-  if (grid) {
-    grid.style.display = 'block';
-    grid.innerHTML = `<div style="text-align:center;padding:36px 20px;color:var(--tx2)">No accounts found for "<strong>${escHtml(scanTarget)}</strong>"</div>`;
-  }
-}
-
-function animateStatTo(id, val) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  anime({
-    targets: { n: parseInt(el.textContent) || 0 },
-    n: val,
-    round: 1,
-    duration: 400,
-    easing: 'easeOutQuart',
-    update: (anim) => { el.textContent = anim.animations[0].currentValue; }
-  });
+  document.getElementById('platform-grid').style.display = 'block';
+  document.getElementById('platform-grid').innerHTML =
+    `<div style="padding:36px;text-align:center;color:var(--tx2);font-size:12px">No accounts found for "<strong style="color:var(--green)">${escHtml(scanTarget)}</strong>"</div>`;
 }
 
 function filterGrid() {
   const q = document.getElementById('search-inp')?.value.toLowerCase() || '';
-  const activeCat = document.querySelector('.cbtn.active')?.dataset.cat || 'all';
-  document.querySelectorAll('.pcard').forEach(card => {
-    const mq = !q || card.dataset.site?.includes(q);
-    const mc = activeCat === 'all' || card.dataset.cat === activeCat;
-    card.style.display = mq && mc ? '' : 'none';
+  const activeCat = document.querySelector('.catbtn.active')?.dataset.cat || 'all';
+  document.querySelectorAll('.pcard').forEach(c => {
+    const mq = !q || c.dataset.site.includes(q);
+    const mc = activeCat === 'all' || c.dataset.cat === activeCat;
+    c.style.display = mq && mc ? '' : 'none';
   });
 }
 
@@ -962,47 +1019,50 @@ function updateCatFilters(cat) {
   if (!bar) return;
   if (bar.children.length === 0) {
     const all = document.createElement('button');
-    all.className = 'cbtn active'; all.dataset.cat = 'all'; all.textContent = 'All';
-    all.onclick = () => { document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active')); all.classList.add('active'); filterGrid(); };
+    all.className = 'catbtn active'; all.dataset.cat = 'all'; all.textContent = 'ALL';
+    all.onclick = () => { document.querySelectorAll('.catbtn').forEach(b => b.classList.remove('active')); all.classList.add('active'); filterGrid(); };
     bar.appendChild(all);
   }
   const btn = document.createElement('button');
-  btn.className = 'cbtn'; btn.dataset.cat = cat; btn.textContent = cat;
-  btn.onclick = () => { document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); filterGrid(); };
+  btn.className = 'catbtn'; btn.dataset.cat = cat; btn.textContent = cat.toUpperCase();
+  btn.onclick = () => { document.querySelectorAll('.catbtn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); filterGrid(); };
   bar.appendChild(btn);
-  anime({ targets: btn, opacity: [0, 1], scale: [.8, 1], duration: 250, easing: 'spring(1, 80, 15, 0)' });
 }
 
-/* ═══════════════════════════════════════════════════════════
-   RENDER RESULTS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════════ RENDER RESULTS ═══════════════ */
+function ir(key, val, raw=false) {
+  return `<div class="irow"><span class="ik">${key}</span><span class="iv">${raw?val:escHtml(String(val||'-'))}</span></div>`;
+}
+
 function renderEmailResult(r, el) {
-  const pc = r.social_profiles?.length || 0;
-  const bc = r.breaches?.length || 0;
+  const pc = r.social_profiles?.length || 0, bc = r.breaches?.length || 0;
   animateStatTo('cnt-found', pc);
   document.getElementById('cnt-scanned').textContent = pc + bc;
 
-  const profileGrid = pc > 0 ? (() => {
-    return `<div class="pgrid" style="padding:4px 20px 20px">${(r.social_profiles||[]).sort((a,b)=>(a.category||'').localeCompare(b.category||'')).map(p => {
-      const dom = extractDomain(p.url), letter = (p.site_name||'?')[0].toUpperCase();
-      return `<div class="pcard" style="cursor:default" data-site="${escHtml(p.site_name||'').toLowerCase()}">
-        <div class="pcard-inner">
-          <div class="plogo"><img src="https://www.google.com/s2/favicons?sz=64&domain=${dom}" alt="" class="pfav" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="pfallback" style="display:none">${letter}</div></div>
-          <div class="pname">${escHtml(p.site_name)}</div>
-          <div class="pctag">${escHtml(p.category||'unknown')}</div>
-        </div>
-        <a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="poverlay"><span class="pov-txt">View Profile →</span><span class="pov-url">${escHtml(dom)}</span></a>
-      </div>`;
-    }).join('')}</div>`;
-  })() : `<div class="notice info" style="margin:0 20px 16px">No social profiles found on the top platforms for this username.</div>`;
+  const profileGrid = pc > 0
+    ? `<div class="pgrid" style="padding:4px 18px 18px">${(r.social_profiles||[]).map(p => {
+        const dom = (() => { try { return new URL(p.url).hostname; } catch { return p.url; } })();
+        return `<div class="pcard" data-site="${escHtml(p.site_name||'').toLowerCase()}">
+          <div class="pcard-inner">
+            <div class="plogo"><img src="https://www.google.com/s2/favicons?sz=64&domain=${dom}" class="pfav" alt=""
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="pfallback" style="display:none">${(p.site_name||'?')[0].toUpperCase()}</div></div>
+            <div class="pname">${escHtml(p.site_name||'')}</div>
+            <div class="pcat">${escHtml(p.category||'')}</div>
+          </div>
+          <a href="${escHtml(p.url)}" target="_blank" rel="noopener" class="poverlay">
+            <span class="pov-txt">OPEN →</span><span class="pov-url">${escHtml(dom)}</span>
+          </a></div>`;
+      }).join('')}</div>`
+    : `<div class="notice info">No social profiles detected on top platforms for this email's username.</div>`;
 
   el.innerHTML = `
-    <div style="display:flex;gap:8px;padding:14px 20px 8px;flex-wrap:wrap">
-      <div class="sblock" style="min-width:auto"><div class="sval g">${pc}</div><div class="slbl">Platforms</div></div>
-      <div class="sblock" style="min-width:auto"><div class="sval" style="color:${bc>0?'var(--red)':'var(--tx2)'}">${bc}</div><div class="slbl">Breaches</div></div>
+    <div style="padding:12px 18px 8px;display:flex;gap:12px;flex-wrap:wrap">
+      <div class="rcnt"><div class="rcnt-val">${pc}</div><div class="rcnt-lbl">Platforms</div></div>
+      <div class="rcnt"><div class="rcnt-val" style="color:${bc>0?'var(--red)':'var(--tx2)'}">${bc}</div><div class="rcnt-lbl">Breaches</div></div>
     </div>
-    <div class="sh">Email Analysis</div>
-    <div class="icard2">
+    <div class="sec-hdr">Email Analysis<span class="ln"></span></div>
+    <div class="iresult">
       ${ir('Email',r.email)}
       ${ir('Valid',r.valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
       ${ir('Domain',r.domain||'-')}
@@ -1011,118 +1071,299 @@ function renderEmailResult(r, el) {
       ${ir('Disposable',r.disposable?'<span class="bad">⚠ Yes</span>':'No',true)}
       ${ir('Gravatar',r.gravatar_url?`<a href="${r.gravatar_url}" target="_blank" class="ok">✓ Found</a>`:'<span style="color:var(--tx3)">Not found</span>',true)}
     </div>
-    ${r.associated_usernames?.length?`<div class="sh">Possible Usernames</div><div style="padding:0 20px 12px">${r.associated_usernames.map(u=>`<span class="chip">${escHtml(u)}</span>`).join('')}</div>`:''}
-    ${pc>0?`<div class="sh">Registered Accounts <span class="sh-ct">${pc}</span></div>${profileGrid}`:`<div class="sh">Registered Accounts</div>${profileGrid}`}
-    ${bc>0?`<div class="sh">Data Breaches <span class="sh-ct" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red)">${bc}</span></div><div style="padding:0 20px 16px;display:flex;flex-wrap:wrap;gap:6px">${r.breaches.map(b=>`<span class="chip br">${escHtml(b.name)}</span>`).join('')}</div>`:`<div class="notice ok" style="margin:0 20px 16px">✓ No known data breaches found (via XposedOrNot)</div>`}`;
+    ${r.associated_usernames?.length?`<div class="sec-hdr">Derived Usernames<span class="ln"></span></div><div style="padding:4px 18px 10px">${r.associated_usernames.map(u=>`<span class="chip">${escHtml(u)}</span>`).join('')}</div>`:''}
+    <div class="sec-hdr">Social Profiles ${pc>0?`<span class="ct">${pc}</span>`:''}<span class="ln"></span></div>
+    ${profileGrid}
+    ${bc>0
+      ? `<div class="sec-hdr">Data Breaches <span class="ct" style="background:var(--red-bg);border-color:var(--red-bd);color:var(--red)">${bc}</span><span class="ln"></span></div><div style="padding:4px 18px 12px">${r.breaches.map(b=>`<span class="chip r">${escHtml(b.name)}</span>`).join('')}</div>`
+      : `<div class="notice ok">✓ No known data breaches found (via XposedOrNot)</div>`}`;
 
-  setTimeout(() => el.querySelectorAll('.pcard').forEach(c => addTilt(c)), 100);
+  setTimeout(() => el.querySelectorAll('.pcard').forEach(c => addCardHover(c)), 100);
 }
 
 function renderPhoneResult(r, el) {
   animateStatTo('cnt-found', r.is_valid ? 1 : 0);
-  el.innerHTML = `<div class="sh">Phone Analysis</div><div class="icard2">
-    ${ir('Number',r.number)}${ir('Valid',r.is_valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
-    ${ir('E.164',r.formatted_e164||'-')}${ir('National',r.formatted_national||'-')}${ir('International',r.formatted_international||'-')}
-    ${ir('Country',r.country_name?`${r.country_name} (${r.country_code})`:r.country_code||'-')}
-    ${ir('Region',r.region||'-')}${ir('Carrier',r.carrier||'Unknown')}${ir('Line Type',r.line_type||'-')}
-    ${ir('WhatsApp',r.whatsapp===true?'<span class="ok">✓ Found</span>':r.whatsapp===false?'<span class="bad">Not found</span>':'<span style="color:var(--tx3)">Not checked</span>',true)}
-  </div>`;
+  el.innerHTML = `
+    <div class="sec-hdr">Phone Intelligence<span class="ln"></span></div>
+    <div class="iresult">
+      ${ir('Number',r.number)}
+      ${ir('Status',r.is_valid?'<span class="ok">✓ Valid</span>':'<span class="bad">✗ Invalid</span>',true)}
+      ${ir('E.164',r.formatted_e164||'-')}
+      ${ir('National',r.formatted_national||'-')}
+      ${ir('International',r.formatted_international||'-')}
+      ${ir('Country',r.country_name?`${r.country_name} (${r.country_code})`:r.country_code||'-')}
+      ${ir('Region',r.region||'-')}
+      ${ir('Carrier',r.carrier||'Unknown')}
+      ${ir('Line Type',r.line_type||'-')}
+      ${ir('WhatsApp',r.whatsapp===true?'<span class="ok">✓ Registered</span>':r.whatsapp===false?'<span class="bad">Not found</span>':'Not checked',true)}
+    </div>`;
+  if (r.country_code) {
+    const lat = r.country_lat || 0, lon = r.country_lon || 0;
+    if (lat || lon) addWorldMarker(lat, lon);
+  }
 }
 
 function renderDomainResult(r, el) {
-  const drows = (r.dns_records||[]).map(d=>`<tr><td>${d.record_type}</td><td>${escHtml(d.value?.slice(0,80))}</td><td style="color:var(--tx3)">${d.ttl}s</td></tr>`).join('');
+  const drows = (r.dns_records||[]).map(d=>`<tr><td>${d.record_type}</td><td>${escHtml((d.value||'').slice(0,80))}</td><td>${d.ttl}s</td></tr>`).join('');
   const tech = (r.technologies||[]).map(t=>`<span class="chip">${escHtml(t)}</span>`).join('');
   animateStatTo('cnt-found', (r.dns_records||[]).length);
-  el.innerHTML = `<div class="sh">Domain Analysis</div><div class="icard2">
-    ${ir('Domain',r.domain)}${ir('IP Address',r.ip_address||'<span class="bad">Unresolvable</span>',true)}
-    ${ir('Country',r.country||'-')}${ir('Organization',r.org||'-')}${ir('Registrar',r.registrar||'-')}
-    ${ir('Registered',r.registered_date||'-')}${ir('Expires',r.expiry_date||'-')}
-    ${r.certificates?.length?ir('SSL Certs',`${r.certificates.length} entries`):''}
-    ${r.web_archive_count?ir('Archive Snapshots',r.web_archive_count):''}
-  </div>
-  ${tech?`<div class="sh">Technologies</div><div style="padding:0 20px 12px">${tech}</div>`:''}
-  ${drows?`<div class="sh">DNS Records</div><table class="dns-t">${drows}</table>`:''}`;
+  if (r.ip_address) addWorldMarker(r.latitude || 37.78, r.longitude || -122.39);
+  el.innerHTML = `
+    <div class="sec-hdr">Domain Intelligence<span class="ln"></span></div>
+    <div class="iresult">
+      ${ir('Domain',r.domain)}
+      ${ir('IP',r.ip_address||'<span class="bad">Unresolvable</span>',true)}
+      ${ir('Country',r.country||'-')}
+      ${ir('Organization',r.org||'-')}
+      ${ir('Registrar',r.registrar||'-')}
+      ${ir('Registered',r.registered_date||'-')}
+      ${ir('Expires',r.expiry_date||'-')}
+      ${r.certificates?.length?ir('SSL Certs',r.certificates.length+' entries'):''}
+      ${r.web_archive_count?ir('Archive Snapshots',r.web_archive_count):''}
+    </div>
+    ${tech?`<div class="sec-hdr">Tech Stack<span class="ln"></span></div><div style="padding:4px 18px 12px">${tech}</div>`:''}
+    ${drows?`<div class="sec-hdr">DNS Records<span class="ln"></span></div><table class="dns-table">${drows}</table>`:''}`;
 }
 
 function renderPersonResult(r, el) {
-  const emails = (r.email_patterns||[]).slice(0,10).map(e=>`<span class="ep">${escHtml(e)}</span>`).join('');
-  const mentions = (r.web_mentions||[]).map(m=>`<div class="mi"><a href="${m.url}" target="_blank" class="mu">${escHtml(m.url?.slice(0,70))}</a><div class="mt">${escHtml(m.text?.slice(0,100))}</div></div>`).join('');
-  el.innerHTML = `<div class="sh">Person Search: ${escHtml(r.name)}</div>
-    ${r.location?`<div style="padding:4px 20px;font-size:12px;color:var(--tx2)">📍 ${escHtml(r.location)}</div>`:''}
-    ${emails?`<div class="sh">Possible Email Addresses</div><div style="padding:0 20px 12px;font-family:monospace">${emails}</div>`:''}
-    ${mentions?`<div class="sh">Web Mentions</div>${mentions}`:'<div class="notice info" style="margin:0 20px 16px">No web mentions found in this search.</div>'}`;
+  const emails = (r.email_patterns||[]).slice(0,10).map(e=>`<div style="font-size:11px;padding:4px 0;color:var(--tx)">${escHtml(e)}</div>`).join('');
+  const mentions = (r.web_mentions||[]).map(m=>`<div style="padding:8px 0;border-bottom:1px solid var(--bd2)"><a href="${m.url}" target="_blank" style="color:var(--cyan);font-size:11px;text-decoration:none;display:block">${escHtml((m.url||'').slice(0,70))}</a><div style="font-size:10px;color:var(--tx2);margin-top:3px">${escHtml((m.text||'').slice(0,100))}</div></div>`).join('');
+  el.innerHTML = `
+    <div class="sec-hdr">Person Search: ${escHtml(r.name)}<span class="ln"></span></div>
+    ${r.location?`<div style="padding:4px 18px;font-size:11px;color:var(--tx2)">📍 ${escHtml(r.location)}</div>`:''}
+    ${emails?`<div class="sec-hdr">Email Patterns<span class="ln"></span></div><div style="padding:4px 18px 12px;font-family:var(--mono)">${emails}</div>`:''}
+    ${mentions?`<div class="sec-hdr">Web Mentions<span class="ln"></span></div><div style="padding:4px 18px 12px">${mentions}</div>`
+      :`<div class="notice info">No web mentions found in public search index.</div>`}`;
 }
 
-function ir(key, val, raw=false) {
-  return `<div class="irow"><span class="k">${key}</span><span class="v">${raw?val:escHtml(String(val||''))}</span></div>`;
+/* ═══════════════ IMAGE SEARCH ═══════════════ */
+let imgSrcMode = 'url';
+
+function switchImgSrc(mode) {
+  imgSrcMode = mode;
+  document.querySelectorAll('.img-src-btn').forEach(b => b.classList.toggle('active', b.dataset.src === mode));
+  ['url', 'upload', 'hash'].forEach(m => {
+    const el = document.getElementById(`img-${m}-form`);
+    if (el) el.style.display = m === mode ? '' : 'none';
+  });
 }
 
-/* ═══════════════════════════════════════════════════════════
-   UTILS
-   ═══════════════════════════════════════════════════════════ */
+function handleImageUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('img-preview');
+    preview.src = e.target.result;
+    preview.dataset.b64 = e.target.result.split(',')[1];
+    preview.style.display = 'block';
+    toast('Image loaded: ' + file.name);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function handleImageScan(params) {
+  const content = document.getElementById('results-content');
+  content.innerHTML = `
+    <div class="scan-anim">
+      <div class="scan-rings"><div class="scan-ring"></div><div class="scan-ring"></div><div class="scan-ring"></div>
+        <div class="scan-sweep"></div><div class="scan-core"></div></div>
+      <div class="scan-status-txt">Analyzing Image...</div>
+      <div class="scan-sub-txt">Extracting EXIF · hashing · querying reverse search engines</div>
+    </div>`;
+
+  try {
+    let result;
+    if (isLocal) {
+      const res = await fetch('/api/image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      });
+      if (!res.ok) throw new Error(res.statusText);
+      result = await res.json();
+    } else {
+      // Client-side fallback: build search links directly
+      result = buildClientImageResult(params);
+    }
+    renderImageResult(result, content);
+  } catch (err) {
+    const result = buildClientImageResult(params);
+    renderImageResult(result, content);
+  }
+  scanDone();
+}
+
+function buildClientImageResult(params) {
+  const url = params.image_url || '';
+  const enc = encodeURIComponent(url);
+  return {
+    image_url: url,
+    exif: null,
+    search_urls: {
+      'TinEye': `https://www.tineye.com/search/?url=${enc}`,
+      'Google Lens': `https://lens.google.com/uploadbyurl?url=${enc}`,
+      'Yandex Images': `https://yandex.com/images/search?url=${enc}&rpt=imageview`,
+      'Bing Visual Search': `https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:${enc}`,
+      'SauceNAO': `https://saucenao.com/search.php?url=${enc}`,
+      'IQDB': `https://iqdb.org/?url=${enc}`,
+    },
+    metadata: { file_size: null, format: null, dimensions: null },
+  };
+}
+
+function renderImageResult(r, el) {
+  const exif = r.exif || {};
+  const hasGPS = exif.gps_lat && exif.gps_lon;
+  const cells = [
+    ['Format', exif.format || r.metadata?.format || '-'],
+    ['Dimensions', exif.dimensions || r.metadata?.dimensions || '-'],
+    ['File Size', exif.file_size ? (exif.file_size/1024).toFixed(1)+'KB' : (r.metadata?.file_size || '-')],
+    ['Camera Make', exif.make || '-'],
+    ['Camera Model', exif.model || '-'],
+    ['Software', exif.software || '-'],
+    ['Date Taken', exif.datetime || '-'],
+    ['GPS', hasGPS ? `${exif.gps_lat?.toFixed(5)}, ${exif.gps_lon?.toFixed(5)}` : '-'],
+    ['MD5', exif.md5 || '-'],
+    ['SHA256', (exif.sha256||'').slice(0,32) + (exif.sha256?.length > 32 ? '...' : '') || '-'],
+    ['pHash', exif.phash || '-'],
+  ].filter(([,v]) => v && v !== '-');
+
+  const searchLinks = Object.entries(r.search_urls || {}).map(([name, url]) =>
+    `<a href="${escHtml(url)}" target="_blank" rel="noopener" class="search-link">
+      <span class="sl-name">${escHtml(name)}</span>
+      <span class="sl-arrow">↗</span>
+    </a>`
+  ).join('');
+
+  animateStatTo('cnt-found', Object.keys(r.search_urls || {}).length);
+  document.getElementById('cnt-scanned').textContent = cells.length;
+
+  el.innerHTML = `
+    ${r.image_url && r.image_url !== 'uploaded image' ? `<div style="padding:12px 18px 0"><img src="${escHtml(r.image_url)}" style="max-width:100%;max-height:200px;object-fit:contain;border-radius:var(--r);border:1px solid var(--bd)"></div>` : ''}
+    ${cells.length ? `
+      <div class="sec-hdr">EXIF / Metadata <span class="ct">${cells.length}</span><span class="ln"></span></div>
+      <div class="exif-grid">${cells.map(([k,v])=>`<div class="exif-cell"><div class="exif-k">${k}</div><div class="exif-v">${escHtml(String(v))}</div></div>`).join('')}</div>`
+    : `<div class="notice info">No EXIF metadata extracted (URL-only mode — upload image for full EXIF)</div>`}
+    ${hasGPS ? `<div class="sec-hdr">GPS Location<span class="ln"></span></div>
+      <div class="gps-map"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${exif.gps_lon-0.1},${exif.gps_lat-0.1},${exif.gps_lon+0.1},${exif.gps_lat+0.1}&layer=mapnik&marker=${exif.gps_lat},${exif.gps_lon}" loading="lazy"></iframe></div>` : ''}
+    ${r.saucenao_results?.length ? `<div class="sec-hdr">SauceNAO Results <span class="ct">${r.saucenao_results.length}</span><span class="ln"></span></div>
+      <div style="padding:0 18px 12px">${r.saucenao_results.map(s=>`<div class="iresult">${ir('Source',s.source)}${s.similarity?ir('Similarity',s.similarity+'%'):''}${s.url?ir('URL',`<a href="${s.url}" target="_blank" style="color:var(--cyan)">${escHtml(s.url.slice(0,60))}</a>`,true):''}</div>`).join('')}</div>` : ''}
+    <div class="sec-hdr">Reverse Search Engines <span class="ct">${Object.keys(r.search_urls||{}).length}</span><span class="ln"></span></div>
+    <div class="search-link-grid">${searchLinks}</div>
+    ${r.image_url ? `<div class="notice info">↳ Click any engine above to search for this image. For best results, use TinEye or Google Lens.</div>` : ''}`;
+
+  if (hasGPS) addWorldMarker(exif.gps_lat, exif.gps_lon);
+}
+
+/* ═══════════════ UTILS ═══════════════ */
 function scanDone() {
-  scanning = false; clearInterval(timerInterval); resetBtns();
-  document.querySelector('.radar')?.remove();
-  const shCount = document.getElementById('sh-count');
-  if (shCount) shCount.textContent = scanResults.length;
+  scanning = false;
+  clearInterval(timerInterval);
+  resetBtns();
+  const shc = document.getElementById('sh-count');
+  if (shc) shc.textContent = scanResults.length;
   setProgress(100);
   anime({ targets: '#progress-bar', opacity: [1, 0], duration: 1200, delay: 1000, easing: 'easeOutSine' });
 }
-function setProgress(pct) { document.getElementById('progress-bar').style.width = pct + '%'; }
+
+function setProgress(pct) {
+  const bar = document.getElementById('progress-bar');
+  if (bar) bar.style.width = pct + '%';
+}
+
 function updateCounters(found, scanned, t) {
   document.getElementById('cnt-found').textContent = found;
   document.getElementById('cnt-scanned').textContent = scanned;
   document.getElementById('cnt-time').textContent = t.toFixed(1) + 's';
 }
+
+function animateStatTo(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = parseInt(el.textContent) || 0;
+  anime({ targets: { n: start }, n: val, round: 1, duration: 350, easing: 'easeOutQuart',
+    update: a => { el.textContent = Math.floor(a.animations[0].currentValue); } });
+}
+
 function termLog(msg, cls='dim') {
   const t = document.getElementById('terminal');
   if (!t) return;
   const line = document.createElement('div');
-  line.className = `t-${cls}`; line.textContent = msg;
+  line.className = 't-' + cls; line.textContent = msg;
   t.appendChild(line); t.scrollTop = t.scrollHeight;
 }
-function clearTerminal() { const t = document.getElementById('terminal'); if (t) t.innerHTML = ''; }
+
+function clearTerminal() {
+  const t = document.getElementById('terminal');
+  if (t) t.innerHTML = '';
+}
+
 function escHtml(s) {
   if (!s) return '';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function toast(msg, dur=3200) {
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+
+function toast(msg, dur=3000) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => { anime({ targets: t, opacity: 0, translateY: 8, duration: 300, easing: 'easeOutSine', complete: () => t.remove() }); }, dur);
-}
-function copyText(text) {
-  navigator.clipboard?.writeText(text).then(() => toast('Copied!'));
+  anime({ targets: t, opacity: [0,1], translateY: [8,0], duration: 200, easing: 'easeOutSine' });
+  setTimeout(() => anime({ targets: t, opacity: 0, duration: 200, easing: 'easeOutSine', complete: () => t.remove() }), dur);
 }
 
-/* Export */
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(() => toast('Copied to clipboard'));
+}
+
 function exportJSON() {
   if (!scanResults.length) { toast('No results to export'); return; }
-  const blob = new Blob([JSON.stringify({ target: scanTarget, type: scanType, results: scanResults }, null, 2)], { type: 'application/json' });
-  dl(blob, `nexus_${scanTarget}_${Date.now()}.json`);
+  dl(new Blob([JSON.stringify({ target: scanTarget, type: scanType, results: scanResults }, null, 2)], { type: 'application/json' }),
+    `agamotto_${scanTarget}_${Date.now()}.json`);
 }
+
 function exportCSV() {
-  if (!scanResults.length) { toast('No username results to export'); return; }
-  const rows = [['site','url','category','time_s'],...scanResults.map(r => [r.site,r.url,r.category,r.time])];
-  const csv = rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
-  dl(new Blob([csv], { type: 'text/csv' }), `nexus_${scanTarget}_${Date.now()}.csv`);
+  if (!scanResults.length) { toast('No results'); return; }
+  const rows = [['site','url','category','time_s'], ...scanResults.map(r => [r.site, r.url, r.category, r.time])];
+  dl(new Blob([rows.map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv' }),
+    `agamotto_${scanTarget}_${Date.now()}.csv`);
 }
+
 function exportHTMLReport() {
-  if (!scanResults.length) { toast('No results to export'); return; }
-  const rows = scanResults.map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td><span style="background:rgba(0,187,140,.1);color:#00bb8c;padding:2px 7px;border-radius:999px;font-size:11px">${escHtml(r.category)}</span></td><td><a href="${r.url}" style="color:#3a5bff;text-decoration:none">${escHtml(r.url)}</a></td></tr>`).join('');
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NexusOSINT — ${escHtml(scanTarget)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#101010;color:#fdf7ff;font-family:system-ui,sans-serif;padding:32px}h1{font-size:1.6rem;color:#3a5bff;margin-bottom:8px}p{color:#a39fb2;font-size:13px;margin-bottom:24px}table{width:100%;border-collapse:collapse}th{background:#161616;padding:10px 14px;text-align:left;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.05em}td{padding:10px 14px;border-top:1px solid #262626;font-size:13px}tr:hover td{background:rgba(255,255,255,.025)}</style></head><body><h1>NexusOSINT Report: ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · Generated ${new Date().toUTCString()}</p><table><thead><tr><th>#</th><th>Site</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
-  dl(new Blob([html], { type: 'text/html' }), `nexus_${scanTarget}_${Date.now()}.html`);
+  if (!scanResults.length) { toast('No results'); return; }
+  const rows = scanResults.map((r,i) =>
+    `<tr><td>${i+1}</td><td>${escHtml(r.site)}</td><td style="color:#00ff88">${escHtml(r.category)}</td><td><a href="${r.url}" style="color:#00d4ff">${escHtml(r.url)}</a></td></tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>AGAMOTTO — ${escHtml(scanTarget)}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#060609;color:#c8d6e5;font-family:'JetBrains Mono',monospace;padding:32px}
+h1{font-size:1.4rem;color:#00ff88;margin-bottom:8px}p{color:#6b7a99;font-size:12px;margin-bottom:24px}
+table{width:100%;border-collapse:collapse}th{background:#0d0d16;padding:8px 14px;text-align:left;font-size:10px;color:#3d4557;text-transform:uppercase;letter-spacing:.08em}
+td{padding:8px 14px;border-top:1px solid rgba(255,255,255,0.04);font-size:12px}tr:hover td{background:rgba(0,255,136,0.03)}</style></head>
+<body><h1>[ AGAMOTTO ] ${escHtml(scanTarget)}</h1><p>Found ${scanResults.length} accounts · ${new Date().toUTCString()}</p>
+<table><thead><tr><th>#</th><th>Platform</th><th>Category</th><th>URL</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  dl(new Blob([html], { type: 'text/html' }), `agamotto_${scanTarget}_${Date.now()}.html`);
 }
+
 function dl(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href); toast('Downloaded: ' + name);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Downloaded: ' + name);
 }
 
 /* Button press feedback */
-document.querySelectorAll('.btn-scan, .btn-primary').forEach(btn => {
-  btn.addEventListener('mousedown', () => anime({ targets: btn, scale: .97, duration: 100, easing: 'easeOutSine' }));
-  btn.addEventListener('mouseup', () => anime({ targets: btn, scale: 1, duration: 300, easing: 'spring(1, 80, 15, 0)' }));
-  btn.addEventListener('mouseleave', () => anime({ targets: btn, scale: 1, duration: 200, easing: 'easeOutSine' }));
+document.querySelectorAll('.btn-scan, .nav-btn').forEach(btn => {
+  btn.addEventListener('mousedown', () => anime({ targets: btn, scale: .97, duration: 80, easing: 'easeOutSine' }));
+  btn.addEventListener('mouseup', () => anime({ targets: btn, scale: 1, duration: 250, easing: 'spring(1,80,15,0)' }));
+  btn.addEventListener('mouseleave', () => anime({ targets: btn, scale: 1, duration: 150, easing: 'easeOutSine' }));
 });
+
+/* Animate header node counter */
+let nodeCount = 847;
+setInterval(() => {
+  nodeCount += Math.floor(Math.random() * 3) - 1;
+  const el = document.getElementById('hdr-nodes');
+  if (el) el.textContent = nodeCount;
+}, 3000);
 </script>
 </body>
 </html>

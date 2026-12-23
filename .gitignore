@@ -1,29 +1,14 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.egg
-*.egg-info/
-dist/
-build/
-.eggs/
-*.whl
-.Python
-
-# Venv
-.venv/
-venv/
-env/
-ENV/
+# Rust
+nexus-rs/target/
+target/
+*.pdb
 
 # Reports / output
-*.html
-!static/index.html
-!templates/
 output/*.json
 output/*.csv
 reports/
+*.html
+!static/index.html
 
 # Environment
 .env
@@ -35,7 +20,6 @@ reports/
 .idea/
 *.swp
 *.swo
-*.sublime-*
 .DS_Store
 Thumbs.db
 
@@ -43,19 +27,10 @@ Thumbs.db
 *.log
 logs/
 
-# Test artifacts
-.pytest_cache/
-.coverage
-htmlcov/
-coverage.xml
-*.xml
-
 # Vercel
 .vercel/
 
-# Temp / cache
+# Temp
 tmp/
 temp/
 .cache/
-
-.vercel

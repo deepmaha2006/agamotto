@@ -1,21 +1,13 @@
 {
   "version": 2,
+  "name": "agamotto",
   "builds": [
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": { "maxDuration": 60 }
-    },
     {
       "src": "static/**",
       "use": "@vercel/static"
     }
   ],
   "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/index.py"
-    },
     {
       "src": "/",
       "dest": "/static/index.html"

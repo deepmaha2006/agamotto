@@ -2615,5 +2615,707 @@
       "darkweb",
       "security"
     ]
+  },
+  "Bluesky": {
+    "url": "https://bsky.app/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social",
+      "decentralized"
+    ]
+  },
+  "Threads": {
+    "url": "https://www.threads.net/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social",
+      "meta"
+    ]
+  },
+  "Weibo": {
+    "url": "https://weibo.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social",
+      "chinese"
+    ]
+  },
+  "Line": {
+    "url": "https://line.me/ti/p/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "social",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "social",
+      "messaging",
+      "asian"
+    ]
+  },
+  "Sourcehut": {
+    "url": "https://sourcehut.org/~{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "git"
+    ]
+  },
+  "Codewars": {
+    "url": "https://www.codewars.com/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "challenges"
+    ]
+  },
+  "HackerRank": {
+    "url": "https://www.hackerrank.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "challenges"
+    ]
+  },
+  "Codeforces": {
+    "url": "https://codeforces.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "competitive"
+    ]
+  },
+  "AtCoder": {
+    "url": "https://atcoder.jp/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "competitive"
+    ]
+  },
+  "Topcoder": {
+    "url": "https://www.topcoder.com/members/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "competitive"
+    ]
+  },
+  "HackTheBox": {
+    "url": "https://app.hackthebox.com/users/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security",
+      "ctf"
+    ]
+  },
+  "TryHackMe": {
+    "url": "https://tryhackme.com/p/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "security",
+      "ctf"
+    ]
+  },
+  "PyPI": {
+    "url": "https://pypi.org/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "python"
+    ]
+  },
+  "crates.io": {
+    "url": "https://crates.io/users/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "rust"
+    ]
+  },
+  "RubyGems": {
+    "url": "https://rubygems.org/profiles/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "ruby"
+    ]
+  },
+  "Docker Hub": {
+    "url": "https://hub.docker.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "coding",
+      "docker"
+    ]
+  },
+  "ArtStation": {
+    "url": "https://www.artstation.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "creative",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art",
+      "portfolio"
+    ]
+  },
+  "500px": {
+    "url": "https://500px.com/p/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "photography",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "photography"
+    ]
+  },
+  "Newgrounds": {
+    "url": "https://{username}.newgrounds.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "creative",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "art",
+      "animation",
+      "games"
+    ]
+  },
+  "Fanfiction": {
+    "url": "https://www.fanfiction.net/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "writing",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "writing",
+      "fiction"
+    ]
+  },
+  "Figma": {
+    "url": "https://www.figma.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "creative",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "design",
+      "ui"
+    ]
+  },
+  "Spotify": {
+    "url": "https://open.spotify.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music",
+      "streaming"
+    ]
+  },
+  "Last.fm": {
+    "url": "https://www.last.fm/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music",
+      "scrobbling"
+    ]
+  },
+  "Mixcloud": {
+    "url": "https://www.mixcloud.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music",
+      "djing"
+    ]
+  },
+  "Genius": {
+    "url": "https://genius.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "music",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "music",
+      "lyrics"
+    ]
+  },
+  "NameMC": {
+    "url": "https://namemc.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming",
+      "minecraft"
+    ]
+  },
+  "Speedrun.com": {
+    "url": "https://www.speedrun.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "gaming",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "gaming",
+      "speedrun"
+    ]
+  },
+  "Upwork": {
+    "url": "https://www.upwork.com/freelancers/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional",
+      "freelance"
+    ]
+  },
+  "Slideshare": {
+    "url": "https://www.slideshare.net/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional",
+      "presentations"
+    ]
+  },
+  "Speakerdeck": {
+    "url": "https://speakerdeck.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "professional",
+      "presentations"
+    ]
+  },
+  "YCombinator": {
+    "url": "https://news.ycombinator.com/user?id={username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "tech",
+      "startup",
+      "community"
+    ]
+  },
+  "Lemmy": {
+    "url": "https://lemmy.world/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "forums",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "forums",
+      "decentralized"
+    ]
+  },
+  "Dailymotion": {
+    "url": "https://www.dailymotion.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video"
+    ]
+  },
+  "Odysee": {
+    "url": "https://odysee.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video",
+      "decentralized"
+    ]
+  },
+  "BitChute": {
+    "url": "https://www.bitchute.com/channel/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video",
+      "alt"
+    ]
+  },
+  "Bilibili": {
+    "url": "https://space.bilibili.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "video",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "video",
+      "chinese"
+    ]
+  },
+  "Udemy": {
+    "url": "https://www.udemy.com/user/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "courses"
+    ]
+  },
+  "Khan Academy": {
+    "url": "https://www.khanacademy.org/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "free"
+    ]
+  },
+  "freeCodeCamp": {
+    "url": "https://www.freecodecamp.org/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "coding"
+    ]
+  },
+  "Duolingo": {
+    "url": "https://www.duolingo.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "language"
+    ]
+  },
+  "Codecademy": {
+    "url": "https://www.codecademy.com/profiles/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "coding"
+    ]
+  },
+  "DataCamp": {
+    "url": "https://www.datacamp.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "education",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "education",
+      "data"
+    ]
+  },
+  "Etherscan": {
+    "url": "https://etherscan.io/address/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "crypto",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crypto",
+      "ethereum"
+    ]
+  },
+  "eToro": {
+    "url": "https://www.etoro.com/people/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "finance",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "finance",
+      "trading",
+      "social"
+    ]
+  },
+  "eBay": {
+    "url": "https://www.ebay.com/usr/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "shopping",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "shopping",
+      "auction"
+    ]
+  },
+  "Buy Me a Coffee": {
+    "url": "https://www.buymeacoffee.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crowdfunding",
+      "creator"
+    ]
+  },
+  "Liberapay": {
+    "url": "https://liberapay.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crowdfunding",
+      "foss"
+    ]
+  },
+  "Open Collective": {
+    "url": "https://opencollective.com/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "professional",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "crowdfunding",
+      "foss"
+    ]
+  },
+  "OkCupid": {
+    "url": "https://www.okcupid.com/profile/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "dating",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "dating"
+    ]
+  },
+  "WordPress": {
+    "url": "https://{username}.wordpress.com",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "writing",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging"
+    ]
+  },
+  "Hashnode": {
+    "url": "https://hashnode.com/@{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "writing",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging",
+      "tech"
+    ]
+  },
+  "dev.to": {
+    "url": "https://dev.to/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging",
+      "tech"
+    ]
+  },
+  "HackerNoon": {
+    "url": "https://hackernoon.com/u/{username}",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "tech",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging",
+      "tech"
+    ]
+  },
+  "Ghost": {
+    "url": "https://{username}.ghost.io",
+    "urlProbe": null,
+    "errorType": "status_code",
+    "errorCode": 404,
+    "category": "writing",
+    "isNSFW": false,
+    "regexCheck": null,
+    "tags": [
+      "blogging",
+      "newsletter"
+    ]
   }
 }
