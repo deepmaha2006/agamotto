@@ -20,11 +20,11 @@ for(var i=0;i<9;i++){
   cell.innerHTML =
     '<div class="print-wrap" aria-hidden="true">' +
     '<svg class="print-svg" viewBox="0 0 60 60">' +
-    '<path class="print-arc a1" d="M30 44 C18 44 10 36 10 25 C10 14 18 8 30 8"/>' +
-    '<path class="print-arc a2" d="M30 39 C21 39 16 32 16 25 C16 18 21 13 30 13"/>' +
-    '<path class="print-arc a3" d="M30 34 C24 34 22 29 22 25 C22 21 24 18 30 18"/>' +
-    '<path class="print-arc a4" d="M30 29 C27 29 27 26 27 25 C27 24 27 22 30 22"/>' +
-    '<path class="print-arc a5" d="M30 48 C13 48 6 36 6 25 C6 10 15 4 30 4"/>' +
+    '<path class="print-arc a1" d="M30 44 C18 44 10 36 10 25 C10 14 18 8 30 8 C42 8 50 14 50 25 C50 36 42 44 30 44"/>' +
+    '<path class="print-arc a2" d="M30 39 C21 39 16 32 16 25 C16 18 21 13 30 13 C39 13 44 18 44 25 C44 32 39 39 30 39"/>' +
+    '<path class="print-arc a3" d="M30 34 C24 34 22 29 22 25 C22 21 24 18 30 18 C36 18 38 21 38 25 C38 29 36 34 30 34"/>' +
+    '<path class="print-arc a4" d="M30 29 C27 29 27 26 27 25 C27 24 27 22 30 22 C33 22 33 24 33 25 C33 26 33 29 30 29"/>' +
+    '<path class="print-arc a5" d="M30 48 C13 48 6 36 6 25 C6 10 15 4 30 4 C45 4 54 10 54 25 C54 36 47 48 30 48"/>' +
     '</svg></div>' +
     '<div class="eye-wrap" aria-hidden="true">' +
     '<svg class="eye-svg" viewBox="0 0 60 40">' +

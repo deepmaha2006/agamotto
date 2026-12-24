@@ -24,26 +24,41 @@ function runBoot(){
 /* ── WORLD MAP ─────────────────────────────────── */
 function initWorld(){
   var canvas=document.getElementById('world-canvas');
-  if(!canvas||typeof d3==='undefined'||typeof topojson==='undefined')return;
+  if(!canvas)return;
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var ctx=canvas.getContext('2d');
-  var w,h;
-  function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}
-  resize();
-  addEventListener('resize',resize);
-  var proj=d3.geoNaturalEarth1().scale(w/6).translate([w/2,h/2]);
-  var path=d3.geoPath(proj,ctx);
+  var w=0,h=0;
+  var offscreen=null;
   var scanY=0;
-  var dots=Array.from({length:22},function(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.8,t:Math.random()*Math.PI*2,s:Math.random()*.4+.2};});
-  fetch('/lib/countries-110m.json')
-    .then(function(r){return r.json();})
-    .then(function(world){
-      var countries=topojson.feature(world,world.objects.countries);
-      (function draw(){
-        requestAnimationFrame(draw);
-        ctx.clearRect(0,0,w,h);
-        ctx.beginPath();path(countries);
-        ctx.strokeStyle='rgba(160,245,50,.35)';ctx.lineWidth=.4;ctx.stroke();
-        ctx.fillStyle='rgba(160,245,50,.04)';ctx.fill();
+  var paused=false;
+  var rafId=null;
+  var dots=[];
+
+  function resize(){
+    w=canvas.width=innerWidth;h=canvas.height=innerHeight;
+    // Re-stamp the offscreen map at the new size
+    if(offscreen){stampMap();}
+    // Re-scatter dots in new bounds
+    dots=Array.from({length:22},function(){
+      return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.8,t:Math.random()*Math.PI*2,s:Math.random()*.4+.2};
+    });
+  }
+
+  function stampMap(){
+    // Render the static SVG into an offscreen canvas (once per resize)
+    offscreen=document.createElement('canvas');
+    offscreen.width=w;offscreen.height=h;
+    var oc=offscreen.getContext('2d');
+    var img=new Image();
+    img.onload=function(){oc.drawImage(img,0,0,w,h);};
+    img.src='/lib/world.svg';
+  }
+
+  function draw(){
+    if(!paused){
+      ctx.clearRect(0,0,w,h);
+      if(offscreen)ctx.drawImage(offscreen,0,0);
+      if(!still){
         scanY=(scanY+.5)%h;
         var sg=ctx.createLinearGradient(0,scanY-24,0,scanY+24);
         sg.addColorStop(0,'rgba(160,245,50,0)');sg.addColorStop(.5,'rgba(160,245,50,.08)');sg.addColorStop(1,'rgba(160,245,50,0)');
@@ -53,8 +68,34 @@ function initWorld(){
           ctx.beginPath();ctx.arc(d.x+Math.sin(d.t)*10,d.y+Math.cos(d.t*.7)*7,d.r,0,Math.PI*2);
           ctx.fillStyle='rgba(160,245,50,.5)';ctx.fill();
         });
-      })();
-    }).catch(function(){});
+      }
+    }
+    rafId=requestAnimationFrame(draw);
+  }
+
+  // Pause when tab is hidden
+  document.addEventListener('visibilitychange',function(){
+    paused=document.hidden;
+  });
+
+  // Pause when canvas is scrolled out of view
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      paused=!entries[0].isIntersecting||document.hidden;
+    },{threshold:0}).observe(canvas);
+  }
+
+  resize();
+  stampMap();
+  addEventListener('resize',resize);
+  if(!still){
+    draw();
+  }else{
+    // Static render only — no animation loop
+    var img=new Image();
+    img.onload=function(){ctx.drawImage(img,0,0,w,h);};
+    img.src='/lib/world.svg';
+  }
 }
 
 /* ── MASTER INIT ───────────────────────────────── */
@@ -484,8 +525,8 @@ var VALIDATORS={
   },
   domain:{
     re:/^(([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}|(\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]{3,45})$/,
-    hint:'Valid domain or IP.',
-    bad:'Enter a domain (example.com) or IP address. No protocol prefix needed.'
+    hint:'Valid domain.',
+    bad:'Enter a valid domain (example.com). No protocol prefix needed.'
   }
 };
 var SQL_RE=/(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|EXECUTE|UNION|CAST|CONVERT|DECLARE|FETCH|OPEN|CURSOR|KILL|SHUTDOWN|TRUNCATE)\b|--|\/\*|\*\/|;\s*\w|'\s*(OR|AND)\s*'|0x[0-9a-f]+)/gi;
@@ -1155,7 +1196,7 @@ async function browserScan(username){
     // Sort: found first, then unverified, then not_found
     results.sort(function(a,b){
       var rank={found:0,unverified:1,not_found:2};
-      return (rank[a.status]||2)-(rank[b.status]||2);
+      return (rank[a.status]??2)-(rank[b.status]??2);
     });
     // Clear pre-rendered tiles and rebuild from backend results only
     document.getElementById('platform-grid').innerHTML='';_tileIdx=0;
@@ -1195,8 +1236,10 @@ async function browserScan(username){
     if(rc&&found===0){
       rc.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px">'+
         '<div style="font:600 14px var(--font-body);color:var(--risk);margin-bottom:12px">⚠ Scan failed: '+esc(e.message)+'</div>'+
-        '<button class="btn btn-lime btn-sm" onclick="startScan(\'username\','+JSON.stringify(username)+')">'+
+        '<button class="btn btn-lime btn-sm" id="retry-btn-u">'+
           '<span class="flood"><i></i></span><span class="label">↺ Retry</span></button></div>';
+      var _retryU=document.getElementById('retry-btn-u');
+      if(_retryU){(function(u){_retryU.addEventListener('click',function(){startScan('username',u);});})(username);}
     }
   }
   stopRadar();stopTimer();
@@ -1293,11 +1336,18 @@ async function browserScanEmail(email){
         });
         var mxv=(d.validation||{}).mx;
         if(mxv){
-          var mxOk=(mxv.has_mx===true)||(mxv.has_mx===null);
-          scanned++;setTile('MX Check',mxOk?'unverified':'notfound');
-          if(mxOk){
-            var mxExtra='Domain: '+esc(mxv.domain)+' · MX: '+(mxv.has_mx===true?'✓ Found':mxv.has_mx===null?'Unknown (no dns lib)':'✗ None')+' · Disposable: '+(mxv.is_disposable?'⚠ Yes':'✓ No');
-            addCard({platform:'MX / Domain Check',found:false,info:true,url:null,category:'EMAIL',_extra:mxExtra});
+          scanned++;
+          if(mxv.null_mx===true){
+            setTile('MX Check','notfound');
+            addCard({platform:'MX / Domain Check',found:false,info:true,url:null,category:'EMAIL',
+              _extra:'Domain: '+esc(mxv.domain)+' · Does not accept email (null MX) · Disposable: '+(mxv.is_disposable?'⚠ Yes':'✓ No')});
+          }else{
+            var mxOk=(mxv.has_mx===true)||(mxv.has_mx===null);
+            setTile('MX Check',mxOk?'unverified':'notfound');
+            if(mxOk){
+              var mxExtra='Domain: '+esc(mxv.domain)+' · MX: '+(mxv.has_mx===true?'✓ Found':mxv.has_mx===null?'Unknown':'✗ None')+' · Disposable: '+(mxv.is_disposable?'⚠ Yes':'✓ No');
+              addCard({platform:'MX / Domain Check',found:false,info:true,url:null,category:'EMAIL',_extra:mxExtra});
+            }
           }
         }else{scanned++;setTile('MX Check','notfound');}
         updateCounts(found,scanned,totalExpected);
@@ -1493,8 +1543,10 @@ async function browserScanDomain(rawDomain){
     log('DNS: '+Object.keys(dnsRec).length+' types  RDAP: '+(rdap?'yes':'no'),'ok');
   }catch(e){
     log('Domain API error: '+e.message,'err');
-    var retryBtn='<button onclick="document.getElementById(\'btn-domain\').click()" style="margin-top:12px;padding:8px 20px;background:transparent;border:1px solid var(--maybe);color:var(--maybe);border-radius:8px;font:600 12px var(--font-body);cursor:pointer">↺ Retry</button>';
-    wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--maybe);font:600 14px var(--font-body)">⚠ Domain scan failed — try again later</div>'+retryBtn+'</div>';
+    wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--maybe);font:600 14px var(--font-body)">⚠ Domain scan failed — try again later</div>'+
+      '<button id="retry-btn-d" style="margin-top:12px;padding:8px 20px;background:transparent;border:1px solid var(--maybe);color:var(--maybe);border-radius:8px;font:600 12px var(--font-body);cursor:pointer">↺ Retry</button></div>';
+    var _retryD=document.getElementById('retry-btn-d');
+    if(_retryD){_retryD.addEventListener('click',function(){document.getElementById('btn-domain').click();});}
     document.getElementById('scan-status-text').textContent='Scan failed — '+domain;
     stopRadar();stopTimer();finishDisplay();return;
   }
@@ -1560,9 +1612,13 @@ async function browserScanDomain(rawDomain){
   var dnsHtml='<div class="whois-section"><div class="whois-section-title">DNS Records</div>';
   var dnsOrder=['A','AAAA','MX','TXT','SOA','CNAME'];
   dnsOrder.forEach(function(t){
-    if(!dnsRec[t])return;
+    if(!dnsRec[t]||!dnsRec[t].length)return;
+    var isNullMx=t==='MX'&&dnsRec[t].length===1&&/^\s*\d*\s*\.\s*$/.test(dnsRec[t][0]);
     dnsHtml+='<div style="margin-bottom:10px"><div style="font:700 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:3px">'+esc(t)+'</div>'+
-      dnsRec[t].map(function(v){return'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.7);word-break:break-all;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">'+esc(v)+'</div>';}).join('')+'</div>';
+      (isNullMx
+        ?'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.45);font-style:italic;padding:3px 0">Does not accept email (null MX)</div>'
+        :dnsRec[t].map(function(v){return'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.7);word-break:break-all;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">'+esc(v)+'</div>';}).join('')
+      )+'</div>';
   });
   dnsHtml+='</div>';
 
@@ -1570,8 +1626,9 @@ async function browserScanDomain(rawDomain){
   var tldHtml='<div class="whois-section"><div class="whois-section-title">Same Name in Other Extensions</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
   Object.keys(tldResults).sort().forEach(function(tldName){
     var status=tldResults[tldName];
-    var col=status==='registered'?'var(--risk)':status==='no_dns'?'var(--lime)':'rgba(255,255,255,.3)';
-    tldHtml+='<span style="font:600 10px var(--font-data);padding:4px 10px;border-radius:6px;border:1px solid '+col+';color:'+col+'">'+esc(tldName)+(status==='registered'?' ✓':status==='no_dns'?' No DNS':' ?')+'</span>';
+    var col=status==='registered'?'rgba(255,255,255,.75)':status==='no_dns'?'rgba(255,255,255,.25)':'rgba(255,255,255,.18)';
+    var label=status==='registered'?'Registered':status==='no_dns'?'No DNS record':'Could not check';
+    tldHtml+='<span style="font:600 10px var(--font-data);padding:4px 10px;border-radius:6px;border:1px solid '+col+';color:'+col+'">'+esc(tldName)+' '+label+'</span>';
   });
   tldHtml+='</div></div>';
 

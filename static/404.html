@@ -36,11 +36,11 @@ h1{font-family:var(--font-display);font-size:clamp(18px,3vw,28px);letter-spacing
 .cell[aria-disabled="true"]{cursor:not-allowed}
 /* Fingerprint marks (player X) */
 .cell.player .print-wrap{opacity:1}
-.print-wrap{opacity:0;width:70%;height:70%;transition:opacity .1s}
+.print-wrap{opacity:0;width:70%;height:70%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:opacity .1s}
 .print-wrap svg{width:100%;height:100%}
 .print-arc{fill:none;stroke:#fff;stroke-linecap:round;stroke-width:2.2}
 @media (prefers-reduced-motion:no-preference){
-  .cell.player .print-arc{stroke-dasharray:60;stroke-dashoffset:60;animation:drawArc .4s ease forwards}
+  .cell.player .print-arc{stroke-dasharray:300;stroke-dashoffset:300;animation:drawArc .4s ease forwards}
   .cell.player .a2{animation-delay:.05s}
   .cell.player .a3{animation-delay:.1s}
   .cell.player .a4{animation-delay:.15s}
@@ -49,7 +49,7 @@ h1{font-family:var(--font-display);font-size:clamp(18px,3vw,28px);letter-spacing
 @keyframes drawArc{to{stroke-dashoffset:0}}
 /* Eye marks (AI O) */
 .cell.ai .eye-wrap{opacity:1}
-.eye-wrap{opacity:0;width:72%;height:72%;transition:opacity .1s;position:relative}
+.eye-wrap{opacity:0;width:72%;height:72%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 .eye-svg{width:100%;height:100%;overflow:visible}
 .eye-outline{fill:none;stroke:var(--lime);stroke-width:2.5;stroke-linecap:round}
 .eye-iris{transform-origin:center;fill:var(--lime)}

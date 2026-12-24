@@ -148,7 +148,8 @@
   height:clamp(180px,22vw,280px);
   animation:lg-ring-idle 6s ease-in-out infinite alternate;
 }
-.lg-ring-txt{animation:lg-ring-spin 24s linear infinite}
+.lg-ring-txt{animation:lg-ring-spin 24s linear infinite;transform-box:view-box;transform-origin:50% 50%}
+.lg-word{display:inline-block;white-space:nowrap}
 @keyframes lg-ring-spin{to{transform:rotate(360deg)}}
 @keyframes lg-ring-idle{from{transform:scale(1)}to{transform:scale(1.04)}}
 

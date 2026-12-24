@@ -1,0 +1,17 @@
+[package]
+name    = "agamotto"
+version = "1.0.0"
+edition = "2021"
+description = "AGAMOTTO CLI — OSINT tool for email, domain, phone, and username lookups"
+license = "MIT"
+
+[[bin]]
+name = "agamotto"
+path = "src/main.rs"
+
+[dependencies]
+agamotto-core = { path = "../core" }
+tokio         = { workspace = true }
+serde_json    = { workspace = true }
+reqwest       = { workspace = true }
+clap          = { version = "4", features = ["derive"] }

@@ -1,26 +1,38 @@
 (function(){
   'use strict';
 
-  /* 1. Split title into animated letters */
+  /* 1. Split title into animated letters, preserving word spans */
   function animateTitle(){
     var h1=document.querySelector('.lg-title');
     if(!h1) return;
-    var txt=h1.textContent.trim().replace(/\s+/g,' ');
-    h1.textContent='';
     h1.style.position='relative';
     var d=0;
-    for(var i=0;i<txt.length;i++){
-      if(txt[i]===' '){h1.appendChild(document.createTextNode(' '));continue;}
-      var s=document.createElement('span');
-      s.className='lg-lt';
-      s.textContent=txt[i];
-      s.style.animationDelay=d+'ms';
-      h1.appendChild(s);
-      d+=35;
+    var words=Array.from(h1.querySelectorAll('.lg-word'));
+    if(!words.length){
+      // Fallback for plain-text h1
+      var txt=h1.textContent.trim();
+      h1.textContent='';
+      for(var i=0;i<txt.length;i++){
+        if(txt[i]===' '){h1.appendChild(document.createTextNode(' '));continue;}
+        var s=document.createElement('span');
+        s.className='lg-lt';s.setAttribute('aria-hidden','true');
+        s.textContent=txt[i];s.style.animationDelay=d+'ms';
+        h1.appendChild(s);d+=35;
+      }
+    }else{
+      words.forEach(function(wordEl){
+        var txt=wordEl.textContent;
+        wordEl.textContent='';
+        for(var i=0;i<txt.length;i++){
+          var s=document.createElement('span');
+          s.className='lg-lt';s.setAttribute('aria-hidden','true');
+          s.textContent=txt[i];s.style.animationDelay=d+'ms';
+          wordEl.appendChild(s);d+=35;
+        }
+      });
     }
     var w=document.createElement('span');
-    w.className='lg-wipe';
-    w.setAttribute('aria-hidden','true');
+    w.className='lg-wipe';w.setAttribute('aria-hidden','true');
     h1.appendChild(w);
   }
 
