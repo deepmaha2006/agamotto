@@ -6,11 +6,27 @@
       "use": "@vercel/python"
     },
     {
+      "src": "api-rust/src/username.rs",
+      "use": "@vercel/rust"
+    },
+    {
+      "src": "api-rust/src/email.rs",
+      "use": "@vercel/rust"
+    },
+    {
       "src": "static/**",
       "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/api/username-rs",
+      "dest": "/api-rust/src/username.rs"
+    },
+    {
+      "src": "/api/email-rs",
+      "dest": "/api-rust/src/email.rs"
+    },
     {
       "src": "/api/username",
       "dest": "/api/username.py"

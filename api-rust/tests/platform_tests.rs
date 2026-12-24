@@ -103,6 +103,39 @@ fn found_result_has_url() {
     assert_eq!(r.status, Status::Found);
 }
 
+// --- Email scan helpers ---
+
+#[test]
+fn email_regex_valid() {
+    let re = regex::Regex::new(r"^[^@\s]{1,64}@[^@\s]{1,253}$").unwrap();
+    assert!(re.is_match("test@example.com"));
+    assert!(re.is_match("user+tag@sub.domain.org"));
+}
+
+#[test]
+fn email_regex_rejects_invalid() {
+    let re = regex::Regex::new(r"^[^@\s]{1,64}@[^@\s]{1,253}$").unwrap();
+    assert!(!re.is_match("notanemail"));
+    assert!(!re.is_match("@nodomain.com"));
+    assert!(!re.is_match("no space@example.com"));
+    assert!(!re.is_match("two@@example.com"));
+}
+
+#[test]
+fn md5_gravatar_hash() {
+    // Well-known Gravatar hash: md5("test@example.com") = 55502f40dc8b7c769880b10874abc9d0
+    let hash = format!("{:x}", md5::compute(b"test@example.com"));
+    assert_eq!(hash, "55502f40dc8b7c769880b10874abc9d0");
+}
+
+#[test]
+fn disposable_domain_check() {
+    let disposable: std::collections::HashSet<&str> = ["mailinator.com", "guerrillamail.com",
+        "10minutemail.com", "tempmail.com"].iter().cloned().collect();
+    assert!(disposable.contains("mailinator.com"));
+    assert!(!disposable.contains("gmail.com"));
+}
+
 // --- Sorting (found first) ---
 
 #[test]

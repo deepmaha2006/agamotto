@@ -1,0 +1,7 @@
+{
+  "total_count": 1,
+  "incomplete_results": false,
+  "items": [
+    {"login": "testuser", "html_url": "https://github.com/testuser", "type": "User"}
+  ]
+}

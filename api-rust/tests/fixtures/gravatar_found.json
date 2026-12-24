@@ -1,0 +1,10 @@
+{
+  "entry": [
+    {
+      "id": "123456",
+      "hash": "abc123",
+      "profileUrl": "https://gravatar.com/testuser",
+      "displayName": "Test User"
+    }
+  ]
+}

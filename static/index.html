@@ -739,46 +739,46 @@ a{color:inherit;text-decoration:none}
     <p class="eyebrow on-dark reveal">The Tool</p>
     <h2 class="section-title reveal">Pick your depth. <span class="hl">Start scanning.</span></h2>
     <div class="scan-tabs" role="tablist" aria-label="Scan type">
-      <button class="scan-tab active" role="tab" data-tab="username" aria-selected="true" aria-controls="panel-username"><span class="tab-icon">@</span> Username</button>
-      <button class="scan-tab" role="tab" data-tab="email" aria-selected="false" aria-controls="panel-email"><span class="tab-icon">✉</span> Email</button>
-      <button class="scan-tab" role="tab" data-tab="phone" aria-selected="false" aria-controls="panel-phone"><span class="tab-icon">☎</span> Phone</button>
-      <button class="scan-tab" role="tab" data-tab="domain" aria-selected="false" aria-controls="panel-domain"><span class="tab-icon">◎</span> Domain</button>
+      <button class="scan-tab active" role="tab" id="tab-username" data-tab="username" aria-selected="true" aria-controls="panel-username"><span class="tab-icon">@</span> Username</button>
+      <button class="scan-tab" role="tab" id="tab-email" data-tab="email" aria-selected="false" aria-controls="panel-email"><span class="tab-icon">✉</span> Email</button>
+      <button class="scan-tab" role="tab" id="tab-phone" data-tab="phone" aria-selected="false" aria-controls="panel-phone"><span class="tab-icon">☎</span> Phone</button>
+      <button class="scan-tab" role="tab" id="tab-domain" data-tab="domain" aria-selected="false" aria-controls="panel-domain"><span class="tab-icon">◎</span> Domain</button>
     </div>
-    <div class="scan-panel active" id="panel-username" role="tabpanel">
+    <div class="scan-panel active" id="panel-username" role="tabpanel" aria-labelledby="tab-username">
       <div class="scan-form-row">
         <input class="scan-input" id="inp-username" type="text" placeholder="Enter a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Username" maxlength="39">
-        <button class="btn btn-lime scan-go" id="btn-username"><span class="flood"><i></i></span><span class="label">Scan</span></button>
+        <button class="btn btn-lime scan-go" id="btn-username" aria-label="Scan username"><span class="flood"><i></i></span><span class="label">Scan</span></button>
       </div>
       <p class="inp-hint idle" id="hint-username">Letters, numbers, dots, underscores, hyphens. 1–39 characters.</p>
       <div class="scan-opts">
         <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52+ verified API checks (social, dev, security, jobs, gaming) — all run in parallel, results show every source URL</span>
       </div>
     </div>
-    <div class="scan-panel" id="panel-email" role="tabpanel" hidden>
+    <div class="scan-panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
       <div class="scan-form-row">
         <input class="scan-input" id="inp-email" type="email" placeholder="user@example.com" autocomplete="off" aria-label="Email address" maxlength="254">
-        <button class="btn btn-lime scan-go" id="btn-email"><span class="flood"><i></i></span><span class="label">Scan</span></button>
+        <button class="btn btn-lime scan-go" id="btn-email" aria-label="Scan email"><span class="flood"><i></i></span><span class="label">Scan</span></button>
       </div>
       <p class="inp-hint idle" id="hint-email">Valid email address (name@domain.com). No special injection characters.</p>
       <div class="scan-opts">
         <label class="toggle-label"><input id="inp-also-username" type="checkbox" checked> Also check username part</label>
       </div>
     </div>
-    <div class="scan-panel" id="panel-phone" role="tabpanel" hidden>
+    <div class="scan-panel" id="panel-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
       <div class="phone-row">
         <select class="country-sel" id="inp-country-sel" aria-label="Country code">
           <option value="+1|US">🇺🇸 +1 US</option>
         </select>
         <input class="scan-input" id="inp-phone" type="tel" placeholder="Enter local number" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-local" aria-label="Phone number" maxlength="15">
-        <button class="btn btn-lime scan-go" id="btn-phone"><span class="flood"><i></i></span><span class="label">Check</span></button>
+        <button class="btn btn-lime scan-go" id="btn-phone" aria-label="Check phone number"><span class="flood"><i></i></span><span class="label">Check</span></button>
       </div>
       <input type="hidden" id="inp-country" value="US">
       <p class="inp-hint idle" id="hint-phone">Select country, enter local number (digits only — length checked per country).</p>
     </div>
-    <div class="scan-panel" id="panel-domain" role="tabpanel" hidden>
+    <div class="scan-panel" id="panel-domain" role="tabpanel" aria-labelledby="tab-domain" hidden>
       <div class="scan-form-row">
         <input class="scan-input" id="inp-domain" type="text" placeholder="example.com or 192.168.1.1" autocomplete="off" autocapitalize="none" aria-label="Domain or IP" maxlength="253">
-        <button class="btn btn-lime scan-go" id="btn-domain"><span class="flood"><i></i></span><span class="label">Inspect</span></button>
+        <button class="btn btn-lime scan-go" id="btn-domain" aria-label="Inspect domain"><span class="flood"><i></i></span><span class="label">Inspect</span></button>
       </div>
       <p class="inp-hint idle" id="hint-domain">Domain (example.com) or IPv4/IPv6 address. URLs are stripped automatically.</p>
     </div>
