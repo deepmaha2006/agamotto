@@ -1,0 +1,20 @@
+[package]
+name    = "username"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "bootstrap"
+path = "src/main.rs"
+
+[dependencies]
+agamotto-core    = { path = "../../crates/core" }
+vercel_runtime   = { workspace = true }
+tokio            = { workspace = true }
+serde_json       = { workspace = true }
+reqwest          = { workspace = true }
+once_cell        = { workspace = true }
+percent-encoding = { workspace = true }
+futures          = "0.3"
+http-body-util   = { workspace = true }
+hyper            = { workspace = true }
