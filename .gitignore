@@ -1,42 +1,12 @@
-# Rust
-nexus-rs/target/
 target/
-*.pdb
-
-# Reports / output
-output/*.json
-output/*.csv
-output/*.html
-reports/*.html
-
-# Environment
 .env
 .env.*
-*.env
-
-# IDE
+!.env.example
+.vercel/
+node_modules/
+CLAUDE.md
 .vscode/
 .idea/
-*.swp
-*.swo
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
-logs/
-
-# Vercel
-.vercel/
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-
-# Temp
-tmp/
-temp/
-.cache/
-
-.vercel

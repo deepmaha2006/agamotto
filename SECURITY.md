@@ -11,7 +11,7 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Email: stutiagrawal255@gmail.com
+Email: deepeshmahawar2006@gmail.com
 
 Include:
 - Description of the vulnerability
@@ -19,7 +19,7 @@ Include:
 - Potential impact
 - Suggested fix (optional)
 
-You will receive a response within 48 hours. If confirmed, we will work on a fix and coordinate a disclosure timeline with you.
+If confirmed, we will work on a fix and coordinate a disclosure timeline with you.
 
 ## Security Design
 

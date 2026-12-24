@@ -2,19 +2,21 @@ name: CI
 
 on:
   push:
-    branches: [main, rust-v1]
+    branches: [main, fix-api-cleanup]
   pull_request:
     branches: [main]
 
 jobs:
   rust:
-    name: Rust check & test
+    name: Rust CI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
       - name: Cache cargo registry
         uses: actions/cache@v4
@@ -26,12 +28,16 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
-      - name: cargo check (all workspace members)
-        run: cargo check --workspace
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
 
-      - name: cargo test (all workspace members)
+      - name: cargo clippy -D warnings
+        run: cargo clippy --workspace -- -D warnings
+
+      - name: cargo test
         run: cargo test --workspace
 
-      - name: cargo clippy (deny warnings)
-        run: cargo clippy --workspace -- -D warnings
-        continue-on-error: true
+      - name: cargo audit
+        run: |
+          cargo install cargo-audit --quiet
+          cargo audit

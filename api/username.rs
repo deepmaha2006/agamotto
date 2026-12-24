@@ -271,7 +271,7 @@ async fn build_request(
     url: &str,
     username: &str,
 ) -> Result<reqwest::Response, reqwest::Error> {
-    let mut req = match p.method {
+    let req = match p.method {
         "POST" => {
             let body = build_post_body(p.name, username);
             client.post(url)
