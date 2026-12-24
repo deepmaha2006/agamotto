@@ -10,8 +10,7 @@ name = "agamotto"
 path = "src/main.rs"
 
 [dependencies]
-agamotto-core = { path = "../core" }
-tokio         = { workspace = true }
-serde_json    = { workspace = true }
-reqwest       = { workspace = true }
-clap          = { version = "4", features = ["derive"] }
+tokio      = { workspace = true }
+serde_json = { workspace = true }
+reqwest    = { workspace = true }
+clap       = { version = "4", features = ["derive"] }

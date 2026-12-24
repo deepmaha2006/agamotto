@@ -1,27 +1,62 @@
 [workspace]
-members = [
-    "crates/core",
-    "crates/cli",
-    "api/stars",
-    "api/phone",
-    "api/email",
-    "api/domain",
-    "api/username",
-]
+members = ["crates/core", "crates/cli"]
 resolver = "2"
 
 [workspace.dependencies]
-vercel_runtime  = "2.4"
-tokio           = { version = "1", features = ["full"] }
-serde           = { version = "1", features = ["derive"] }
-serde_json      = "1"
-reqwest         = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
-hickory-resolver = { version = "0.26", features = ["tokio"] }
-phonenumbers-rs  = "0.1"
+tokio      = { version = "1", features = ["full"] }
+serde_json = "1"
+reqwest          = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
 once_cell        = "1"
 regex            = "1"
+vercel_runtime   = "2.4"
+hickory-resolver = { version = "0.26", features = ["tokio"] }
+phonenumbers-rs  = "0.1"
 md-5             = "0.10"
 hex              = "0.4"
 percent-encoding = "2"
 http-body-util   = "0.1"
 hyper            = { version = "1", features = ["full"] }
+futures          = "0.3"
+agamotto-core    = { path = "crates/core" }
+
+[package]
+name    = "agamotto-handlers"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "api_stars"
+path = "api/stars.rs"
+
+[[bin]]
+name = "api_email"
+path = "api/email.rs"
+
+[[bin]]
+name = "api_phone"
+path = "api/phone.rs"
+
+[[bin]]
+name = "api_domain"
+path = "api/domain.rs"
+
+[[bin]]
+name = "api_username"
+path = "api/username.rs"
+
+[dependencies]
+agamotto-core    = { workspace = true }
+vercel_runtime   = { workspace = true }
+tokio            = { workspace = true }
+serde_json       = { workspace = true }
+reqwest          = { workspace = true }
+hickory-resolver = { workspace = true }
+phonenumbers-rs  = { workspace = true }
+once_cell        = { workspace = true }
+regex            = { workspace = true }
+md-5             = { workspace = true }
+hex              = { workspace = true }
+percent-encoding = { workspace = true }
+http-body-util   = { workspace = true }
+hyper            = { workspace = true }
+futures          = { workspace = true }

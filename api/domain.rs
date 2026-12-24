@@ -302,13 +302,118 @@ fn is_safe_ip(addr: &str) -> bool {
         Ok(ip) => ip,
         Err(_) => return false,
     };
-    !ip.is_loopback()
-        && !ip.is_unspecified()
-        && !ip.is_multicast()
-        && match ip {
-            IpAddr::V4(v4) => !v4.is_private() && !v4.is_link_local() && !v4.is_broadcast(),
-            IpAddr::V6(v6) => !v6.is_loopback(),
+    if ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() {
+        return false;
+    }
+    match ip {
+        IpAddr::V4(v4) => {
+            if v4.is_private() || v4.is_link_local() || v4.is_broadcast() {
+                return false;
+            }
+            let o = v4.octets();
+            // 0.0.0.0/8
+            if o[0] == 0 { return false; }
+            // 100.64.0.0/10 — CGNAT (RFC 6598)
+            if o[0] == 100 && o[1] >= 64 && o[1] <= 127 { return false; }
+            // 192.0.0.0/24 — IETF Protocol Assignments
+            if o[0] == 192 && o[1] == 0 && o[2] == 0 { return false; }
+            // 192.0.2.0/24 — TEST-NET-1 (RFC 5737)
+            if o[0] == 192 && o[1] == 0 && o[2] == 2 { return false; }
+            // 192.88.99.0/24 — 6to4 Relay (deprecated)
+            if o[0] == 192 && o[1] == 88 && o[2] == 99 { return false; }
+            // 198.18.0.0/15 — Benchmarking (RFC 2544)
+            if o[0] == 198 && (o[1] == 18 || o[1] == 19) { return false; }
+            // 198.51.100.0/24 — TEST-NET-2
+            if o[0] == 198 && o[1] == 51 && o[2] == 100 { return false; }
+            // 203.0.113.0/24 — TEST-NET-3
+            if o[0] == 203 && o[1] == 0 && o[2] == 113 { return false; }
+            // 240.0.0.0/4 — Reserved for future use
+            if o[0] >= 240 { return false; }
+            true
         }
+        IpAddr::V6(v6) => {
+            let seg = v6.segments();
+            // fc00::/7 — unique local (fc00:: and fd00::)
+            if (seg[0] & 0xFE00) == 0xFC00 { return false; }
+            // fe80::/10 — link-local
+            if (seg[0] & 0xFFC0) == 0xFE80 { return false; }
+            // 64:ff9b::/96 — NAT64 prefix (RFC 6052)
+            if seg[0] == 0x0064 && seg[1] == 0xFF9B
+                && seg[2] == 0 && seg[3] == 0 && seg[4] == 0 { return false; }
+            // ::ffff:0:0/96 — IPv4-mapped IPv6 (RFC 4291)
+            if seg[0] == 0 && seg[1] == 0 && seg[2] == 0
+                && seg[3] == 0 && seg[4] == 0 && seg[5] == 0xFFFF { return false; }
+            true
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_safe_ip;
+
+    #[test]
+    fn private_ipv4_blocked() {
+        assert!(!is_safe_ip("10.0.0.1"));
+        assert!(!is_safe_ip("192.168.1.1"));
+        assert!(!is_safe_ip("172.16.0.1"));
+        assert!(!is_safe_ip("172.31.255.255"));
+    }
+
+    #[test]
+    fn loopback_blocked() {
+        assert!(!is_safe_ip("127.0.0.1"));
+        assert!(!is_safe_ip("::1"));
+    }
+
+    #[test]
+    fn cgnat_blocked() {
+        assert!(!is_safe_ip("100.64.0.1"));
+        assert!(!is_safe_ip("100.127.255.255"));
+    }
+
+    #[test]
+    fn test_nets_blocked() {
+        assert!(!is_safe_ip("192.0.2.1"));     // TEST-NET-1
+        assert!(!is_safe_ip("198.51.100.1"));  // TEST-NET-2
+        assert!(!is_safe_ip("203.0.113.1"));   // TEST-NET-3
+        assert!(!is_safe_ip("198.18.0.1"));    // benchmarking
+        assert!(!is_safe_ip("198.19.255.255"));
+    }
+
+    #[test]
+    fn zero_slash8_blocked() {
+        assert!(!is_safe_ip("0.0.0.1"));
+        assert!(!is_safe_ip("0.255.255.255"));
+    }
+
+    #[test]
+    fn reserved_blocked() {
+        assert!(!is_safe_ip("240.0.0.1"));
+        assert!(!is_safe_ip("255.255.255.0"));
+    }
+
+    #[test]
+    fn ipv6_private_blocked() {
+        assert!(!is_safe_ip("fc00::1"));
+        assert!(!is_safe_ip("fd12:3456::1"));   // fc00::/7
+        assert!(!is_safe_ip("fe80::1"));         // link-local
+        assert!(!is_safe_ip("64:ff9b::1.2.3.4")); // NAT64
+    }
+
+    #[test]
+    fn ipv4_mapped_ipv6_blocked() {
+        assert!(!is_safe_ip("::ffff:192.168.1.1"));
+        assert!(!is_safe_ip("::ffff:10.0.0.1"));
+    }
+
+    #[test]
+    fn public_ips_allowed() {
+        assert!(is_safe_ip("8.8.8.8"));
+        assert!(is_safe_ip("1.1.1.1"));
+        assert!(is_safe_ip("93.184.216.34")); // example.com
+        assert!(is_safe_ip("2606:2800:21f:cb07:6820:80da:af6b:8b2c")); // example.com IPv6
+    }
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────

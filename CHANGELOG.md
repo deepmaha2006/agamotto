@@ -23,30 +23,14 @@ All notable changes to AGAMOTTO are documented here.
 - Rate limiting: 20–30 req/min per IP endpoint
 - CSP: `script-src 'self'`, `connect-src 'self'`, fonts self-hosted
 - Fonts self-hosted (removed Google Fonts CDN dependency)
+- `is_safe_ip` extended to block CGNAT, TEST-NET-1/2/3, benchmarking, reserved, NAT64, IPv4-mapped IPv6 and unique-local IPv6 ranges
 
 ### Fixed
-- 10 bug fixes for v1.0.0 stability (see commit `39a482d`)
-- Domain scan API and 404 game CSP fix
-- Security hardening across all APIs
+- API 404s: handlers moved to `api/*.rs` flat files with unique `[[bin]]` names per Vercel Rust spec
+- CLI phone command now sends `phone` key (was `number`)
 
 ### Removed
 - Python API handlers (`api/domain.py`, `api/email.py`, `api/phone.py`, `api/stars.py`, `api/username.py`)
 - AbstractAPI key that was hardcoded in `index.html`
 - D3, topojson, countries-110m bundle from frontend
 - Supabase/database code (AGAMOTTO stores nothing)
-
-## [0.3.0] — 2026-12-20
-
-### Added
-- Legal pages: full Privacy Policy and Terms of Use
-- Security hardening pass on all API endpoints
-
-## [0.2.0] — 2026-12-15
-
-### Added
-- Phase 2: world map performance improvements
-
-## [0.1.0] — 2026-12-10
-
-### Added
-- Initial public release

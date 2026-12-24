@@ -6,7 +6,6 @@ version = 4
 name = "agamotto"
 version = "1.0.0"
 dependencies = [
- "agamotto-core",
  "clap",
  "reqwest",
  "serde_json",
@@ -19,8 +18,28 @@ version = "1.0.0"
 dependencies = [
  "once_cell",
  "regex",
- "serde",
  "serde_json",
+]
+
+[[package]]
+name = "agamotto-handlers"
+version = "1.0.0"
+dependencies = [
+ "agamotto-core",
+ "futures",
+ "hex",
+ "hickory-resolver",
+ "http-body-util",
+ "hyper",
+ "md-5",
+ "once_cell",
+ "percent-encoding",
+ "phonenumbers-rs",
+ "regex",
+ "reqwest",
+ "serde_json",
+ "tokio",
+ "vercel_runtime",
 ]
 
 [[package]]
@@ -331,45 +350,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "domain"
-version = "1.0.0"
-dependencies = [
- "agamotto-core",
- "futures",
- "hickory-resolver",
- "http-body-util",
- "hyper",
- "once_cell",
- "percent-encoding",
- "reqwest",
- "serde_json",
- "tokio",
- "vercel_runtime",
-]
-
-[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
-
-[[package]]
-name = "email"
-version = "1.0.0"
-dependencies = [
- "agamotto-core",
- "hex",
- "hickory-resolver",
- "http-body-util",
- "hyper",
- "md-5",
- "once_cell",
- "percent-encoding",
- "reqwest",
- "serde_json",
- "tokio",
- "vercel_runtime",
-]
 
 [[package]]
 name = "equivalent"
@@ -1152,22 +1136,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "phone"
-version = "1.0.0"
-dependencies = [
- "agamotto-core",
- "http-body-util",
- "hyper",
- "once_cell",
- "phonenumbers-rs",
- "regex",
- "reqwest",
- "serde_json",
- "tokio",
- "vercel_runtime",
-]
-
-[[package]]
 name = "phonenumbers-rs"
 version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1626,20 +1594,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "stars"
-version = "1.0.0"
-dependencies = [
- "agamotto-core",
- "http-body-util",
- "hyper",
- "once_cell",
- "reqwest",
- "serde_json",
- "tokio",
- "vercel_runtime",
-]
-
-[[package]]
 name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1914,22 +1868,6 @@ dependencies = [
  "idna",
  "percent-encoding",
  "serde",
-]
-
-[[package]]
-name = "username"
-version = "1.0.0"
-dependencies = [
- "agamotto-core",
- "futures",
- "http-body-util",
- "hyper",
- "once_cell",
- "percent-encoding",
- "reqwest",
- "serde_json",
- "tokio",
- "vercel_runtime",
 ]
 
 [[package]]

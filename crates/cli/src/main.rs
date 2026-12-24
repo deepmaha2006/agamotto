@@ -21,8 +21,6 @@ enum Cmd {
     },
     Phone {
         number: String,
-        #[arg(long, default_value = "UNKNOWN")]
-        country: String,
     },
     Username {
         username: String,
@@ -45,8 +43,8 @@ async fn main() {
         Cmd::Domain { domain } => {
             post(&client, "/api/domain", serde_json::json!({"domain": domain})).await
         }
-        Cmd::Phone { number, country } => {
-            post(&client, "/api/phone", serde_json::json!({"number": number, "country": country})).await
+        Cmd::Phone { number, .. } => {
+            post(&client, "/api/phone", serde_json::json!({"phone": number})).await
         }
         Cmd::Username { username } => {
             post(&client, "/api/username", serde_json::json!({"username": username})).await

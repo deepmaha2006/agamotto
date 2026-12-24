@@ -169,6 +169,37 @@ async fn twilio_lookup(e164: &str, sid: &str, token: &str)
     Some((t_type, carrier, mcc, mnc))
 }
 
+// ── tests ────────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::analyze_phone;
+
+    #[tokio::test]
+    async fn india_mobile_valid() {
+        let r = analyze_phone("+919829012345").await;
+        assert_eq!(r["valid"], true);
+        assert_eq!(r["iso"], "IN");
+        assert_eq!(r["dial"], "+91");
+        assert!(r["e164"].as_str().unwrap_or("").starts_with("+91"));
+        assert_eq!(r["india_mobile"], true);
+    }
+
+    #[tokio::test]
+    async fn us_number_valid() {
+        let r = analyze_phone("+14155552671").await;
+        assert_eq!(r["valid"], true);
+        assert_eq!(r["iso"], "US");
+        assert_eq!(r["dial"], "+1");
+    }
+
+    #[tokio::test]
+    async fn invalid_number() {
+        let r = analyze_phone("+0000000").await;
+        assert_eq!(r["valid"], false);
+    }
+}
+
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 fn build_resp(status: StatusCode, body: Value, origin: &str) -> Result<Response<ResponseBody>, Error> {

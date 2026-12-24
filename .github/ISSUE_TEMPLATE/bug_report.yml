@@ -1,0 +1,41 @@
+name: Bug report
+description: Something is broken or returning wrong results
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, check that the issue still happens on the [live site](https://agamotto-osint.vercel.app).
+  - type: input
+    id: summary
+    attributes:
+      label: What happened
+      placeholder: e.g. "Domain scan for example.com returns no DNS records"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: e.g. "Should return A, MX, NS records"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the site
+        2. Enter domain "example.com"
+        3. Click Scan
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: e.g. Chrome 120 on Windows 11
+  - type: textarea
+    id: extra
+    attributes:
+      label: Console errors or response body (if any)

@@ -1,188 +1,126 @@
-<div align="center">
+# Agamotto
 
-<img src="https://img.shields.io/badge/AGAMOTTO-v1.0.0-a0f532?style=for-the-badge&labelColor=0d1117" alt="AGAMOTTO v1.0.0"/>
+See what is public. Check the source.
 
-# AGAMOTTO
+An open-source OSINT tool that checks public sources for a username, email, phone number or domain, and shows where every result came from.
 
-### Open-Source OSINT Intelligence Platform
-
-*See beyond the ordinary*
-
-[![Live Demo](https://img.shields.io/badge/🌐%20Live-agamotto--osint.vercel.app-00d9a5?style=for-the-badge)](https://agamotto-osint.vercel.app)
-[![GitHub Stars](https://img.shields.io/github/stars/deepmaha2006/agamotto?style=for-the-badge&logo=github&color=yellow)](https://github.com/deepmaha2006/agamotto/stargazers)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-[![Rust](https://img.shields.io/badge/Backend-Rust-orange?style=for-the-badge&logo=rust)](Cargo.toml)
-[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/new/clone?repository-url=https://github.com/deepmaha2006/agamotto)
-
-<br/>
-
-> No install required. Open in a browser and start investigating.
-
-</div>
+[Live site](https://agamotto-osint.vercel.app) · [Report a bug](https://github.com/deepmaha2006/agamotto/issues/new?template=bug_report.yml) · [Security policy](SECURITY.md)
 
 ---
 
-## What is AGAMOTTO?
+## What it does
 
-AGAMOTTO is an **open-source OSINT (Open Source Intelligence) platform** for digital investigations. Designed for security researchers, ethical hackers, journalists, and anyone who needs to gather publicly available intelligence on usernames, email addresses, phone numbers, and domains.
+| Scan | What you get |
+|------|-------------|
+| Username | Public account checks on 50+ sites, plus profile links to open and check yourself |
+| Email | Public GitHub, Gravatar, Keybase and OpenPGP matches, known breaches, mail server and disposable address checks |
+| Phone | Number format, country, line type and original carrier |
+| Domain | DNS records, registration dates, registrar, IP location, online status and the same name in other extensions |
 
-The frontend communicates with a **Rust serverless backend** (Vercel Functions) which queries public data sources on your behalf. The web app and the companion Rust CLI are completely independent tools.
+## How to read results
 
-<div align="center">
+| Label | Meaning |
+|-------|---------|
+| Found | The source returned a public record for the exact input |
+| Not found | The source reported no matching public record |
+| Unverified | The source needs a login, blocked the check or did not answer. Open the link and check it yourself |
 
-| Scan Type | Sources | Method |
-|-----------|---------|--------|
-| **Username Hunt** | 50+ platforms | Verified API checks with real found/not-found |
-| **Email Investigation** | Gravatar, GitHub, Keybase, PGP, HIBP, MX | Parallel checks |
-| **Phone Lookup** | International | phonenumbers-rs (offline) + optional Twilio live lookup |
-| **Domain Intelligence** | DNS, RDAP, IP, TLD | 5 parallel checks via Rust backend |
+A matching username does not prove that two accounts belong to the same person. The carrier shown is the original one, because numbers can move between networks.
 
-</div>
+## What it does not do
 
----
-
-## Features
-
-### Username Hunt — 50+ Platforms
-
-Scan platforms simultaneously with verified API results.
-
-| Category | Platforms |
-|----------|-----------|
-| **Code** | GitHub, GitLab, Bitbucket, Codeberg, Gitea, HackerNews, Dev.to, DockerHub, Codewars, Codeforces, Replit, SourceHut, NPM, RubyGems, Hex.pm, HuggingFace, Scratch, Lobsters, Hashnode, WordPress.com, Open Collective |
-| **Social** | Reddit, Keybase, Gravatar, Imgur, Bluesky, Mastodon, Fosstodon, Infosec.exchange, Hachyderm, Lemmy |
-| **Gaming** | Lichess, Chess.com, Roblox, Minecraft, Speedrun.com, TryHackMe, Steam |
-| **Music** | Discogs, Mixcloud |
-| **Education** | Duolingo, Wikipedia |
-| **Anime** | AniList, Kitsu |
-| **Dev Communities** | StackOverflow, AskUbuntu, SuperUser, ServerFault, MathSE, PhysicsSE, Unix/Linux SE |
-| **Social (login-required, unverified links)** | Instagram, X/Twitter, Facebook, LinkedIn, TikTok, Snapchat, Threads |
-
-Special scrapers: TikTok (oEmbed), Steam (XML), Telegram, YouTube (optional key), Twitch (optional keys)
+- It does not log in to accounts, bypass blocks or reveal passwords.
+- It does not find where someone lives or who owns a phone number.
+- It does not save searches. There is no database.
 
 ---
 
-### Email Investigation
+## Quick start
 
-Checks run in parallel:
+**Website:** open [agamotto-osint.vercel.app](https://agamotto-osint.vercel.app). No account needed.
 
-| Check | Source |
-|-------|--------|
-| **Gravatar** | Profile linked to email hash |
-| **GitHub** | Accounts with this email in public profile or commits |
-| **Keybase** | Linked identity |
-| **OpenPGP** | Public PGP key at keys.openpgp.org |
-| **XposedOrNot** | Breach dataset check |
-| **HIBP** | HaveIBeenPwned breach check (requires API key) |
-| **MX validation** | Live DNS check: does the domain accept mail? |
-| **mailcheck.ai** | Disposable / alias detection |
-
----
-
-### Phone Lookup
-
-- Parses and validates with **phonenumbers-rs** (libphonenumber port) — works offline
-- Shows E.164, international, and national formats
-- Line type, carrier (original network), country, dial code, geocode location
-- Optional **Twilio Lookups v2** for live carrier and porting data
-
----
-
-### Domain Intelligence
-
-Five checks run in parallel:
-
-| Check | What it returns |
-|-------|----------------|
-| **DNS** | A, AAAA, MX, NS, TXT, SOA, CNAME records |
-| **RDAP** | Registration data via rdap.org |
-| **IP Info** | ASN, country, city, org via ipapi.co |
-| **Reachability** | TCP probe on ports 443/80 |
-| **TLD availability** | Checks 10 common TLDs for the same base name |
-
----
-
-## Rust CLI
+**Command line:** needs Rust 1.88 or newer.
 
 ```bash
-cargo build --release
-./target/release/agamotto --help
-
-# Examples
-./target/release/agamotto username torvalds
-./target/release/agamotto email user@example.com
-./target/release/agamotto phone +14155552671
-./target/release/agamotto domain github.com
-```
-
-The CLI posts to `https://agamotto-osint.vercel.app` — the same backend the web app uses.
-
----
-
-## Self-Hosting
-
-### Prerequisites
-
-- [Rust](https://rustup.rs) 1.75+
-- [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`)
-
-### Local development
-
-```bash
-git clone https://github.com/deepmaha2006/agamotto
+git clone https://github.com/deepmaha2006/agamotto.git
 cd agamotto
-
-# Check the workspace builds
-cargo check
-
-# Serve the frontend locally
-npx serve static -l 5500
-
-# Optional: set your allowed origin for CORS
-export ALLOWED_ORIGIN=http://localhost:5500
+cargo run --release -p agamotto -- username octocat
+cargo run --release -p agamotto -- domain example.com
 ```
 
-### Deploy to Vercel
-
-```bash
-vercel deploy
-```
-
-Environment variables (all optional except `ALLOWED_ORIGIN` in development):
-
-| Variable | Purpose |
-|----------|---------|
-| `ALLOWED_ORIGIN` | Frontend origin (auto-set in production) |
-| `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` | Live phone carrier lookup |
-| `HIBP_API_KEY` | HaveIBeenPwned breach data |
-| `YOUTUBE_API_KEY` | YouTube username search |
-| `TWITCH_CLIENT_ID` + `TWITCH_CLIENT_SECRET` | Twitch username search |
-
-See `.env.example` for the full list.
+The command-line tool sends requests to the live Agamotto API and prints JSON.
 
 ---
 
-## Security
+## Run it yourself
 
-- Searched data (emails, phone numbers, usernames) is **never logged or stored**
-- API keys are read from environment variables — never hardcoded
-- POST bodies only — searched data never appears in URLs
-- Rate limiting: 20–30 requests/min per IP
-- CORS restricted to the production origin
-- No database or external state
+```bash
+npm install -g vercel
+cp .env.example .env.local
+vercel dev
+```
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Every API key is optional. Without keys, those extra checks are skipped.
+
+| Variable | Used for |
+|----------|---------|
+| `ALLOWED_ORIGIN` | The site address allowed to call the API |
+| `HIBP_API_KEY` | Have I Been Pwned breach data |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Current phone carrier |
+| `YOUTUBE_API_KEY` | YouTube username check |
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Twitch username check |
+
+---
+
+## How it works
+
+```
+Browser ──POST JSON──> Rust API on Vercel ──JSON──> Public sources
+                              |
+Command line ──POST JSON──────┘
+                              |
+              Results with source links <──────────
+```
+
+```
+api/            API endpoints, one Rust file each
+crates/core/    Shared validation, rate limiting and safety checks
+crates/cli/     Command-line tool
+static/         Website: HTML, CSS, JavaScript, fonts and images
+docs/           Screenshot
+```
+
+Built with Rust, Tokio, Reqwest, Hickory DNS, HTML, CSS and JavaScript. Hosted on Vercel.
+
+---
+
+## Security and privacy
+
+- Searches are sent in the request body, not in the page address.
+- Agamotto does not store or log what you search. The sources it checks do receive the search term.
+- Domain checks refuse private and reserved network addresses.
+- A strict Content Security Policy blocks inline and third-party scripts.
+
+Read the [Privacy Policy](https://agamotto-osint.vercel.app/privacy). To report a vulnerability, follow [SECURITY.md](SECURITY.md) and please do not open a public issue.
+
+---
+
+## Responsible use
+
+Use Agamotto to check your own exposure, for security work you are authorised to do, or for lawful research. Do not use it to stalk, harass, dox or screen people. See the [Terms of Use](https://agamotto-osint.vercel.app/terms).
 
 ---
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports, new sources and fixes are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Changelog
+---
 
-See [CHANGELOG.md](CHANGELOG.md).
+## Author
+
+Deepesh Kumar Mahawar · [GitHub](https://github.com/deepmaha2006) · [LinkedIn](https://linkedin.com/in/deepesh-kumar-mahawar)
 
 ## License
 
-[MIT](LICENSE) © deepmaha2006
+[MIT](LICENSE)

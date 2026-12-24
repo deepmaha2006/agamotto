@@ -4,10 +4,9 @@ version = "1.0.0"
 edition = "2021"
 
 [dependencies]
-serde       = { workspace = true }
-serde_json  = { workspace = true }
-once_cell   = { workspace = true }
-regex       = { workspace = true }
+serde_json = { workspace = true }
+once_cell  = { workspace = true }
+regex      = { workspace = true }
 
 [lib]
 name = "agamotto_core"
