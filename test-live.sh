@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Phase 6 live-site smoke tests for AGAMOTTO
 # Usage: BASE=https://your-deployment.vercel.app bash test-live.sh
-# Or:    BASE=https://agamotto.vercel.app bash test-live.sh
+# Or:    BASE=https://agamotto-osint.vercel.app bash test-live.sh
 
-BASE="${BASE:-https://agamotto.vercel.app}"
+BASE="${BASE:-https://agamotto-osint.vercel.app}"
 PASS=0; FAIL=0
 
 check() {

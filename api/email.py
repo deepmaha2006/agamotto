@@ -10,7 +10,7 @@ except ImportError:
     HAS_HTTPX = False
 
 TIMEOUT = 7.0
-EMAIL_RE = re.compile(r'^[A-Za-z0-9!#$%&\'*+/=?^_`{|}~.-]{1,64}@[A-Za-z0-9][A-Za-z0-9.-]{0,251}$')
+EMAIL_RE = re.compile(r"^[A-Za-z0-9!#$%&'*+=?^_`{|}~.-]{1,64}@[A-Za-z0-9]([A-Za-z0-9.-]{0,250})\.[A-Za-z]{2,}$")
 _RATE_CLEANUP_INTERVAL = 300.0
 _last_cleanup = [0.0]
 _rate: dict = defaultdict(list)
@@ -41,6 +41,8 @@ def _md5(s: str) -> str:
 async def _get(client, url, **kw) -> tuple[int, dict]:
     try:
         r = await client.get(url, timeout=TIMEOUT, **kw)
+        if len(r.content) > 1_048_576:
+            return r.status_code, {}
         try:
             return r.status_code, r.json()
         except Exception:
@@ -60,25 +62,26 @@ async def scan_email(email: str) -> dict:
 
     async with httpx.AsyncClient(
         follow_redirects=True,
+        max_redirects=3,
         headers={"User-Agent": "Mozilla/5.0 OSINT/1.0"},
         timeout=TIMEOUT,
     ) as client:
         hibp_key = os.environ.get("HIBP_API_KEY", "")
         coros = [
             _get(client, f"https://en.gravatar.com/{email_hash}.json"),
-            _get(client, f"https://api.github.com/search/users?q={quote(email)}+in:email",
+            _get(client, f"https://api.github.com/search/users?q={quote(email, safe='')}+in:email",
                  headers={"Accept": "application/vnd.github.v3+json"}),
-            _get(client, f"https://api.github.com/search/commits?q=author-email:{quote(email)}&per_page=3",
+            _get(client, f"https://api.github.com/search/commits?q=author-email:{quote(email, safe='')}&per_page=3",
                  headers={"Accept": "application/vnd.github.cloak-preview+json"}),
-            _get(client, f"https://keybase.io/_/api/1.0/user/lookup.json?emails={quote(email)}"),
-            _get(client, f"https://keys.openpgp.org/vks/v1/by-email/{quote(email)}"),
-            _get(client, f"https://api.xposedornot.com/v1/check-email/{quote(email)}"),
-            _get(client, f"https://api.mailcheck.ai/email/{quote(email)}"),
+            _get(client, f"https://keybase.io/_/api/1.0/user/lookup.json?emails={quote(email, safe='')}"),
+            _get(client, f"https://keys.openpgp.org/vks/v1/by-email/{quote(email, safe='')}"),
+            _get(client, f"https://api.xposedornot.com/v1/check-email/{quote(email, safe='')}"),
+            _get(client, f"https://api.mailcheck.ai/email/{quote(email, safe='')}"),
         ]
         if hibp_key:
             coros.append(_get(
                 client,
-                f"https://haveibeenpwned.com/api/v3/breachedaccount/{quote(email)}?truncateResponse=false",
+                f"https://haveibeenpwned.com/api/v3/breachedaccount/{quote(email, safe='')}?truncateResponse=false",
                 headers={"hibp-api-key": hibp_key, "user-agent": "OSINT/1.0"},
             ))
         tasks = await asyncio.gather(*coros)
@@ -152,7 +155,7 @@ async def scan_email(email: str) -> dict:
         confirmed.append({
             "name": "OpenPGP (keys.openpgp.org)",
             "cat": "SECURITY",
-            "url": f"https://keys.openpgp.org/search?q={quote(email)}",
+            "url": f"https://keys.openpgp.org/search?q={quote(email, safe='')}",
             "note": "PGP public key registered for this email",
         })
 
@@ -164,7 +167,7 @@ async def scan_email(email: str) -> dict:
             confirmed.append({
                 "name": "XposedOrNot (breach data)",
                 "cat": "SECURITY",
-                "url": f"https://xposedornot.com/xposed/{quote(email)}",
+                "url": f"https://xposedornot.com/xposed/{quote(email, safe='')}",
                 "note": f"Appears in {count} breach dataset(s) — this is NOT a registered account",
                 "is_breach": True,
             })
@@ -175,7 +178,7 @@ async def scan_email(email: str) -> dict:
         confirmed.append({
             "name": "HaveIBeenPwned (breach data)",
             "cat": "SECURITY",
-            "url": f"https://haveibeenpwned.com/account/{quote(email)}",
+            "url": f"https://haveibeenpwned.com/account/{quote(email, safe='')}",
             "note": f"Appears in {len(hibp_data)} breach(es): {names} — NOT a registered account",
             "is_breach": True,
         })
@@ -228,15 +231,31 @@ class handler(BaseHTTPRequestHandler):
         if not _check_rate(ip):
             self._send(429, {"error": "Too many requests"})
             return
+        origin = self.headers.get("Origin", "")
+        allowed = os.environ.get("ALLOWED_ORIGIN", "https://agamotto-osint.vercel.app")
+        if origin and origin != allowed:
+            self._send(403, {"error": "Forbidden"})
+            return
         ct = self.headers.get("Content-Type", "")
         if "application/json" not in ct:
             self._send(415, {"error": "Content-Type must be application/json"})
             return
+        cl_raw = self.headers.get("Content-Length")
+        if cl_raw is None:
+            self._send(411, {"error": "Content-Length required"})
+            return
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-            if length > 2048:
-                self._send(413, {"error": "Request body too large"})
-                return
+            length = int(cl_raw)
+        except ValueError:
+            self._send(400, {"error": "Invalid Content-Length"})
+            return
+        if length < 0:
+            self._send(400, {"error": "Invalid Content-Length"})
+            return
+        if length > 2048:
+            self._send(413, {"error": "Request body too large"})
+            return
+        try:
             raw = self.rfile.read(min(length, 2048)) if length else b"{}"
             body = json.loads(raw)
         except Exception:
@@ -250,7 +269,7 @@ class handler(BaseHTTPRequestHandler):
             self._send(400, {"error": "Invalid email address"})
             return
         email = eval_.strip().lower()
-        if not email or ".." in email or not EMAIL_RE.fullmatch(email):
+        if not email or "/" in email or ".." in email or not EMAIL_RE.fullmatch(email):
             self._send(400, {"error": "Invalid email address"})
             return
         if not HAS_HTTPX:
@@ -276,8 +295,8 @@ class handler(BaseHTTPRequestHandler):
 
     def _cors(self):
         origin = self.headers.get("Origin", "")
-        allowed = os.environ.get("ALLOWED_ORIGIN", "")
-        if allowed and origin == allowed:
+        allowed = os.environ.get("ALLOWED_ORIGIN", "https://agamotto-osint.vercel.app")
+        if origin == allowed:
             self.send_header("Access-Control-Allow-Origin", allowed)
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")

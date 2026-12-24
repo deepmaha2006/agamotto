@@ -617,13 +617,13 @@ _se('SuperUser','superuser'),
 _se('ServerFault','serverfault'),
 _se('MathSE','math'),
 _se('PhysicsSE','physics'),
-_se('UnicodeLinux','unix'),
+_se('Unix & Linux','unix'),
 /* PASTEBIN no-cors */
 {name:'Pastebin',cat:'SOCIAL',url:'https://pastebin.com/u/{u}',check:function(){return false;},link:function(){return null;},noCors:true},
 
 /* ── LINK-ONLY PLATFORMS (manual check recommended) ─────── */
 /* SOCIAL MEDIA */
-_lo('Twitter/X','SOCIAL',function(r,u){return 'https://twitter.com/'+u;}),
+
 _lo('Instagram','SOCIAL',function(r,u){return 'https://www.instagram.com/'+u+'/';}),
 _lo('Facebook','SOCIAL',function(r,u){return 'https://www.facebook.com/'+u;}),
 _lo('TikTok','SOCIAL',function(r,u){return 'https://www.tiktok.com/@'+u;}),
@@ -1272,7 +1272,7 @@ async function browserScanEmail(email){
         var res=await fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email}),signal:ctrl.signal});clearTimeout(to);
         if(!res.ok)throw new Error('Email API '+res.status);
         var d=await res.json();
-        (d.confirmed||[]).forEach(function(r){
+        (d.confirmed||[]).sort(function(a,b){return (a.is_breach?1:0)-(b.is_breach?1:0);}).forEach(function(r){
           scanned++;
           var tileName=tileNameMap[r.name]||r.name;
           if(r.is_breach){
@@ -1454,57 +1454,46 @@ async function browserScanDomain(rawDomain){
   wrap.innerHTML='';
   updateCounts(0,0,5);
 
-  /* ─ 1. DNS records (all in parallel) ─ */
-  var dnsTypes=['A','AAAA','MX','NS','TXT','SOA','CNAME'];
+  /* ─ All 5 checks run server-side via /api/domain ─ */
   var dnsRec={};
-  await Promise.allSettled(dnsTypes.map(async function(t){
-    try{
-      var c=new AbortController();setTimeout(function(){c.abort();},5000);
-      var r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type='+t,{signal:c.signal});
-      var d=await r.json();
-      if(d.Answer&&d.Answer.length>0)dnsRec[t]=d.Answer.map(function(a){return a.data;});
-    }catch{}
-  }));
-  updateCounts(1,1,5);log('DNS: '+Object.keys(dnsRec).length+' types found','ok');
-
-  /* ─ 2. RDAP (WHOIS replacement) ─ */
   var rdap=null;
-  try{
-    var c2=new AbortController();setTimeout(function(){c2.abort();},9000);
-    var r2=await fetch('https://rdap.org/domain/'+domain,{signal:c2.signal,headers:{Accept:'application/rdap+json,application/json'}});
-    if(r2.ok)rdap=await r2.json();
-  }catch{}
-  updateCounts(2,2,5);log('RDAP: '+(rdap?'registration data retrieved':'not available (unregistered or private)'),'');
-
-  /* ─ 3. IP geolocation ─ */
-  var ip=dnsRec.A&&dnsRec.A[0]?dnsRec.A[0].replace(/\s.*/,''):null;
+  var ip=null;
   var ipInfo=null;
-  if(ip){
-    try{
-      var c3=new AbortController();setTimeout(function(){c3.abort();},5000);
-      var r3=await fetch('https://ipapi.co/'+ip+'/json/',{signal:c3.signal});
-      if(r3.ok)ipInfo=await r3.json();
-    }catch{}
-  }
-  updateCounts(2,3,5);
-
-  /* ─ 4. HTTP reachability ─ */
   var reachable=false;
-  try{var c4=new AbortController();setTimeout(function(){c4.abort();},6000);await fetch('https://'+domain,{signal:c4.signal,mode:'no-cors'});reachable=true;}catch{}
-  updateCounts(3,4,5);
-
-  /* ─ 5. Other TLD checks ─ */
-  var checkTlds=['.com','.net','.org','.io','.co','.info','.dev','.app','.xyz','.online'];
   var tldResults={};
-  await Promise.allSettled(checkTlds.filter(function(t){return t!==currentTld;}).map(async function(tld){
-    try{
-      var c5=new AbortController();setTimeout(function(){c5.abort();},4000);
-      var r5=await fetch('https://dns.google/resolve?name='+encodeURIComponent(baseName+tld)+'&type=A',{signal:c5.signal});
-      var d5=await r5.json();
-      tldResults[baseName+tld]=(d5.Status===0&&d5.Answer&&d5.Answer.length>0)?'registered':'available';
-    }catch{tldResults[baseName+tld]='unknown';}
-  }));
-  updateCounts(4,5,5);
+  var dnsError=false;
+  updateCounts(0,1,5);
+  try{
+    var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},35000);
+    var apiRes=await fetch('/api/domain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domain:domain}),signal:ctrl.signal});
+    clearTimeout(to);
+    if(!apiRes.ok){
+      var errData=await apiRes.json().catch(function(){return{};});
+      if(errData.error==='blocked'){
+        wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--risk);font:600 14px var(--font-body)">⚠ Refused — private or reserved address</div></div>';
+        stopRadar();stopTimer();finishDisplay();return;
+      }
+      throw new Error('Domain API '+apiRes.status);
+    }
+    var apiData=await apiRes.json();
+    if(apiData.error==='blocked'){
+      wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--risk);font:600 14px var(--font-body)">⚠ Refused — private or reserved address</div></div>';
+      stopRadar();stopTimer();finishDisplay();return;
+    }
+    dnsRec=apiData.dns||{};
+    rdap=apiData.rdap||null;
+    ip=apiData.ip||null;
+    ipInfo=apiData.ip_info||null;
+    reachable=apiData.reachable===true;
+    tldResults=apiData.tlds||{};
+    dnsError=apiData.dns_error===true;
+    updateCounts(4,5,5);
+    log('DNS: '+Object.keys(dnsRec).length+' types  RDAP: '+(rdap?'yes':'no'),'ok');
+  }catch(e){
+    log('Domain API error: '+e.message,'err');
+    wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--maybe);font:600 14px var(--font-body)">⚠ Domain scan failed — try again later</div></div>';
+    stopRadar();stopTimer();finishDisplay();return;
+  }
 
   /* ─ Parse RDAP ─ */
   var reg=parseRdap(rdap);
@@ -1517,7 +1506,7 @@ async function browserScanDomain(rawDomain){
     '<div class="result-fav result-fav-letter" style="background:hsl('+(domain.charCodeAt(0)*47+(domain.charCodeAt(1)||0)*31)%360+',55%,38%)">'+(domain[0]||'?').toUpperCase()+'</div>'+
     '<span class="result-platform" style="font-size:17px">'+esc(domain)+'</span>'+
     (ip?'<span style="font:400 11px var(--font-data);color:rgba(255,255,255,.5)">'+esc(ip)+'</span>':'')+
-    '<span class="result-status '+(reachable?'status-found':'status-notfound')+'">'+(reachable?'✓ Online':'Offline')+'</span>'+
+    '<span class="result-status '+(reachable?'status-found':dnsError?'status-unverified':'status-notfound')+'">'+(reachable?'✓ Online':dnsError?'? No DNS':'⬛ Offline')+'</span>'+
     '</div>'+
     '<div class="result-link-row" style="margin-bottom:16px">'+
     '<div class="result-url-text"><a href="https://'+esc(domain)+'" target="_blank" rel="noopener noreferrer">https://'+esc(domain)+'</a></div>'+
@@ -1586,7 +1575,7 @@ async function browserScanDomain(rawDomain){
   var linksHtml='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)">'+
     '<a class="open-btn" href="https://who.is/whois/'+encodeURIComponent(domain)+'" target="_blank" rel="noopener noreferrer">who.is ↗</a>'+
     '<a class="open-btn" href="https://www.shodan.io/search?query=hostname%3A'+encodeURIComponent(domain)+'" target="_blank" rel="noopener noreferrer">Shodan ↗</a>'+
-    '<a class="open-btn" href="https://crt.sh/?q='+encodeURIComponent('%25.'+domain)+'" target="_blank" rel="noopener noreferrer">crt.sh ↗</a>'+
+    '<a class="open-btn" href="https://crt.sh/?q='+'%25.'+encodeURIComponent(domain)+'" target="_blank" rel="noopener noreferrer">crt.sh ↗</a>'+
     '<a class="open-btn" href="https://web.archive.org/web/*/'+encodeURIComponent('https://'+domain)+'*" target="_blank" rel="noopener noreferrer">Wayback ↗</a>'+
     '<a class="open-btn" href="https://www.virustotal.com/gui/domain/'+encodeURIComponent(domain)+'" target="_blank" rel="noopener noreferrer">VirusTotal ↗</a>'+
     '<a class="open-btn" href="https://search.censys.io/hosts?q='+encodeURIComponent(domain)+'" target="_blank" rel="noopener noreferrer">Censys ↗</a>'+
@@ -1751,14 +1740,10 @@ function addCard(msg){
   var now=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   var platformName=msg.platform||msg.site||'Unknown';
   var initialLetter=esc((platformName)[0]);
-  /* Build favicon URL from result URL */
-  var favHtml='<div class="result-fav"><span style="font:600 13px var(--font-body)">'+(initialLetter)+'</span></div>';
-  if(msg.url){
-    try{
-      var domain=new URL(msg.url).hostname;
-      favHtml='<div class="result-fav result-fav-letter" style="background:hsl('+(domain.charCodeAt(0)*47+(domain.charCodeAt(1)||0)*31)%360+',55%,38%)">'+(domain[0]||'?').toUpperCase()+'</div>';
-    }catch{}
-  }
+  /* Letter icon uses platform name initial; hsl color from URL hostname for variety */
+  var _hsl=(platformName.charCodeAt(0)*47+(platformName.charCodeAt(1)||0)*31)%360;
+  if(msg.url){try{var _d=new URL(msg.url).hostname;_hsl=(_d.charCodeAt(0)*47+(_d.charCodeAt(1)||0)*31)%360;}catch{}}
+  var favHtml='<div class="result-fav result-fav-letter" style="background:hsl('+_hsl+',55%,38%)">'+initialLetter+'</div>';
   var linkRow='';
   if(msg.url){
     linkRow='<div class="result-link-row">'+
@@ -1807,7 +1792,7 @@ function loadStarCount(){
 function bootstrap(){
   if(typeof anime!=='undefined'){runBoot();return;}
   var s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js';
+  s.src='/lib/anime.min.js';
   s.onload=runBoot;
   s.onerror=function(){document.getElementById('boot').remove();initAll();};
   document.head.appendChild(s);

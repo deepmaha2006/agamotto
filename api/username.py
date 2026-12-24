@@ -715,15 +715,31 @@ class handler(BaseHTTPRequestHandler):
         if not _check_rate(ip):
             self._send(429, {"error": "Too many requests"})
             return
+        origin = self.headers.get("Origin", "")
+        allowed = os.environ.get("ALLOWED_ORIGIN", "https://agamotto-osint.vercel.app")
+        if origin and origin != allowed:
+            self._send(403, {"error": "Forbidden"})
+            return
         ct = self.headers.get("Content-Type", "")
         if "application/json" not in ct:
             self._send(415, {"error": "Content-Type must be application/json"})
             return
+        cl_raw = self.headers.get("Content-Length")
+        if cl_raw is None:
+            self._send(411, {"error": "Content-Length required"})
+            return
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-            if length > 2048:
-                self._send(413, {"error": "Request body too large"})
-                return
+            length = int(cl_raw)
+        except ValueError:
+            self._send(400, {"error": "Invalid Content-Length"})
+            return
+        if length < 0:
+            self._send(400, {"error": "Invalid Content-Length"})
+            return
+        if length > 2048:
+            self._send(413, {"error": "Request body too large"})
+            return
+        try:
             raw = self.rfile.read(min(length, 2048)) if length else b"{}"
             body = json.loads(raw)
         except Exception:
@@ -763,13 +779,10 @@ class handler(BaseHTTPRequestHandler):
 
     def _cors(self):
         origin = self.headers.get("Origin", "")
-        allowed = os.environ.get("ALLOWED_ORIGIN", "")
-        if allowed and origin == allowed:
+        allowed = os.environ.get("ALLOWED_ORIGIN", "https://agamotto-osint.vercel.app")
+        if origin == allowed:
             self.send_header("Access-Control-Allow-Origin", allowed)
             self.send_header("Vary", "Origin")
-        elif not allowed:
-            # No env var set: same-origin only (no CORS header = browser blocks cross-origin)
-            pass
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
 
     def log_message(self, fmt, *args):
