@@ -270,6 +270,8 @@ a{color:inherit;text-decoration:none}
 .plat-status{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--ink-line)}
 .plat-tile.found .plat-status{background:var(--lime)}
 .plat-tile.checking .plat-status{background:var(--maybe);animation:pulse 1s ease infinite}
+.plat-tile.unverified{border-color:var(--maybe);background:rgba(255,195,61,.06)}
+.plat-tile.unverified .plat-status{background:var(--maybe)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
 /* RESULTS */
@@ -287,6 +289,7 @@ a{color:inherit;text-decoration:none}
 .result-status{margin-left:auto;padding:4px 10px;border-radius:999px;font:600 10px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase}
 .status-found{background:rgba(160,245,50,.15);color:var(--lime);border:1px solid rgba(160,245,50,.3)}
 .status-notfound{background:rgba(255,255,255,.05);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.08)}
+.status-unverified{background:rgba(255,195,61,.12);color:var(--maybe);border:1px solid rgba(255,195,61,.3)}
 .result-url{font:400 15px/1.4 var(--font-data);color:var(--lime);word-break:break-all;margin-bottom:10px}
 .result-url a{color:inherit}
 .result-url a:hover{text-decoration:underline}
@@ -2245,36 +2248,44 @@ async function browserScan(username){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
   var total=verified.length,found=0,scanned=0;
-  log('Scanning "'+username+'" — '+total+' verified API checks + '+linkOnly.length+' quick links ('+PLATFORMS.length+' total)...','ok');
+  log('Scanning "'+username+'" — '+total+' platform checks via backend...','ok');
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
-  _tileIdx=0;verified.forEach(function(p){makeTile(p.name);});
-  /* populate quick links section immediately */
+  _tileIdx=0;
+  verified.forEach(function(p){makeTile(p.name);setTile(p.name,'checking');});
   linkOnly.forEach(function(p){
     var lnk=p.link?p.link(null,username):null;
     if(lnk)addLinkPill(p.name,p.cat,lnk);
   });
-  var checks=verified.map(async function(p){
-    if(_scanAbort&&_scanAbort.signal.aborted)return;
-    setTile(p.name,'checking');
+  try{
     var ctrl=new AbortController();
-    var to=setTimeout(function(){ctrl.abort();},7000);
-    var url=p.url.replace('{u}',encodeURIComponent(username));
-    try{
-      var opts={signal:ctrl.signal,headers:p.headers||{},mode:p.noCors?'no-cors':'cors'};
-      if(p.method==='POST'){opts.method='POST';opts.body=p.bodyFn?p.bodyFn(username):'{}';opts.headers=Object.assign({'Content-Type':'application/json'},p.headers||{});}
-      var res=await fetch(url,opts);clearTimeout(to);
-      var data;if(p.noCors){data={};}else{try{data=await res.json();}catch{data={};}}
-      var hit=p.check(data,username),lnk=p.link?p.link(data,username):null;
+    var to=setTimeout(function(){ctrl.abort();},55000);
+    var res=await fetch('/api/username?u='+encodeURIComponent(username),{signal:ctrl.signal});
+    clearTimeout(to);
+    if(!res.ok)throw new Error('Backend error '+res.status);
+    var data=await res.json();
+    (data.results||[]).forEach(function(r){
       scanned++;
-      if(hit){found++;setTile(p.name,'found');addBlip();addCard({platform:p.name,url:lnk,category:p.cat,found:true,username:username});log('✓ '+p.name+': found '+(lnk||username),'ok');}
-      else setTile(p.name,'notfound');
-    }catch{clearTimeout(to);scanned++;setTile(p.name,'notfound');}
-    updateCounts(found,scanned,total);
-  });
-  await Promise.allSettled(checks);
+      if(r.status==='found'){
+        found++;setTile(r.name,'found');addBlip();
+        addCard({platform:r.name,url:r.url,category:r.cat,found:true,username:username});
+        log('✓ '+r.name+': found '+(r.url||username),'ok');
+      }else if(r.status==='unverified'){
+        setTile(r.name,'unverified');
+        if(r.url)addCard({platform:r.name,url:r.url,category:r.cat,found:false,unverified:true});
+        log('? '+r.name+': unverified','');
+      }else{
+        setTile(r.name,'notfound');
+      }
+      updateCounts(found,scanned,total);
+    });
+  }catch(e){
+    log('Scan error: '+e.message,'err');
+    verified.forEach(function(p){setTile(p.name,'unverified');});
+  }
   stopRadar();stopTimer();
   document.getElementById('scan-status-text').textContent='Done. '+found+' found on '+scanned+' verified platforms ('+linkOnly.length+' quick links added below).';
-  log('Scan complete. '+found+'/'+scanned+' verified API checks found "'+username+'" ('+linkOnly.length+' quick links ready below).','ok');
+  log('Scan complete. '+found+'/'+scanned+' found "'+username+'" ('+linkOnly.length+' quick links ready below).','ok');
+  finishDisplay();
 }
 function addLinkPill(name,cat,url){
   var section=document.getElementById('quick-links-section');
@@ -2301,127 +2312,87 @@ async function browserScanEmail(email){
 
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
-  var found=0,scanned=0;
-
-  /* email-specific virtual "platform" entries for tile grid */
   var emailTiles=[
-    {name:'GitHub Email',cat:'CODE'},
-    {name:'Gravatar',cat:'SOCIAL'},
-    {name:'Keybase Email',cat:'SOCIAL'},
-    {name:'EVA Validation',cat:'EMAIL'},
-    {name:'MailCheck.ai',cat:'EMAIL'}
+    {name:'Gravatar',cat:'SOCIAL'},{name:'GitHub Email',cat:'CODE'},{name:'Keybase Email',cat:'SOCIAL'},
+    {name:'OpenPGP',cat:'SECURITY'},{name:'XposedOrNot',cat:'SECURITY'},
+    {name:'EVA Validation',cat:'EMAIL'},{name:'MailCheck.ai',cat:'EMAIL'}
   ];
-  var totalExpected=verified.length+emailTiles.length;
+  var totalExpected=emailTiles.length+verified.length;
+  var found=0,scanned=0;
+  var tileNameMap={'Gravatar':'Gravatar','GitHub':'GitHub Email','Keybase':'Keybase Email',
+    'OpenPGP (keys.openpgp.org)':'OpenPGP','XposedOrNot (breach data)':'XposedOrNot'};
 
-  /* show tiles for email checks + all verified platforms */
   _tileIdx=0;
-  emailTiles.forEach(function(t){makeTile(t.name);});
-  verified.forEach(function(p){makeTile(p.name);});
+  emailTiles.forEach(function(t){makeTile(t.name);setTile(t.name,'checking');});
+  verified.forEach(function(p){makeTile(p.name);setTile(p.name,'checking');});
+  linkOnly.forEach(function(p){var lnk=p.link?p.link(null,user):null;if(lnk)addLinkPill(p.name,p.cat,lnk);});
 
-  /* populate quick links for the username part immediately */
-  linkOnly.forEach(function(p){
-    var lnk=p.link?p.link(null,user):null;
-    if(lnk)addLinkPill(p.name,p.cat,lnk);
-  });
-
-  /* run ALL checks in parallel: email-specific + all verified platforms on username */
-  var allChecks=[
-    /* 1 — GitHub email search */
+  await Promise.allSettled([
+    /* 1 — email-specific checks (Gravatar, GitHub, Keybase, OpenPGP, XposedOrNot, EVA, MailCheck) */
     (async function(){
-      setTile('GitHub Email','checking');
       try{
-        var c=new AbortController();setTimeout(function(){c.abort();},8000);
-        var r=await fetch('https://api.github.com/search/users?q='+emailEnc+'+in:email',
-          {signal:c.signal,headers:{'Accept':'application/vnd.github.v3+json'}});
-        var d=await r.json();scanned++;
-        if(d.items&&d.items.length>0){
-          setTile('GitHub Email','found');
-          d.items.forEach(function(item){found++;addCard({platform:'GitHub (email match)',found:true,url:item.html_url,category:'CODE',time:'0'});addBlip();log('✓ GitHub email: '+item.login,'ok');});
-        } else {setTile('GitHub Email','notfound');log('GitHub: no email match','');}
-      }catch{scanned++;setTile('GitHub Email','notfound');log('GitHub: timeout','');}
-      updateCounts(found,scanned,totalExpected);
+        var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},20000);
+        var res=await fetch('/api/email?e='+emailEnc,{signal:ctrl.signal});clearTimeout(to);
+        if(!res.ok)throw new Error('Email API '+res.status);
+        var d=await res.json();
+        (d.confirmed||[]).forEach(function(r){
+          found++;scanned++;
+          var tileName=tileNameMap[r.name]||r.name;
+          setTile(tileName,'found');addBlip();
+          addCard({platform:r.name,url:r.url,category:r.cat,found:true,_extra:r.note||''});
+          log('✓ '+r.name+': found','ok');
+          updateCounts(found,scanned,totalExpected);
+        });
+        var confirmedTiles=new Set((d.confirmed||[]).map(function(r){return tileNameMap[r.name]||r.name;}));
+        ['Gravatar','GitHub Email','Keybase Email','OpenPGP','XposedOrNot'].forEach(function(n){
+          if(!confirmedTiles.has(n)){scanned++;setTile(n,'notfound');updateCounts(found,scanned,totalExpected);}
+        });
+        var eva=(d.validation||{}).eva;
+        if(eva){
+          scanned++;setTile('EVA Validation','checking');
+          addCard({platform:'EVA Email Validation',found:false,info:true,url:null,category:'EMAIL',
+            _extra:'Valid syntax: '+(eva.valid_syntax?'✓':'✗')+' · Deliverable: '+(eva.deliverable?'✓ Yes':'✗ No')+' · Disposable: '+(eva.disposable?'⚠ Yes':'✓ No')+' · WebMail: '+(eva.webmail?'Yes':'No')});
+        }else{scanned++;setTile('EVA Validation','notfound');}
+        updateCounts(found,scanned,totalExpected);
+        var mc=(d.validation||{}).mailcheck;
+        if(mc){
+          scanned++;setTile('MailCheck.ai','checking');
+          addCard({platform:'MailCheck.ai',found:false,info:true,url:null,category:'EMAIL',
+            _extra:'Disposable: '+(mc.disposable?'⚠ Yes':'✓ No')+' · MX Valid: '+(mc.mx?'✓ Yes':'✗ No')+' · Alias: '+(mc.alias?'Yes':'No')});
+        }else{scanned++;setTile('MailCheck.ai','notfound');}
+        updateCounts(found,scanned,totalExpected);
+      }catch(e2){
+        log('Email API error: '+e2.message,'err');
+        emailTiles.forEach(function(t){scanned++;setTile(t.name,'unverified');updateCounts(found,scanned,totalExpected);});
+      }
     })(),
-    /* 2 — Gravatar via MD5 hash */
+    /* 2 — username-part platform check (shown as "same username, not confirmed") */
     (async function(){
-      setTile('Gravatar','checking');
       try{
-        var hash=emailMd5(email.toLowerCase().trim());
-        var c=new AbortController();setTimeout(function(){c.abort();},5000);
-        var r=await fetch('https://en.gravatar.com/'+hash+'.json',{signal:c.signal,mode:'cors'});
-        scanned++;
-        if(r.ok){var g=await r.json();if(g.entry&&g.entry[0]){found++;setTile('Gravatar','found');addCard({platform:'Gravatar',found:true,url:g.entry[0].profileUrl||'https://gravatar.com/'+hash,category:'SOCIAL',time:'0'});addBlip();log('✓ Gravatar: profile found','ok');}
-        else setTile('Gravatar','notfound');}
-        else{setTile('Gravatar','notfound');log('Gravatar: no profile','');}
-      }catch{scanned++;setTile('Gravatar','notfound');log('Gravatar: no match','');}
-      updateCounts(found,scanned,totalExpected);
-    })(),
-    /* 3 — Keybase email lookup */
-    (async function(){
-      setTile('Keybase Email','checking');
-      try{
-        var c=new AbortController();setTimeout(function(){c.abort();},6000);
-        var r=await fetch('https://keybase.io/_/api/1.0/user/lookup.json?emails='+emailEnc,{signal:c.signal,mode:'cors'});
-        scanned++;
-        if(r.ok){var d=await r.json();if(d.them&&d.them.length>0&&d.them[0]){var kb=d.them[0];found++;setTile('Keybase Email','found');addCard({platform:'Keybase (email match)',found:true,url:'https://keybase.io/'+kb.basics.username,category:'SOCIAL',time:'0'});addBlip();log('✓ Keybase: '+kb.basics.username,'ok');}
-        else setTile('Keybase Email','notfound');}
-        else setTile('Keybase Email','notfound');
-      }catch{scanned++;setTile('Keybase Email','notfound');log('Keybase: no match','');}
-      updateCounts(found,scanned,totalExpected);
-    })(),
-    /* 4 — EVA email validation */
-    (async function(){
-      setTile('EVA Validation','checking');
-      try{
-        var c=new AbortController();setTimeout(function(){c.abort();},6000);
-        var r=await fetch('https://api.eva.pingutil.com/email?email='+emailEnc,{signal:c.signal,mode:'cors'});
-        scanned++;
-        if(r.ok){var d=await r.json();if(d.status==='success'&&d.data){var ev=d.data;
-          setTile('EVA Validation','found');
-          addCard({platform:'EVA Email Validation',found:true,url:null,category:'EMAIL',
-            _extra:'Valid syntax: '+(ev.valid_syntax?'✓':'✗')+' · Deliverable: '+(ev.deliverable?'✓ Yes':'✗ No')+' · Disposable: '+(ev.disposable?'⚠ Yes':'✓ No')+' · WebMail: '+(ev.webmail?'Yes':'No')});
-          found++;log('✓ EVA: deliverable='+ev.deliverable,'ok');
-        }else setTile('EVA Validation','notfound');}
-        else setTile('EVA Validation','notfound');
-      }catch{scanned++;setTile('EVA Validation','notfound');log('EVA: no result','');}
-      updateCounts(found,scanned,totalExpected);
-    })(),
-    /* 5 — MailCheck.ai */
-    (async function(){
-      setTile('MailCheck.ai','checking');
-      try{
-        var c=new AbortController();setTimeout(function(){c.abort();},5000);
-        var r=await fetch('https://api.mailcheck.ai/email/'+emailEnc,{signal:c.signal,mode:'cors'});
-        scanned++;
-        if(r.ok){var d=await r.json();
-          setTile('MailCheck.ai','found');
-          addCard({platform:'MailCheck.ai',found:true,url:null,category:'EMAIL',
-            _extra:'Disposable: '+(d.disposable?'⚠ Yes':'✓ No')+' · MX Valid: '+(d.mx?'✓ Yes':'✗ No')+' · Alias: '+(d.alias?'Yes':'No')});
-          found++;log('MailCheck: disposable='+d.disposable,'ok');
-        }else setTile('MailCheck.ai','notfound');
-      }catch{scanned++;setTile('MailCheck.ai','notfound');log('MailCheck: no result','');}
-      updateCounts(found,scanned,totalExpected);
-    })(),
-    /* 6 — All 46 verified platforms (username part) */
-    ...verified.map(async function(p){
-      if(_scanAbort&&_scanAbort.signal.aborted)return;
-      setTile(p.name,'checking');
-      var ctrl=new AbortController();
-      var to=setTimeout(function(){ctrl.abort();},7000);
-      var url=p.url.replace('{u}',encodeURIComponent(user));
-      try{
-        var opts={signal:ctrl.signal,headers:p.headers||{},mode:p.noCors?'no-cors':'cors'};
-        if(p.method==='POST'){opts.method='POST';opts.body=p.bodyFn?p.bodyFn(user):'{}';opts.headers=Object.assign({'Content-Type':'application/json'},p.headers||{});}
-        var res=await fetch(url,opts);clearTimeout(to);
-        var data;if(p.noCors){data={};}else{try{data=await res.json();}catch{data={};}}
-        var hit=p.check(data,user),lnk=p.link?p.link(data,user):null;
-        scanned++;
-        if(hit){found++;setTile(p.name,'found');addBlip();addCard({platform:p.name,url:lnk,category:p.cat,found:true,time:'0'});log('✓ '+p.name+': found '+user,'ok');}
-        else setTile(p.name,'notfound');
-      }catch{clearTimeout(to);scanned++;setTile(p.name,'notfound');}
-      updateCounts(found,scanned,totalExpected);
-    })
-  ];
-  await Promise.allSettled(allChecks);
+        var ctrl2=new AbortController();var to2=setTimeout(function(){ctrl2.abort();},55000);
+        var res2=await fetch('/api/username?u='+encodeURIComponent(user),{signal:ctrl2.signal});clearTimeout(to2);
+        if(!res2.ok)throw new Error('Username API '+res2.status);
+        var d2=await res2.json();
+        (d2.results||[]).forEach(function(r){
+          scanned++;
+          if(r.status==='found'){
+            found++;setTile(r.name,'found');addBlip();
+            addCard({platform:r.name,url:r.url,category:r.cat,found:true,unverified:true,
+              _extra:'Username "'+esc(user)+'" found — not confirmed as same person'});
+            log('? '+r.name+': same username as email prefix','');
+          }else if(r.status==='unverified'){
+            setTile(r.name,'unverified');
+          }else{
+            setTile(r.name,'notfound');
+          }
+          updateCounts(found,scanned,totalExpected);
+        });
+      }catch(e3){
+        log('Username API error: '+e3.message,'err');
+        verified.forEach(function(p){scanned++;setTile(p.name,'unverified');updateCounts(found,scanned,totalExpected);});
+      }
+    })()
+  ]);
 
   /* Email OSINT investigation card */
   var infoCard=document.createElement('div');infoCard.className='result-card';infoCard.style.opacity='0';
@@ -2431,7 +2402,7 @@ async function browserScanEmail(email){
     '<span class="result-platform">Email OSINT</span><span class="result-cat">'+esc(domain)+'</span>'+
     '<span class="result-status status-found">✓ Analysed</span></div>'+
     '<div style="margin:12px 0 4px">'+
-      '<div class="email-osint-section"><div class="email-osint-label">🔓 Breach & Reputation</div><div class="email-osint-links">'+
+      '<div class="email-osint-section"><div class="email-osint-label">🔓 Breach &amp; Reputation</div><div class="email-osint-links">'+
         mkLink('Have I Been Pwned','https://haveibeenpwned.com/account/'+emailEnc)+
         mkLink('Dehashed','https://dehashed.com/search?query='+emailEnc)+
         mkLink('Intelligence X','https://intelx.io/?s='+emailEnc)+
@@ -2446,20 +2417,20 @@ async function browserScanEmail(email){
         mkLink('MailTester','https://www.mail-tester.com/')+
       '</div></div>'+
       '<div class="email-osint-section"><div class="email-osint-label">🔍 Search Engines</div><div class="email-osint-links">'+
-        mkLink('Google',         'https://www.google.com/search?q='+qEnc)+
-        mkLink('Bing',           'https://www.bing.com/search?q='+qEnc)+
-        mkLink('DuckDuckGo',     'https://duckduckgo.com/?q='+qEnc)+
-        mkLink('Yandex',         'https://yandex.com/search/?text='+qEnc)+
-        mkLink('StartPage',      'https://www.startpage.com/search?q='+qEnc)+
+        mkLink('Google','https://www.google.com/search?q='+qEnc)+
+        mkLink('Bing','https://www.bing.com/search?q='+qEnc)+
+        mkLink('DuckDuckGo','https://duckduckgo.com/?q='+qEnc)+
+        mkLink('Yandex','https://yandex.com/search/?text='+qEnc)+
+        mkLink('StartPage','https://www.startpage.com/search?q='+qEnc)+
       '</div></div>'+
       '<div class="email-osint-section"><div class="email-osint-label">👤 People Search</div><div class="email-osint-links">'+
-        mkLink('Spokeo',         'https://www.spokeo.com/email-search/'+emailEnc)+
-        mkLink('BeenVerified',   'https://www.beenverified.com/email/'+emailEnc+'/')+
-        mkLink('TruthFinder',    'https://www.truthfinder.com/email-search/'+emailEnc+'/')+
-        mkLink('Pipl',           'https://pipl.com/search/?q='+emailEnc+'&l=&sloc=&in=1')+
-        mkLink('epieos',         'https://epieos.com/?q='+emailEnc+'&t=email')+
-        mkLink('WhitePages',     'https://www.whitepages.com/email/'+emailEnc)+
-        mkLink('Intelius',       'https://www.intelius.com/email-lookup/'+emailEnc+'/')+
+        mkLink('Spokeo','https://www.spokeo.com/email-search/'+emailEnc)+
+        mkLink('BeenVerified','https://www.beenverified.com/email/'+emailEnc+'/')+
+        mkLink('TruthFinder','https://www.truthfinder.com/email-search/'+emailEnc+'/')+
+        mkLink('Pipl','https://pipl.com/search/?q='+emailEnc+'&l=&sloc=&in=1')+
+        mkLink('epieos','https://epieos.com/?q='+emailEnc+'&t=email')+
+        mkLink('WhitePages','https://www.whitepages.com/email/'+emailEnc)+
+        mkLink('Intelius','https://www.intelius.com/email-lookup/'+emailEnc+'/')+
       '</div></div>'+
       '<div class="email-osint-section"><div class="email-osint-label">🛠 OSINT Tools</div><div class="email-osint-links">'+
         mkLink('Epieos (Google Acct)','https://epieos.com/?q='+emailEnc+'&t=email')+
@@ -2705,134 +2676,87 @@ function parseRdap(d){
 }
 
 async function browserScanPhone(fullNumber){
-  var n=fullNumber.replace(/\s+/g,'');
-  /* Match dial code */
-  var country=null,dial='+1',iso='US';
-  var sorted=DIAL_CODES.slice().sort(function(a,b){return b[0].length-a[0].length;});
-  for(var i=0;i<sorted.length;i++){if(n.startsWith(sorted[i][0])){dial=sorted[i][0];iso=sorted[i][1];country=sorted[i][2];break;}}
-  if(!country){var c=DIAL_CODES.find(function(d){return d[1]==='US';});country=c?c[2]:'United States';}
-  var local=n.slice(dial.length).replace(/\D/g,'');
-  var e164=dial+local;
-  log('Phone lookup: '+e164+' ('+country+')','ok');
+  var n=fullNumber.replace(/\s+/g,'').replace(/^00/,'+');
+  if(!n.startsWith('+'))n='+'+n;
+  var e164=n;
+  log('Phone lookup: '+e164,'ok');
   document.getElementById('scan-status-text').textContent='Analysing '+e164+'...';
   document.getElementById('results-content').innerHTML='';
-  updateCounts(0,0,3);
+  updateCounts(0,0,1);
 
-  /* ─ 1. Load libphonenumber-js (max build — full type metadata) ─ */
-  if(!window.libphonenumber){
-    await new Promise(function(resolve){
-      var s=document.createElement('script');
-      s.src='https://cdn.jsdelivr.net/npm/libphonenumber-js@1.11.4/max/index.min.js';
-      s.onload=resolve;s.onerror=resolve;
-      document.head.appendChild(s);
-    });
-  }
-  var TYPE_LABELS={MOBILE:'Mobile',FIXED_LINE:'Landline',FIXED_LINE_OR_MOBILE:'Mobile / Landline',TOLL_FREE:'Toll-Free',PREMIUM_RATE:'Premium Rate',SHARED_COST:'Shared Cost',VOIP:'VoIP',PERSONAL_NUMBER:'Personal Number',PAGER:'Pager',UAN:'Universal Access',VOICEMAIL:'Voicemail'};
-  var pn=null,isValid=true,lineType=null,intlFmt=e164,natFmt=local,detectedCountry=iso;
-  if(window.libphonenumber){
-    try{
-      pn=window.libphonenumber.parsePhoneNumber(e164);
-      isValid=pn.isValid();
-      var rawType=pn.getType()||'';
-      lineType=TYPE_LABELS[rawType]||(rawType?rawType.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();}):null);
-      intlFmt=pn.formatInternational();
-      natFmt=pn.formatNational();
-      detectedCountry=pn.country||iso;
-    }catch(e){log('libphonenumber parse: '+e,'warn');}
-  }
-  updateCounts(1,1,3);
-
-  /* ─ 2. Carrier / line-type lookup (free APIs) ─ */
-  var carrier=null;
-  var apiLineType=null;
-  /* Try veriphone.io — returns phone_type reliably, carrier only for some numbers */
   try{
-    var ctrl=new AbortController();setTimeout(function(){ctrl.abort();},7000);
-    var r=await fetch('https://api.veriphone.io/v2/verify?phone='+encodeURIComponent(e164)+'&default_country='+encodeURIComponent(detectedCountry),{signal:ctrl.signal,mode:'cors'});
-    if(r.ok){
-      var d=await r.json();
-      if(d.carrier&&d.carrier.trim()&&d.carrier.toLowerCase()!=='unknown')carrier=d.carrier.trim();
-      if(d.phone_type&&d.phone_type.toLowerCase()!=='unknown'&&d.phone_type.trim()){
-        var vt=d.phone_type.trim().toUpperCase().replace(/[ -]/g,'_');
-        apiLineType=TYPE_LABELS[vt]||(d.phone_type.charAt(0).toUpperCase()+d.phone_type.slice(1).toLowerCase());
-      }
-      if(d.phone_valid!==undefined)isValid=!!d.phone_valid;
+    var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},15000);
+    var res=await fetch('/api/phone?p='+encodeURIComponent(e164),{signal:ctrl.signal});clearTimeout(to);
+    if(!res.ok)throw new Error('Phone API '+res.status);
+    var d=await res.json();
+
+    if(d.error){log('Phone: '+d.error,'err');finishDisplay();return;}
+
+    var isValid=d.valid||false;
+    var intlFmt=d.intl||e164;
+    var natFmt=d.national||e164;
+    var lineType=d.line_type||null;
+    var carrier=d.carrier_name||null;
+    var country=d.country||d.iso||'';
+    var iso=d.iso||'';
+    var dial=d.dial||'';
+    var validityText=d.format_text||'Unknown';
+    var validityColor=isValid?'var(--lime)':'var(--risk)';
+
+    function row(label,value,accent){
+      return'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
+        '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">'+esc(label)+'</div>'+
+        '<div style="font:'+(accent?'700':'500')+' 13px var(--font-data);color:'+(accent?'var(--lime)':'rgba(255,255,255,.88)')+';word-break:break-all">'+value+'</div>'+
+        '</div>';
     }
-  }catch(e2){log('veriphone: '+e2,'');}
-  /* Promote API line type over libphonenumber if we got one */
-  if(apiLineType)lineType=apiLineType;
-  /* Fallback carrier: numverify public endpoint */
-  if(!carrier){
-    try{
-      var ctrl2=new AbortController();setTimeout(function(){ctrl2.abort();},6000);
-      var r2=await fetch('https://phonevalidation.abstractapi.com/v1/?api_key=a04de0a7a8674a909fbbbad8b0e2bd55&phone='+encodeURIComponent(e164),{signal:ctrl2.signal,mode:'cors'});
-      if(r2.ok){
-        var d2=await r2.json();
-        if(d2.carrier&&d2.carrier.name&&d2.carrier.name.toLowerCase()!=='unknown')carrier=d2.carrier.name;
-        if(!lineType&&d2.type&&d2.type.toLowerCase()!=='unknown'){
-          var at=d2.type.trim().toUpperCase().replace(/[ -]/g,'_');
-          lineType=TYPE_LABELS[at]||(d2.type.charAt(0).toUpperCase()+d2.type.slice(1).toLowerCase());
-        }
-      }
-    }catch{}
-  }
-  updateCounts(2,2,3);
 
-  /* ─ 3. Build flag emoji ─ */
-  function flag(isoCode){
-    if(!isoCode||isoCode.length!==2)return '';
-    return String.fromCodePoint(0x1F1E6+isoCode.toUpperCase().charCodeAt(0)-65,0x1F1E6+isoCode.toUpperCase().charCodeAt(1)-65);
-  }
+    var html=
+      '<div class="result-card-top" style="margin-bottom:16px">'+
+        '<div class="result-fav" style="font-size:20px">'+esc(flag(country)||'☎')+'</div>'+
+        '<span class="result-platform" style="font-size:17px">'+esc(intlFmt)+'</span>'+
+        '<span class="result-status '+(isValid?'status-found':'status-notfound')+'">'+(isValid?'✓ Valid':'✗ Invalid')+'</span>'+
+      '</div>'+
+      '<div style="margin-bottom:16px">'+
+        row('Number',esc(e164),true)+
+        '<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
+          '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Validity</div>'+
+          '<div style="font:600 13px var(--font-data);color:'+validityColor+'">'+esc(validityText)+'</div>'+
+        '</div>'+
+        (lineType?row('Line type',esc(lineType)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Line type</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Undetermined for this prefix</div></div>')+
+        (carrier?row('Carrier',esc(carrier)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Carrier</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Use Truecaller / WhitePages for carrier info</div></div>')+
+        row('International format',esc(intlFmt))+
+        row('National format',esc(natFmt))+
+        (country?row('Country',esc(country+(dial?' ('+dial+')':''))):'');
 
-  /* ─ Render card ─ */
-  function row(label,value,accent){
-    return'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
-      '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">'+esc(label)+'</div>'+
-      '<div style="font:'+(accent?'700':'500')+' 13px var(--font-data);color:'+(accent?'var(--lime)':'rgba(255,255,255,.88)')+';word-break:break-all">'+value+'</div>'+
+    if(d.india_mobile){
+      html+='<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
+        '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">India Mobile</div>'+
+        '<div style="font:600 13px var(--font-data);color:var(--lime)">✓ Valid India mobile prefix</div></div>';
+    }
+
+    html+=
+      '</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)">'+
+        '<a class="open-btn" href="https://www.truecaller.com/search/'+esc(iso.toLowerCase())+'/'+esc(natFmt.replace(/\D/g,''))+'" target="_blank" rel="noopener noreferrer">Truecaller ↗</a>'+
+        '<a class="open-btn" href="https://www.numlookup.com/?q='+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">NumLookup ↗</a>'+
+        '<a class="open-btn" href="https://www.spokeo.com/phone/'+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">Spokeo ↗</a>'+
+        '<a class="open-btn" href="https://www.whitepages.com/phone/'+esc(e164)+'" target="_blank" rel="noopener noreferrer">WhitePages ↗</a>'+
       '</div>';
+
+    var wrap=document.getElementById('results-content');
+    var card=document.createElement('div');card.className='result-card';card.style.opacity='0';
+    card.innerHTML=html;
+    wrap.appendChild(card);
+    if(typeof anime!=='undefined')anime({targets:card,opacity:[0,1],translateY:[-10,0],scale:[0.97,1],duration:480,easing:'spring(1,80,12,0)'});
+    else card.style.opacity='1';
+
+    updateCounts(1,1,1);stopRadar();stopTimer();
+    document.getElementById('scan-status-text').textContent='Phone analysis complete — '+intlFmt;
+    log('Phone: valid='+isValid+' type='+lineType+(carrier?' carrier='+carrier:''),'ok');
+  }catch(err){
+    log('Phone scan error: '+err.message,'err');
+    updateCounts(0,1,1);stopRadar();stopTimer();
   }
-
-  var validityText=isValid?'Valid, active number':'Invalid / unverified';
-  var validityColor=isValid?'var(--lime)':'var(--risk)';
-
-  var html=
-    '<div class="result-card-top" style="margin-bottom:16px">'+
-      '<div class="result-fav" style="font-size:20px">'+esc(flag(detectedCountry)||'☎')+'</div>'+
-      '<span class="result-platform" style="font-size:17px">'+esc(intlFmt)+'</span>'+
-      '<span class="result-status '+(isValid?'status-found':'status-notfound')+'">'+(isValid?'✓ Valid':'✗ Invalid')+'</span>'+
-    '</div>'+
-    '<div style="margin-bottom:16px">'+
-      row('Number',esc(e164),true)+
-      '<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
-        '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Validity</div>'+
-        '<div style="font:600 13px var(--font-data);color:'+validityColor+'">'+esc(validityText)+'</div>'+
-      '</div>'+
-      (lineType?row('Line type',esc(lineType)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Line type</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Undetermined for this prefix</div></div>')+
-      (carrier?row('Carrier',esc(carrier)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Carrier</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Use Truecaller / WhitePages for carrier info</div></div>')+
-      row('International format',esc(intlFmt))+
-      row('National format',esc(natFmt))+
-      '<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
-        '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Country / region</div>'+
-        '<div style="font:600 13px var(--font-data);color:rgba(255,255,255,.88)">'+esc(flag(detectedCountry)+' '+country+' ('+dial+')')+'</div>'+
-      '</div>'+
-    '</div>'+
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)">'+
-      '<a class="open-btn" href="https://www.truecaller.com/search/'+esc(detectedCountry.toLowerCase())+'/'+esc(local)+'" target="_blank" rel="noopener noreferrer">Truecaller ↗</a>'+
-      '<a class="open-btn" href="https://www.numlookup.com/?q='+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">NumLookup ↗</a>'+
-      '<a class="open-btn" href="https://www.spokeo.com/phone/'+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">Spokeo ↗</a>'+
-      '<a class="open-btn" href="https://www.whitepages.com/phone/'+esc(e164)+'" target="_blank" rel="noopener noreferrer">WhitePages ↗</a>'+
-    '</div>';
-
-  var wrap=document.getElementById('results-content');
-  var card=document.createElement('div');card.className='result-card';card.style.opacity='0';
-  card.innerHTML=html;
-  wrap.appendChild(card);
-  if(typeof anime!=='undefined')anime({targets:card,opacity:[0,1],translateY:[-10,0],scale:[0.97,1],duration:480,easing:'spring(1,80,12,0)'});
-  else card.style.opacity='1';
-
-  updateCounts(1,3,3);stopRadar();stopTimer();
-  document.getElementById('scan-status-text').textContent='Phone analysis complete — '+intlFmt;
-  log('Phone: valid='+isValid+' type='+lineType+(carrier?' carrier='+carrier:''),'ok');
   finishDisplay();
 }
 function updateCounts(f,s,t){
@@ -2888,7 +2812,7 @@ function addCard(msg){
       favHtml+
       '<span class="result-platform">'+esc(platformName)+'</span>'+
       catBadge+
-      '<span class="result-status '+(found?'status-found':'status-notfound')+'">'+(found?'✓ Found':'✗ Not found')+'</span>'+
+      '<span class="result-status '+(msg.info?'status-unverified':msg.unverified?'status-unverified':found?'status-found':'status-notfound')+'">'+(msg.info?'ℹ Info':msg.unverified?'? Unverified':found?'✓ Found':'✗ Not found')+'</span>'+
     '</div>'+
     extraRow+
     linkRow+

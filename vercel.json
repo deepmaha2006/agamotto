@@ -2,11 +2,27 @@
   "version": 2,
   "builds": [
     {
+      "src": "api/*.py",
+      "use": "@vercel/python"
+    },
+    {
       "src": "static/**",
       "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/api/username",
+      "dest": "/api/username.py"
+    },
+    {
+      "src": "/api/email",
+      "dest": "/api/email.py"
+    },
+    {
+      "src": "/api/phone",
+      "dest": "/api/phone.py"
+    },
     {
       "src": "/",
       "dest": "/static/index.html"
