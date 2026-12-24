@@ -24,6 +24,7 @@
   --gutter:clamp(20px,5vw,80px);--max:1360px;
   --section-y:clamp(80px,10vw,160px);
   --display-lg:clamp(34px,4.6vw,68px);
+  --hero-fs:clamp(44px,5.6vw,88px);
   --lead:clamp(16px,1.35vw,20px);
   --ease-out:cubic-bezier(.22,1,.36,1);
   --ease-snap:cubic-bezier(.34,1.56,.64,1);
@@ -61,6 +62,11 @@ a{color:inherit;text-decoration:none}
 .hdr-nav{display:flex;align-items:center;gap:28px}
 .hdr-link{font:500 13px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;opacity:.7;transition:opacity .2s}
 .hdr-link:hover{opacity:1}
+.gh-star-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--ink-line);border-radius:999px;font:600 11px/1 var(--font-data);color:rgba(255,255,255,.75);background:transparent;cursor:pointer;transition:border-color .2s,color .2s;text-decoration:none;white-space:nowrap}
+.gh-star-btn:hover{border-color:var(--lime);color:var(--lime)}
+.gh-star-btn svg{width:14px;height:14px;flex-shrink:0}
+.gh-star-count{min-width:1ch}
+@media(max-width:600px){.gh-star-label{display:none}}
 
 /* BUTTONS */
 .btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:2px solid var(--ink);border-radius:999px;font:700 12px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:4px 4px 0 0 var(--ink);transition:transform .28s var(--ease-out),box-shadow .28s var(--ease-out),color .25s;background:transparent}
@@ -100,13 +106,15 @@ a{color:inherit;text-decoration:none}
 /* HERO */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(100px,12vh,160px) 0 clamp(60px,8vh,100px);overflow:clip;z-index:1}
 .hero-inner{position:relative}
-.hero-title{font:400 clamp(44px,5.6vw,108px)/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:clamp(28px,4vh,48px)}
+.hero-title{font:400 var(--hero-fs)/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:clamp(28px,4vh,48px);position:relative;z-index:10}
 .line{display:block}
 .mask{display:inline-block;overflow:hidden;padding:.07em .03em .11em;margin:-.07em -.03em -.11em;vertical-align:bottom}
 .word{display:inline-block;will-change:transform,opacity}
 .mark{background:var(--lime);color:var(--ink);padding:0 .14em .08em;border-radius:.24em;line-height:1}
+@keyframes strikeIn{from{transform:rotate(-2deg) scaleX(0)}to{transform:rotate(-2deg) scaleX(1)}}
 .strike{position:relative;display:inline-block}
-.strike::after{content:"";position:absolute;left:-.05em;right:-.05em;top:55%;height:.12em;border-radius:99px;background:var(--lime);transform:rotate(-2deg) scaleX(var(--cut,0));transform-origin:0 50%}
+.strike::after{content:"";position:absolute;left:-.05em;right:-.05em;top:55%;height:.12em;border-radius:99px;background:var(--lime);transform:rotate(-2deg) scaleX(0);transform-origin:0 50%;animation:strikeIn .55s .9s ease-out forwards}
+@media(prefers-reduced-motion:reduce){.strike::after{animation:none;transform:rotate(-2deg) scaleX(1)}}
 .spin{display:inline-block;width:.65em;height:.65em;margin:0 .08em;vertical-align:-.06em;background:var(--lime);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);will-change:transform;filter:drop-shadow(3px 4px 0 var(--lime-deep))}
 .hero-below{max-width:min(700px,90vw)}
 .hero-below .lead{margin-bottom:clamp(24px,4vh,40px);font-size:clamp(16px,1.4vw,20px);line-height:1.7;color:rgba(255,255,255,.75)}
@@ -120,7 +128,7 @@ a{color:inherit;text-decoration:none}
 .tpill.err{border-color:var(--risk);color:var(--risk)}
 
 /* EYE SEAL */
-.hero-badge-wrap{position:absolute;right:0;top:calc(2 * clamp(44px,5.6vw,108px) * 1.1);width:clamp(220px,27vw,510px)}
+.hero-badge-wrap{position:absolute;right:0;top:calc(2 * var(--hero-fs) * 1.1);width:clamp(220px,27vw,440px);max-width:440px}
 .seal{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:var(--lime);box-shadow:10px 11px 0 0 var(--lime-deep);will-change:transform;overflow:visible}
 @keyframes spinRotate{to{rotate:360deg}}
 .seal-ring{position:absolute;inset:0;width:100%;height:100%;will-change:transform;animation:spinRotate 22s linear infinite}
@@ -131,13 +139,13 @@ a{color:inherit;text-decoration:none}
 .eye-svg{position:absolute;left:14%;top:14%;width:72%;will-change:transform;filter:drop-shadow(5px 6px 0 #2d5908)}
 .iris{will-change:transform}
 /* HERO STICKER TAGS */
-.htag{position:absolute;font:800 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:7px 15px;border-radius:99px;user-select:none;pointer-events:none;white-space:nowrap;animation:htagFloat 3.5s ease-in-out var(--htag-delay,0s) infinite}
+.htag{position:absolute;font:800 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:7px 15px;border-radius:99px;user-select:none;pointer-events:none;white-space:nowrap;animation:htagFloat 3.5s ease-in-out var(--htag-delay,0s) infinite;z-index:5}
 @keyframes htagFloat{0%,100%{transform:rotate(var(--htag-rot,0deg)) translateY(0)}50%{transform:rotate(var(--htag-rot,0deg)) translateY(-6px)}}
 .htag-green{background:var(--lime);color:var(--ink);box-shadow:4px 5px 0 var(--lime-deep)}
 .htag-white{background:var(--white);color:var(--ink);box-shadow:4px 5px 0 rgba(0,0,0,.18)}
 .htag-platforms{--htag-rot:-8deg;--htag-delay:.2s;top:-36px;left:0}
 .htag-opensource{--htag-rot:5deg;--htag-delay:.6s;top:clamp(16px,2vh,32px);right:0}
-.htag-scantypes{--htag-rot:-5deg;--htag-delay:.4s;top:calc(2*clamp(44px,5.6vw,108px)*1.1 + clamp(44px,5.6vw,108px)*.4);right:calc(clamp(220px,27vw,510px) + 20px)}
+.htag-scantypes{--htag-rot:-5deg;--htag-delay:.4s;top:calc(2*var(--hero-fs)*1.1 + var(--hero-fs)*1.6 + 8px);right:calc(clamp(220px,27vw,440px) + 20px)}
 
 /* STATS */
 .stats{background:var(--lime-soft);padding:clamp(60px,8vw,100px) 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
@@ -437,7 +445,7 @@ a{color:inherit;text-decoration:none}
 
 /* RESPONSIVE */
 @media(max-width:1100px){
-  .hero-badge-wrap{position:static;width:min(70vw,280px);margin:clamp(32px,5vw,48px) auto 0}
+  .hero-badge-wrap{position:static;width:min(70vw,260px);margin:clamp(32px,5vw,48px) auto 0;max-width:260px}
   .hero-below{max-width:none}
   .htag-scantypes{display:none}
   .ways-grid{grid-template-columns:1fr 1fr}
@@ -518,6 +526,11 @@ a{color:inherit;text-decoration:none}
       <a href="#scanner" class="hdr-link" data-tab="username">Username</a>
       <a href="#scanner" class="hdr-link" data-tab="email">Email</a>
       <a href="#scanner" class="hdr-link" data-tab="domain">Domain</a>
+      <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener noreferrer" class="gh-star-btn" id="gh-star-btn" aria-label="Star on GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+        <span class="gh-star-label">Star</span>
+        <span class="gh-star-count" id="gh-star-count" style="display:none"></span>
+      </a>
       <a href="#scanner" class="btn btn-lime btn-sm">
         <span class="flood"><i></i></span>
         <span class="label">Start scanning</span>
@@ -543,7 +556,7 @@ a{color:inherit;text-decoration:none}
         <span class="mask"><b class="word">EVERY</b></span>
       </span>
       <span class="line" aria-hidden="true">
-        <span class="mask"><b class="word mark">PUBLIC</b></span><span class="mask"><b class="word">&nbsp;TRACE.</b></span>
+        <span class="mask"><b class="word mark">PUBLIC</b></span> <span class="mask"><b class="word">TRACE.</b></span>
       </span>
       <span class="line" aria-hidden="true">
         <span class="mask"><b class="word">NOT&nbsp;THE</b></span>
@@ -560,7 +573,7 @@ a{color:inherit;text-decoration:none}
       <p class="lead">Agamotto checks public sources for a username, email, phone number or domain — then shows where each result came from and how sure it is.</p>
       <form class="search-bar" role="search" id="hero-form">
         <label class="sr" for="search-inp">Username, email, phone or domain</label>
-        <input id="search-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username, email, +1234, or domain.com">
+        <input id="search-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Username, email, phone, domain">
         <button class="btn btn-lime" type="submit">
           <span class="flood"><i></i></span>
           <span class="label">Scan ↗</span>
@@ -579,7 +592,7 @@ a{color:inherit;text-decoration:none}
       <div class="seal">
         <svg class="seal-ring" viewBox="0 0 400 400">
           <defs><path id="rp" d="M200,200 m-164,0 a164,164 0 1,1 328,0 a164,164 0 1,1 -328,0"/></defs>
-          <text><textPath href="#rp" textLength="1030" lengthAdjust="spacing">SEE WHAT IS PUBLIC  ✦  CHECK THE SOURCE  ✦  </textPath></text>
+          <text><textPath href="#rp" textLength="1030" lengthAdjust="spacing">  SEE WHAT IS PUBLIC  ✦  CHECK THE SOURCE  ✦  </textPath></text>
         </svg>
         <div class="seal-core"></div>
         <svg class="eye-svg" viewBox="0 0 100 100">
@@ -798,6 +811,7 @@ a{color:inherit;text-decoration:none}
       <h2>Scan Results</h2>
       <select id="cat-filter" class="filter-select" aria-label="Filter by category"><option value="">All categories</option></select>
     </div>
+    <p id="scan-summary" class="scan-status-text" style="margin-bottom:16px" hidden aria-live="polite"></p>
     <div id="results-content" class="results-grid" aria-live="polite" aria-label="Scan results"></div>
     <div id="quick-links-section" class="quick-links-section" hidden>
       <div class="quick-links-header">
@@ -1222,7 +1236,7 @@ function initWorld(){
 function initAll(){
   [initWorld,initHero,initIris,initReveal,initStats,initPills,initStamps,initHeader,
    initHeroForm,initTabLinks,initScanTabs,populateCountrySelect,initValidation,initScanButtons,
-   initStickers
+   initStickers,loadStarCount,initCatFilter
   ].forEach(function(fn){
     try{fn();}catch(err){console.error('[init] '+fn.name+' failed:',err);}
   });
@@ -1254,7 +1268,7 @@ function initHero(){
     .add({targets:'.seal',scale:[0,1],rotate:[-130,0],opacity:[0,1],duration:1100,easing:'cubicBezier(0.34,1.56,0.64,1)'},400)
     .add({targets:'.eye-svg',scaleY:[.04,1],opacity:[0,1],transformOrigin:'50% 50%',duration:1200},1000)
     .add({targets:'.hero-below > *',translateY:[32,0],opacity:[0,1],duration:900,delay:anime.stagger(110)},650)
-    .add({targets:'.strike','--cut':[0,1],duration:650},820);
+    ;
 }
 
 /* ── RING + SPIN ───────────────────────────────── */
@@ -1382,11 +1396,25 @@ function initHeader(){
 function detectType(val){
   var v=val.trim();
   if(!v)return null;
-  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return'email';
+  // Strip leading @ before type detection
+  var noAt=v.replace(/^@+/,'');
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(noAt))return'email';
   var d=v.replace(/[\s().-]/g,'');
   if(/^\+?\d{7,15}$/.test(d))return'phone';
-  if(/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(v))return'domain';
+  if(/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(noAt))return'domain';
   return'username';
+}
+function parsePhoneHero(val){
+  // For a full E.164 like +919829012345, extract dial code and local number
+  var v=val.trim().replace(/[\s()-]/g,'');
+  if(!v.startsWith('+'))return null;
+  // Try longest match first against DIAL_CODES
+  var best=null,bestLen=0;
+  for(var i=0;i<DIAL_CODES.length;i++){
+    var dial=DIAL_CODES[i][0],iso=DIAL_CODES[i][1];
+    if(v.startsWith(dial)&&dial.length>bestLen){best={dial:dial,iso:iso,local:v.slice(dial.length)};bestLen=dial.length;}
+  }
+  return best;
 }
 
 /* ── HERO FORM ─────────────────────────────────── */
@@ -1406,16 +1434,36 @@ function initHeroForm(){
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    var val=inp.value.trim();
+    var val=inp.value.trim().replace(/^\s*@+/,'');
     if(!val){inp.focus();return;}
     var type=detectType(val);
     if(!type){setPills(null,true);inp.focus();inp.classList.add('input-error');setTimeout(function(){inp.classList.remove('input-error');},400);return;}
     setPills(type,false);
     switchTab(type);
-    var ti=document.getElementById('inp-'+type);
-    if(ti)ti.value=val;
+    var scanVal=val;
+    if(type==='phone'){
+      var parsed=parsePhoneHero(val);
+      if(parsed){
+        // Auto-select country and fill local number
+        var sel=document.getElementById('inp-country-sel');
+        if(sel){
+          for(var oi=0;oi<sel.options.length;oi++){
+            if(sel.options[oi].value.startsWith(parsed.dial+'|')){sel.selectedIndex=oi;break;}
+          }
+        }
+        var pi=document.getElementById('inp-phone');
+        if(pi)pi.value=parsed.local;
+        scanVal=parsed.dial+parsed.local;
+      }else{
+        var pi2=document.getElementById('inp-phone');
+        if(pi2)pi2.value=val;
+      }
+    } else {
+      var ti=document.getElementById('inp-'+type);
+      if(ti)ti.value=val;
+    }
     document.getElementById('scanner').scrollIntoView({behavior:'smooth',block:'start'});
-    setTimeout(function(){startScan(type,val);},600);
+    setTimeout(function(){startScan(type,scanVal);},600);
   });
 }
 
@@ -1447,6 +1495,19 @@ function switchTab(tab){
     var panel=document.getElementById('panel-'+tab);
     if(panel)anime({targets:panel,opacity:[0,1],translateX:[12,0],duration:320,easing:'cubicBezier(0.22,1,0.36,1)'});
   }
+}
+
+/* ── CATEGORY FILTER ───────────────────────────── */
+function initCatFilter(){
+  var sel=document.getElementById('cat-filter');if(!sel)return;
+  sel.addEventListener('change',function(){
+    var cat=sel.value;
+    var wrap=document.getElementById('results-content');if(!wrap)return;
+    Array.from(wrap.children).forEach(function(card){
+      var c=card.dataset.cat||'';
+      card.style.display=(cat===''||c===cat)?'':'none';
+    });
+  });
 }
 
 /* ── SCAN BUTTONS ──────────────────────────────── */
@@ -1610,7 +1671,7 @@ function sanitizeInput(type,val){
   var v=val.trim();
   if(SQL_RE.test(v)||XSS_RE.test(v))return null;
   if(type==='domain'){v=v.replace(/^https?:\/\//i,'').replace(/\/.*$/,'').replace(/[^a-zA-Z0-9.\-:]/g,'');}
-  if(type==='username'){v=v.replace(/[^a-zA-Z0-9._\-]/g,'');}
+  if(type==='username'){v=v.replace(/^@+/,'').replace(/[^a-zA-Z0-9._\-]/g,'');}
   if(type==='email'){v=v.toLowerCase().replace(/[<>"';\\/]/g,'');}
   if(type==='phone'){v=v.replace(/\D/g,'');}
   return v||null;
@@ -2203,6 +2264,7 @@ function resetUI(){
   document.getElementById('scan-status-text').textContent='Initializing...';
   document.getElementById('results-content').innerHTML='';
   document.getElementById('platform-grid').innerHTML='';
+  var sumEl=document.getElementById('scan-summary');if(sumEl){sumEl.hidden=true;sumEl.textContent='';}
   document.getElementById('quick-links-section').hidden=true;
   document.getElementById('quick-links-grid').innerHTML='';
   document.getElementById('results-wrapper').hidden=false;
@@ -2218,9 +2280,13 @@ function showDisplay(scrollNow){
   if(scrollNow!==false)document.getElementById('results-wrapper').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function finishDisplay(){
-  document.getElementById('scan-display').hidden=true;
+  // Keep scan-display visible so counts remain readable; just hide progress bar + spinner
   document.getElementById('platform-grid').hidden=true;
   document.getElementById('scanner').classList.add('results-active');
+  // Show a compact summary in results header
+  var status=document.getElementById('scan-status-text');
+  var sumEl=document.getElementById('scan-summary');
+  if(status&&sumEl){sumEl.textContent=status.textContent;sumEl.hidden=false;}
   document.getElementById('results-wrapper').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function startRadar(){
@@ -2253,10 +2319,6 @@ async function browserScan(username){
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
   _tileIdx=0;
   verified.forEach(function(p){makeTile(p.name);setTile(p.name,'checking');});
-  linkOnly.forEach(function(p){
-    var lnk=p.link?p.link(null,username):null;
-    if(lnk)addLinkPill(p.name,p.cat,lnk);
-  });
   try{
     var ctrl=new AbortController();
     var to=setTimeout(function(){ctrl.abort();},55000);
@@ -2264,7 +2326,19 @@ async function browserScan(username){
     clearTimeout(to);
     if(!res.ok)throw new Error('Backend error '+res.status);
     var data=await res.json();
-    (data.results||[]).forEach(function(r){
+    var results=data.results||[];
+    // Sort: found first, then unverified, then not_found
+    results.sort(function(a,b){
+      var rank={found:0,unverified:1,not_found:2};
+      return (rank[a.status]||2)-(rank[b.status]||2);
+    });
+    // Clear pre-rendered tiles and rebuild from backend results only
+    document.getElementById('platform-grid').innerHTML='';_tileIdx=0;
+    var seenNames=new Set();
+    var catSet=new Set();
+    results.forEach(function(r){
+      if(!seenNames.has(r.name)){seenNames.add(r.name);makeTile(r.name);}
+      if(r.cat)catSet.add(r.cat);
       scanned++;
       if(r.status==='found'){
         found++;setTile(r.name,'found');addBlip();
@@ -2279,15 +2353,50 @@ async function browserScan(username){
       }
       updateCounts(found,scanned,total);
     });
+    // Populate category filter
+    populateCatFilter(catSet);
+    // Profile links: skip platforms already shown as tiles
+    linkOnly.forEach(function(p){
+      if(!seenNames.has(p.name)){
+        var lnk=p.link?p.link(null,username):null;
+        if(lnk)addLinkPill(p.name,p.cat,lnk);
+      }
+    });
   }catch(e){
     log('Scan error: '+e.message,'err');
     verified.forEach(function(p){couldNotCheck++;setTile(p.name,'unverified');});
+    // Show retry card on network failure
+    var rc=document.getElementById('results-content');
+    if(rc&&found===0){
+      rc.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px">'+
+        '<div style="font:600 14px var(--font-body);color:var(--risk);margin-bottom:12px">⚠ Scan failed: '+esc(e.message)+'</div>'+
+        '<button class="btn btn-lime btn-sm" onclick="startScan(\'username\','+JSON.stringify(username)+')">'+
+          '<span class="flood"><i></i></span><span class="label">↺ Retry</span></button></div>';
+    }
   }
   stopRadar();stopTimer();
-  document.getElementById('scan-status-text').textContent=
-    found+' found · '+notFound+' not found · '+couldNotCheck+' could not check';
+  var statusTxt=found+' found · '+notFound+' not found · '+couldNotCheck+' could not check';
+  document.getElementById('scan-status-text').textContent=statusTxt;
+  if(found===0&&notFound>0&&couldNotCheck<verified.length/2){
+    var rc2=document.getElementById('results-content');
+    if(rc2&&!rc2.children.length){
+      rc2.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px;color:rgba(255,255,255,.5)">'+
+        '<div style="font:600 32px var(--font-display);margin-bottom:12px;opacity:.25">?</div>'+
+        '<div style="font:600 14px var(--font-body)">No public accounts found for "'+esc(username)+'"</div>'+
+        '<div style="font:400 12px var(--font-body);margin-top:8px;opacity:.6">Tried '+notFound+' platforms — this username doesn\'t appear in any public index</div></div>';
+    }
+  }
   log('Scan complete: '+found+' found, '+notFound+' not found, '+couldNotCheck+' could not check for "'+username+'"','ok');
   finishDisplay();
+}
+function populateCatFilter(catSet){
+  var sel=document.getElementById('cat-filter');if(!sel)return;
+  var prev=sel.value;
+  sel.innerHTML='<option value="">All categories</option>';
+  Array.from(catSet).sort().forEach(function(c){
+    var o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);
+  });
+  if(prev)sel.value=prev;
 }
 function addLinkPill(name,cat,url){
   var section=document.getElementById('quick-links-section');
@@ -2317,7 +2426,7 @@ async function browserScanEmail(email){
   var emailTiles=[
     {name:'Gravatar',cat:'SOCIAL'},{name:'GitHub Email',cat:'CODE'},{name:'Keybase Email',cat:'SOCIAL'},
     {name:'OpenPGP',cat:'SECURITY'},{name:'XposedOrNot',cat:'SECURITY'},
-    {name:'EVA Validation',cat:'EMAIL'},{name:'MailCheck.ai',cat:'EMAIL'}
+    {name:'MX Check',cat:'EMAIL'},{name:'MailCheck.ai',cat:'EMAIL'}
   ];
   var totalExpected=emailTiles.length+verified.length;
   var found=0,scanned=0;
@@ -2357,12 +2466,15 @@ async function browserScanEmail(email){
         ['Gravatar','GitHub Email','Keybase Email','OpenPGP','XposedOrNot'].forEach(function(n){
           if(!confirmedTiles.has(n)){scanned++;setTile(n,'notfound');updateCounts(found,scanned,totalExpected);}
         });
-        var eva=(d.validation||{}).eva;
-        if(eva){
-          scanned++;setTile('EVA Validation','unverified');
-          addCard({platform:'EVA Email Validation',found:false,info:true,url:null,category:'EMAIL',
-            _extra:'Valid syntax: '+(eva.valid_syntax?'✓':'✗')+' · Deliverable: '+(eva.deliverable?'✓ Yes':'✗ No')+' · Disposable: '+(eva.disposable?'⚠ Yes':'✓ No')+' · WebMail: '+(eva.webmail?'Yes':'No')});
-        }else{scanned++;setTile('EVA Validation','notfound');}
+        var mxv=(d.validation||{}).mx;
+        if(mxv){
+          var mxOk=(mxv.has_mx===true)||(mxv.has_mx===null);
+          scanned++;setTile('MX Check',mxOk?'unverified':'notfound');
+          if(mxOk){
+            var mxExtra='Domain: '+esc(mxv.domain)+' · MX: '+(mxv.has_mx===true?'✓ Found':mxv.has_mx===null?'Unknown (no dns lib)':'✗ None')+' · Disposable: '+(mxv.is_disposable?'⚠ Yes':'✓ No');
+            addCard({platform:'MX / Domain Check',found:false,info:true,url:null,category:'EMAIL',_extra:mxExtra});
+          }
+        }else{scanned++;setTile('MX Check','notfound');}
         updateCounts(found,scanned,totalExpected);
         var mc=(d.validation||{}).mailcheck;
         if(mc){
@@ -2378,6 +2490,8 @@ async function browserScanEmail(email){
     })(),
     /* 2 — username-part platform check (shown as "same username, not confirmed") */
     (async function(){
+      var alsoChk=document.getElementById('inp-also-username');
+      if(alsoChk&&!alsoChk.checked){return;}
       try{
         var ctrl2=new AbortController();var to2=setTimeout(function(){ctrl2.abort();},55000);
         var res2=await fetch('/api/username?u='+encodeURIComponent(user),{signal:ctrl2.signal});clearTimeout(to2);
@@ -2744,7 +2858,7 @@ async function browserScanPhone(fullNumber){
         row('National format',esc(natFmt))+
         (country?row('Country',esc(country+(dial?' ('+dial+')':''))):'');
 
-    if(d.geocode_location){
+    if(d.geocode_location&&d.geocode_location.trim().toLowerCase()!==(country||'').trim().toLowerCase()){
       html+=row('Area / Region',esc(d.geocode_location));
     }
     if(d.india_mobile){
@@ -2805,6 +2919,7 @@ function addCard(msg){
   var wrap=document.getElementById('results-content');
   var found=msg.found!==false;
   var card=document.createElement('div');card.className='result-card';
+  if(msg.category)card.dataset.cat=msg.category;
   card.style.opacity='0';card.style.transform='translateY(-10px) scale(0.98)';
   var now=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   var platformName=msg.platform||msg.site||'Unknown';
@@ -2837,7 +2952,7 @@ function addCard(msg){
     extraRow+
     linkRow+
     '<div class="result-meta"><span>'+now+'</span>'+timeBadge+'</div>';
-  wrap.prepend(card);
+  wrap.appendChild(card);
   if(typeof anime!=='undefined'){
     anime({targets:card,opacity:[0,1],translateY:[-10,0],scale:[0.97,1],duration:480,easing:'spring(1,80,12,0)'});
   } else {
@@ -2851,6 +2966,15 @@ function log(msg,cls){
   term.appendChild(line);term.scrollTop=term.scrollHeight;
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');}
+
+/* ── GITHUB STAR COUNT ─────────────────────────── */
+function loadStarCount(){
+  fetch('/api/stars').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||typeof d.count!=='number')return;
+    var el=document.getElementById('gh-star-count');
+    if(el){el.textContent=d.count>=1000?(d.count/1000).toFixed(1)+'k':String(d.count);el.style.display='';}
+  }).catch(function(){});
+}
 
 /* ── ENTRY POINT ───────────────────────────────── */
 function bootstrap(){

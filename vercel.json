@@ -24,6 +24,10 @@
       "dest": "/api/phone.py"
     },
     {
+      "src": "/api/stars",
+      "dest": "/api/stars.py"
+    },
+    {
       "src": "/",
       "dest": "/static/index.html"
     },

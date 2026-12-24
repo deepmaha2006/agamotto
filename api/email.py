@@ -1,6 +1,6 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse, quote
-import asyncio, hashlib, json, os, re, time
+import asyncio, hashlib, json, os, re, socket, time
 from collections import defaultdict
 
 try:
@@ -65,7 +65,6 @@ async def scan_email(email: str) -> dict:
             _get(client, f"https://keybase.io/_/api/1.0/user/lookup.json?emails={quote(email)}"),
             _get(client, f"https://keys.openpgp.org/vks/v1/by-email/{quote(email)}"),
             _get(client, f"https://api.xposedornot.com/v1/check-email/{quote(email)}"),
-            _get(client, f"https://api.eva.pingutil.com/email?email={quote(email)}"),
             _get(client, f"https://api.mailcheck.ai/email/{quote(email)}"),
         ]
         if hibp_key:
@@ -82,9 +81,8 @@ async def scan_email(email: str) -> dict:
     kb_code, kb_data  = tasks[3]
     pgp_code, pgp_data = tasks[4]
     xon_code, xon_data = tasks[5]
-    eva_code, eva_data = tasks[6]
-    mc_code, mc_data  = tasks[7]
-    hibp_code, hibp_data = tasks[8] if len(tasks) > 8 else (0, {})
+    mc_code, mc_data  = tasks[6]
+    hibp_code, hibp_data = tasks[7] if len(tasks) > 7 else (0, {})
 
     # Gravatar
     if g_code == 200 and g_data.get("entry"):
@@ -174,16 +172,6 @@ async def scan_email(email: str) -> dict:
             "is_breach": True,
         })
 
-    # EVA — validation info, NOT an account confirmation
-    if eva_code == 200 and (eva_data.get("status") == "success") and eva_data.get("data"):
-        ev = eva_data["data"]
-        validation["eva"] = {
-            "valid_syntax": ev.get("valid_syntax", False),
-            "deliverable": ev.get("deliverable", False),
-            "disposable": ev.get("disposable", False),
-            "webmail": ev.get("webmail", False),
-        }
-
     # MailCheck — validation info, NOT an account confirmation
     if mc_code == 200 and mc_data:
         validation["mailcheck"] = {
@@ -191,6 +179,32 @@ async def scan_email(email: str) -> dict:
             "mx": mc_data.get("mx", False),
             "alias": mc_data.get("alias", False),
         }
+
+    # Own MX / syntax check (replaces dead EVA)
+    try:
+        import dns.resolver  # type: ignore
+        try:
+            answers = dns.resolver.resolve(domain, "MX", lifetime=4)
+            has_mx = len(list(answers)) > 0
+        except Exception:
+            has_mx = False
+    except ImportError:
+        # dnspython not installed — do a socket-level check for A/CNAME at minimum
+        try:
+            socket.getaddrinfo(domain, None, socket.AF_INET)
+            has_mx = None  # unknown — domain resolves but MX not checked
+        except Exception:
+            has_mx = False
+
+    # Disposable domain list (small static set for common providers)
+    DISPOSABLE_DOMAINS = {"mailinator.com", "guerrillamail.com", "10minutemail.com",
+                          "tempmail.com", "throwam.com", "yopmail.com", "dispostable.com"}
+    is_disposable = domain.lower() in DISPOSABLE_DOMAINS
+    validation["mx"] = {
+        "has_mx": has_mx,
+        "is_disposable": is_disposable,
+        "domain": domain,
+    }
 
     return {
         "confirmed": confirmed,
