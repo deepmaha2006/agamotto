@@ -114,7 +114,10 @@ a{color:inherit;text-decoration:none}
 .search-bar:focus-within{box-shadow:7px 8px 0 0 var(--lime-deep)}
 .search-bar input{flex:1;min-width:0;height:46px;border:0;background:none;outline:0;color:var(--ink);font:600 clamp(15px,1.3vw,19px) var(--font-body)}
 .search-bar input::placeholder{color:rgba(11,11,11,.5)}
-.hint-line{margin-top:14px;font-size:13px;color:rgba(255,255,255,.5)}
+.type-pills{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tpill{font:700 10px/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase;padding:5px 13px;border-radius:999px;border:1px solid var(--ink-line);color:rgba(255,255,255,.35);transition:background .2s,color .2s,border-color .2s}
+.tpill.active{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.tpill.err{border-color:var(--risk);color:var(--risk)}
 
 /* EYE SEAL */
 .seal{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:var(--lime);box-shadow:10px 11px 0 0 var(--lime-deep);will-change:transform;overflow:visible}
@@ -483,7 +486,12 @@ a{color:inherit;text-decoration:none}
             <span class="label">Scan ↗</span>
           </button>
         </form>
-        <p class="hint-line" id="hint" aria-live="polite">Public sources only — no login required.</p>
+        <div class="type-pills" id="hero-pills" aria-live="polite">
+          <span class="tpill" data-type="username">Username</span>
+          <span class="tpill" data-type="email">Email</span>
+          <span class="tpill" data-type="phone">Phone</span>
+          <span class="tpill" data-type="domain">Domain</span>
+        </div>
       </div>
     </div>
     <div class="seal" aria-hidden="true">
@@ -1049,17 +1057,24 @@ function detectType(val){
 function initHeroForm(){
   var form=document.getElementById('hero-form');
   var inp=document.getElementById('search-inp');
-  var hint=document.getElementById('hint');
   if(!form||!inp)return;
+  function setPills(type,isErr){
+    document.querySelectorAll('.tpill').forEach(function(p){
+      p.classList.toggle('active',!isErr&&p.dataset.type===type);
+      p.classList.toggle('err',!!isErr);
+    });
+  }
   inp.addEventListener('input',function(){
     var t=detectType(inp.value);
-    hint.textContent=t?'Looks like a '+t+' — press scan to continue.':'Public sources only — no login required.';
+    setPills(t,inp.value.trim()&&!t);
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var val=inp.value.trim();
-    if(!val)return;
-    var type=detectType(val)||'username';
+    if(!val){inp.focus();return;}
+    var type=detectType(val);
+    if(!type){setPills(null,true);inp.focus();inp.classList.add('input-error');setTimeout(function(){inp.classList.remove('input-error');},400);return;}
+    setPills(type,false);
     switchTab(type);
     var ti=document.getElementById('inp-'+type);
     if(ti)ti.value=val;
