@@ -359,7 +359,11 @@ async fn rdap_lookup(domain: &str) -> (Option<Value>, bool) {
     };
     let sc = resp.status().as_u16();
     if sc == 404 {
-        return (None, true);
+        // rdap.org is a broker: a 404 from rdap.org itself means it has no RDAP
+        // service for that TLD, not that the domain is unregistered. Only treat
+        // the 404 as "not registered" when it came from the registry's own server.
+        let from_registry = rdap_404_from_registry(resp.url());
+        return (None, from_registry);
     }
     if sc != 200 {
         return (None, false);
@@ -654,12 +658,35 @@ mod tests {
     }
 
     #[test]
+    fn rdap_404_from_rdap_org_is_not_registry() {
+        // A 404 whose final URL is still rdap.org means no RDAP service for the TLD,
+        // not that the domain is unregistered — rdap_404 must be false.
+        let url = "https://rdap.org/domain/unknown-tld.xyz"
+            .parse::<reqwest::Url>()
+            .unwrap();
+        assert!(!super::rdap_404_from_registry(&url));
+    }
+
+    #[test]
+    fn rdap_404_from_registry_server_is_registered_check() {
+        // A 404 redirected to the registry's own RDAP server means "not registered".
+        let url = "https://rdap.verisign.com/com/v1/domain/notregistered12345.com"
+            .parse::<reqwest::Url>()
+            .unwrap();
+        assert!(super::rdap_404_from_registry(&url));
+    }
+
+    #[test]
     fn public_ips_allowed() {
         assert!(is_safe_ip("8.8.8.8"));
         assert!(is_safe_ip("1.1.1.1"));
         assert!(is_safe_ip("93.184.216.34")); // example.com
         assert!(is_safe_ip("2606:2800:21f:cb07:6820:80da:af6b:8b2c")); // example.com IPv6
     }
+}
+
+fn rdap_404_from_registry(url: &reqwest::Url) -> bool {
+    url.host_str() != Some("rdap.org")
 }
 
 fn domain_status(has_ips: bool, reachable: bool, nxdomain: bool, rdap_404: bool) -> &'static str {

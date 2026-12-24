@@ -17,7 +17,7 @@ An open-source OSINT tool that checks public sources for a username, email, phon
 | Username | Public account checks on 52+ sites, plus profile links to open and check yourself |
 | Email | Public GitHub, Gravatar, Keybase and OpenPGP matches, known breaches, mail server and disposable address checks |
 | Phone | Number format, country, line type and original carrier |
-| Domain | DNS records, registration dates, registrar, IP location, online status and the same name in other extensions |
+| Domain | DNS records, registration dates, registrar, IP location when available, online status and the same name in other extensions |
 
 ## How to read results
 
