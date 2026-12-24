@@ -6,9 +6,8 @@ target/
 # Reports / output
 output/*.json
 output/*.csv
-reports/
-*.html
-!static/index.html
+output/*.html
+reports/*.html
 
 # Environment
 .env

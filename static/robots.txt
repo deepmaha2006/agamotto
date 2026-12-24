@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /api/
 
-Sitemap: https://agamotto.vercel.app/sitemap.xml
+Sitemap: https://agamotto-osint.vercel.app/sitemap.xml

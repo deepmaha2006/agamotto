@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy — What We Store | AGAMOTTO</title>
+<style>
+:root{--lime:#a0f532;--ink:#0b0b0b;--ink-900:#141414;--white:#fff;--font-display:"Dela Gothic One","Arial Black",Impact,sans-serif;--font-body:Poppins,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--white);font-family:var(--font-body);line-height:1.7;padding:40px 24px}
+.wrap{max-width:720px;margin:0 auto}
+nav{margin-bottom:48px}
+nav a{color:var(--lime);text-decoration:none;font-weight:600;font-size:14px}
+h1{font-family:var(--font-display);font-size:clamp(28px,4vw,48px);text-transform:uppercase;margin-bottom:8px}
+.updated{font-size:12px;opacity:.4;margin-bottom:40px}
+h2{font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:32px 0 12px;color:var(--lime)}
+p{opacity:.8;margin-bottom:16px;font-size:15px}
+ul{padding-left:24px;opacity:.8;font-size:15px;margin-bottom:16px}
+li{margin-bottom:8px}
+.highlight{background:#141414;border:1px solid #303030;border-radius:12px;padding:20px;margin-bottom:24px}
+.highlight p{opacity:1;font-weight:600;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="/">← AGAMOTTO</a></nav>
+  <h1>What We Store</h1>
+  <p class="updated">Last updated: December 2026</p>
+
+  <div class="highlight"><p>AGAMOTTO does not store the usernames, emails, or phone numbers you search. Scans are ephemeral — once your browser closes the connection, nothing is kept.</p></div>
+
+  <h2>What is not stored</h2>
+  <ul>
+    <li>Usernames, email addresses, or phone numbers you search</li>
+    <li>Your IP address (beyond what Vercel's infrastructure logs temporarily for routing)</li>
+    <li>Your search history or results</li>
+    <li>Any personal data about you or the subjects you look up</li>
+  </ul>
+
+  <h2>What is stored temporarily</h2>
+  <ul>
+    <li><strong>Rate limit counters</strong> — per-IP request counts held in memory for up to 60 seconds to prevent abuse. Never written to disk.</li>
+    <li><strong>Star count cache</strong> — the GitHub star count is cached in memory for 5 minutes to reduce API calls to GitHub.</li>
+    <li><strong>Vercel access logs</strong> — Vercel may retain HTTP access logs (IP, path, timestamp) per their <a href="https://vercel.com/legal/privacy-policy" style="color:var(--lime)">Privacy Policy</a>.</li>
+  </ul>
+
+  <h2>Third-party services</h2>
+  <p>When you scan an email or username, AGAMOTTO's backend queries third-party APIs (Gravatar, GitHub, Keybase, OpenPGP, XposedOrNot, MailCheck, etc.) on your behalf. Those services may log the query. AGAMOTTO does not control or take responsibility for third-party logging practices.</p>
+
+  <h2 id="remove-my-data">Remove my data</h2>
+  <p>AGAMOTTO holds no data about you to remove. If a third-party API (such as HaveIBeenPwned) contains data about you, follow their individual removal processes.</p>
+  <p>If you believe any page on this site displays your personal information inaccurately, open an issue on the <a href="https://github.com/deepmaha2006/agamotto" style="color:var(--lime)">GitHub repository</a>.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: open a <a href="https://github.com/deepmaha2006/agamotto/issues" style="color:var(--lime)">GitHub Issue</a> or email <a href="mailto:deepeshmahawar2006@gmail.com" style="color:var(--lime)">deepeshmahawar2006@gmail.com</a>.</p>
+</div>
+</body>
+</html>

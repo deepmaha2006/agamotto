@@ -1,169 +1,29 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "api/*.py",
-      "use": "@vercel/python"
-    },
-    {
-      "src": "api-rust/src/username.rs",
-      "use": "@vercel/rust"
-    },
-    {
-      "src": "api-rust/src/email.rs",
-      "use": "@vercel/rust"
-    },
-    {
-      "src": "static/**",
-      "use": "@vercel/static"
-    }
+  "outputDirectory": "static",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/acceptable-use", "destination": "/terms#acceptable-use", "permanent": false }
   ],
-  "routes": [
-    {
-      "src": "/api/username-rs",
-      "dest": "/api-rust/src/username.rs"
-    },
-    {
-      "src": "/api/email-rs",
-      "dest": "/api-rust/src/email.rs"
-    },
-    {
-      "src": "/api/username",
-      "dest": "/api/username.py"
-    },
-    {
-      "src": "/api/email",
-      "dest": "/api/email.py"
-    },
-    {
-      "src": "/api/phone",
-      "dest": "/api/phone.py"
-    },
-    {
-      "src": "/api/stars",
-      "dest": "/api/stars.py"
-    },
-    {
-      "src": "/acceptable-use",
-      "dest": "/static/acceptable-use.html"
-    },
-    {
-      "src": "/privacy",
-      "dest": "/static/privacy.html"
-    },
-    {
-      "src": "/404",
-      "dest": "/static/404.html"
-    },
-    {
-      "src": "/robots.txt",
-      "dest": "/static/robots.txt"
-    },
-    {
-      "src": "/sitemap.xml",
-      "dest": "/static/sitemap.xml"
-    },
-    {
-      "src": "/favicon.svg",
-      "dest": "/static/favicon.svg"
-    },
-    {
-      "src": "/.well-known/(.*)",
-      "dest": "/static/.well-known/$1"
-    },
-    {
-      "src": "/",
-      "dest": "/static/index.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/static/$1"
-    }
-  ],
-  "firewall": {
-    "rules": [
-      {
-        "name": "Rate limit username API",
-        "description": "Block IPs making more than 60 username scans per minute",
-        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/username"}]}],
-        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 60, "action": "block"}}
-      },
-      {
-        "name": "Rate limit email API",
-        "description": "Block IPs making more than 40 email scans per minute",
-        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/email"}]}],
-        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 40, "action": "block"}}
-      },
-      {
-        "name": "Rate limit phone API",
-        "description": "Block IPs making more than 60 phone lookups per minute",
-        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/phone"}]}],
-        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 60, "action": "block"}}
-      }
-    ]
-  },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=()"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self' 'unsafe-inline' cdnjs.cloudflare.com cdn.jsdelivr.net unpkg.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src fonts.gstatic.com data:; img-src 'self' data: https://www.google.com; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'none';"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        },
-        {
-          "key": "Pragma",
-          "value": "no-cache"
-        },
-        {
-          "key": "Expires",
-          "value": "0"
-        }
+        { "key": "X-Frame-Options",           "value": "DENY" },
+        { "key": "X-Content-Type-Options",    "value": "nosniff" },
+        { "key": "Referrer-Policy",           "value": "no-referrer" },
+        { "key": "Permissions-Policy",        "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "Cross-Origin-Opener-Policy","value": "same-origin" },
+        { "key": "Content-Security-Policy",   "value": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none';" }
       ]
     },
     {
       "source": "/",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        },
-        {
-          "key": "Pragma",
-          "value": "no-cache"
-        },
-        {
-          "key": "Expires",
-          "value": "0"
-        }
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma",        "value": "no-cache" },
+        { "key": "Expires",       "value": "0" }
       ]
     }
   ]

@@ -13,15 +13,15 @@ TIMEOUT = 7.0
 UNVERIFIED_STATUS_CODES = {403, 429, 503, 504, 520, 521, 522, 523, 524}
 USERNAME_RE = re.compile(r'^[A-Za-z0-9._-]{1,50}$')
 _HTTP_RE = re.compile(r'^https?://', re.IGNORECASE)
+_RATE_CLEANUP_INTERVAL = 300.0
+_last_cleanup = [0.0]
 
 
 def _safe_url(url: str | None) -> str | None:
-    """Allow only http/https URLs; strip everything else."""
     if url and _HTTP_RE.match(url):
         return url
     return None
 
-# Simple in-memory rate limiter: max 30 requests/minute per IP
 _rate: dict = defaultdict(list)
 RATE_LIMIT = 30
 RATE_WINDOW = 60.0
@@ -29,6 +29,12 @@ RATE_WINDOW = 60.0
 
 def _check_rate(ip: str) -> bool:
     now = time.monotonic()
+    if now - _last_cleanup[0] > _RATE_CLEANUP_INTERVAL:
+        expired = [k for k, v in list(_rate.items())
+                   if not any(now - t < RATE_WINDOW for t in v)]
+        for k in expired:
+            del _rate[k]
+        _last_cleanup[0] = now
     window = [t for t in _rate[ip] if now - t < RATE_WINDOW]
     _rate[ip] = window
     if len(window) >= RATE_LIMIT:
@@ -707,20 +713,35 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
         if not _check_rate(ip):
-            self._send(429, {"error": "Too many requests — slow down"})
+            self._send(429, {"error": "Too many requests"})
+            return
+        ct = self.headers.get("Content-Type", "")
+        if "application/json" not in ct:
+            self._send(415, {"error": "Content-Type must be application/json"})
             return
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length) if length else b"{}")
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 2048:
+                self._send(413, {"error": "Request body too large"})
+                return
+            raw = self.rfile.read(min(length, 2048)) if length else b"{}"
+            body = json.loads(raw)
         except Exception:
-            self._send(400, {"error": "Invalid JSON body"})
+            self._send(400, {"error": "Invalid JSON"})
             return
-        username = str(body.get("username") or body.get("u") or "").strip()
-        if not username or not USERNAME_RE.fullmatch(username):
-            self._send(400, {"error": "Invalid username — use 1-50 chars, A-Z a-z 0-9 . _ -"})
+        if not isinstance(body, dict):
+            self._send(400, {"error": "Body must be a JSON object"})
+            return
+        uval = body.get("username") or body.get("u")
+        if not isinstance(uval, str):
+            self._send(400, {"error": "Invalid username"})
+            return
+        username = uval.lstrip("@").strip()
+        if not username or username in (".", "..") or not USERNAME_RE.fullmatch(username):
+            self._send(400, {"error": "Invalid username"})
             return
         if not HAS_HTTPX:
-            self._send(500, {"error": "httpx not installed"})
+            self._send(500, {"error": "Server error"})
             return
         results = asyncio.run(scan_all(username))
         self._send(200, {"results": results})

@@ -13,10 +13,18 @@ except ImportError:
 _rate: dict = defaultdict(list)
 RATE_LIMIT = 30
 RATE_WINDOW = 60.0
+_RATE_CLEANUP_INTERVAL = 300.0
+_last_cleanup = [0.0]
 
 
 def _check_rate(ip: str) -> bool:
     now = time.monotonic()
+    if now - _last_cleanup[0] > _RATE_CLEANUP_INTERVAL:
+        expired = [k for k, v in list(_rate.items())
+                   if not any(now - t < RATE_WINDOW for t in v)]
+        for k in expired:
+            del _rate[k]
+        _last_cleanup[0] = now
     window = [t for t in _rate[ip] if now - t < RATE_WINDOW]
     _rate[ip] = window
     if len(window) >= RATE_LIMIT:
@@ -167,17 +175,32 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
         if not _check_rate(ip):
-            self._send(429, {"error": "Too many requests — slow down"})
+            self._send(429, {"error": "Too many requests"})
+            return
+        ct = self.headers.get("Content-Type", "")
+        if "application/json" not in ct:
+            self._send(415, {"error": "Content-Type must be application/json"})
             return
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length) if length else b"{}")
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > 2048:
+                self._send(413, {"error": "Request body too large"})
+                return
+            raw_body = self.rfile.read(min(length, 2048)) if length else b"{}"
+            body = json.loads(raw_body)
         except Exception:
-            self._send(400, {"error": "Invalid JSON body"})
+            self._send(400, {"error": "Invalid JSON"})
             return
-        raw = str(body.get("phone") or body.get("p") or "").strip()
-        if not raw:
-            self._send(400, {"error": "Missing phone in body"})
+        if not isinstance(body, dict):
+            self._send(400, {"error": "Body must be a JSON object"})
+            return
+        pval = body.get("phone") or body.get("p")
+        if not isinstance(pval, str):
+            self._send(400, {"error": "Missing phone"})
+            return
+        raw = pval.strip()
+        if not raw or len(raw) > 20:
+            self._send(400, {"error": "Invalid phone number"})
             return
         result = analyze_phone(raw)
         self._send(200, result)
