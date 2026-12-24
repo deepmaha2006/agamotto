@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terms of Use | AGAMOTTO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--lime:#a0f532;--ink:#0b0b0b;--ink-900:#141414;--white:#fff;--font-display:"Dela Gothic One","Arial Black",Impact,sans-serif;--font-body:Poppins,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -17,9 +15,9 @@ nav{margin-bottom:48px;display:flex;align-items:center;gap:16px}
 .nav-back{font-size:13px;color:rgba(255,255,255,.5);text-decoration:none}
 .nav-back:hover{color:var(--lime)}
 h1{font-family:var(--font-display);font-size:clamp(28px,5vw,56px);text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px;color:var(--lime)}
-.updated{font-size:12px;opacity:.4;margin-bottom:36px}
+.meta{font-size:12px;opacity:.4;margin-bottom:36px}
 .toc{background:#141414;border:1px solid #222;border-radius:12px;padding:20px 24px;margin-bottom:40px}
-.toc h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:12px}
+.toc-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:12px}
 .toc ol{padding-left:20px;font-size:14px;line-height:2}
 .toc a{color:rgba(255,255,255,.65);text-decoration:none}
 .toc a:hover{color:var(--lime)}
@@ -27,114 +25,183 @@ h2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
 p,li{font-size:15px;opacity:.8;margin-bottom:14px}
 ul,ol{padding-left:24px;margin-bottom:14px}
 li{margin-bottom:8px}
-.highlight{background:#141414;border:1px solid #303030;border-left:3px solid var(--lime);border-radius:8px;padding:16px 20px;margin-bottom:20px}
-.highlight p{opacity:1;margin:0;font-weight:500}
-strong{opacity:1;color:rgba(255,255,255,.95)}
-hr{border:none;border-top:1px solid #1f1f1f;margin:40px 0}
+.defs{background:#141414;border:1px solid #303030;border-radius:8px;padding:16px 20px;margin-bottom:20px}
+.defs dt{font-weight:700;color:var(--lime);font-size:14px;margin-top:12px}
+.defs dd{margin-left:0;font-size:14px;opacity:.8;margin-bottom:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <a class="nav-logo" href="/">AGAMOTTO</a>
-    <a class="nav-back" href="/">← Home</a>
+    <span style="color:rgba(255,255,255,.2)">·</span>
+    <a class="nav-back" href="/">← Back</a>
   </nav>
+
   <h1>Terms of Use</h1>
-  <p class="updated">Last updated: December 2026 · Applies to agamotto-osint.vercel.app</p>
+  <p class="meta">Effective date: 24 December 2026 · Website: agamotto-osint.vercel.app · Contact: deepeshmahawar2006@gmail.com</p>
 
-  <div class="highlight"><p>AGAMOTTO is an open-source OSINT research tool. Use it only for lawful research on subjects you have a legitimate reason to investigate — never to stalk, harass, or harm others.</p></div>
-
-  <nav class="toc" aria-label="Contents">
-    <h2>Contents</h2>
+  <div class="toc">
+    <div class="toc-label">Contents</div>
     <ol>
-      <li><a href="#acceptance">Acceptance of terms</a></li>
-      <li><a href="#service">Description of service</a></li>
-      <li><a href="#eligibility">Eligibility</a></li>
-      <li><a href="#lawful-use">Lawful use requirement</a></li>
-      <li><a href="#acceptable-use">Acceptable use policy</a></li>
-      <li><a href="#prohibited-use">Prohibited uses</a></li>
-      <li><a href="#data-privacy">Data and privacy</a></li>
-      <li><a href="#third-party">Third-party services</a></li>
-      <li><a href="#accuracy">Accuracy and reliability</a></li>
-      <li><a href="#disclaimer">Disclaimer of warranties</a></li>
-      <li><a href="#liability">Limitation of liability</a></li>
-      <li><a href="#indemnification">Indemnification</a></li>
-      <li><a href="#modifications">Modifications</a></li>
-      <li><a href="#law">Governing law</a></li>
-      <li><a href="#contact">Contact</a></li>
+      <li><a href="#s1">Agreement</a></li>
+      <li><a href="#s2">Who may use the Service</a></li>
+      <li><a href="#s3">What the Service does</a></li>
+      <li><a href="#s4">Permitted use</a></li>
+      <li><a href="#acceptable-use">Acceptable use</a></li>
+      <li><a href="#s6">Third-party sources and links</a></li>
+      <li><a href="#s7">Open source code</a></li>
+      <li><a href="#s8">Accuracy and professional advice</a></li>
+      <li><a href="#s9">Availability and changes</a></li>
+      <li><a href="#s10">Security research</a></li>
+      <li><a href="#s11">Disclaimer</a></li>
+      <li><a href="#s12">Limitation of liability</a></li>
+      <li><a href="#s13">Your responsibility for claims</a></li>
+      <li><a href="#s14">Reporting misuse</a></li>
+      <li><a href="#s15">Law and disputes</a></li>
+      <li><a href="#s16">General</a></li>
+      <li><a href="#s17">Contact</a></li>
     </ol>
-  </nav>
+  </div>
 
-  <h2 id="acceptance">1. Acceptance of Terms</h2>
-  <p>By accessing or using AGAMOTTO ("Service", "Tool"), you agree to be bound by these Terms of Use. If you do not agree, do not use the Service. These terms apply to all users, visitors, and others who access the Service.</p>
+  <section id="s1">
+    <h2>1. Agreement</h2>
+    <p>These Terms are an agreement between you and Deepesh Kumar Mahawar, an individual based in Jaipur, India ("Agamotto", "we", "us"). They apply when you use the Agamotto website or its API (the "Service"). By running a search you confirm that you have read and accept them. If you do not agree, do not use the Service. If you use it for an organisation, you confirm that you may accept these Terms for it.</p>
+    <p>The <a href="/privacy">Privacy Policy</a> explains how information is handled.</p>
+  </section>
 
-  <h2 id="service">2. Description of Service</h2>
-  <p>AGAMOTTO is a free, open-source OSINT (Open Source Intelligence) research tool that queries publicly available APIs and data sources to aggregate information about usernames, email addresses, phone numbers, and domain names. The source code is available under the MIT License at <a href="https://github.com/deepmaha2006/agamotto" target="_blank" rel="noopener">github.com/deepmaha2006/agamotto</a>.</p>
-  <p>The Service makes HTTP requests to third-party APIs on behalf of your browser and returns aggregated, publicly available results. We do not store your searches or results.</p>
+  <section id="s2">
+    <h2>2. Who may use the Service</h2>
+    <p>You must be at least 18 and legally able to enter into this agreement. You may not use the Service if the law that applies to you prohibits it.</p>
+  </section>
 
-  <h2 id="eligibility">3. Eligibility</h2>
-  <p>You must be at least 18 years old, or the age of majority in your jurisdiction (whichever is higher), to use the Service. By using the Service, you represent and warrant that you meet this requirement.</p>
+  <section id="s3">
+    <h2>3. What the Service does</h2>
+    <p>Agamotto checks publicly available sources for a username, email address, phone number or domain and links to the source. It does not access private accounts, bypass logins, reveal passwords or confirm a person's identity.</p>
+    <p>Results have the following meanings:</p>
+    <div class="defs">
+      <dl>
+        <dt>Found</dt><dd>The source returned a public record matching the exact input.</dd>
+        <dt>Not found</dt><dd>The source reported no matching public record when it was checked.</dd>
+        <dt>Unverified / open to check</dt><dd>The source could not be checked reliably.</dd>
+        <dt>Same username</dt><dd>The name matches, but nothing shows it is the same person.</dd>
+        <dt>Valid number format</dt><dd>The number fits a numbering plan. It does not mean the number is active or registered.</dd>
+        <dt>Appears in breach data</dt><dd>A breach database lists the address. It does not prove an account is currently compromised.</dd>
+      </dl>
+    </div>
+  </section>
 
-  <h2 id="lawful-use">4. Lawful Use Requirement</h2>
-  <div class="highlight"><p>You may only use AGAMOTTO for lawful purposes. You are solely responsible for ensuring your use complies with all applicable laws in your jurisdiction.</p></div>
-  <p>Examples of lawful use include: researching your own digital footprint, verifying identity for professional due diligence, journalism investigating matters of public interest, academic security research, and IT security work you are authorised to perform.</p>
+  <section id="s4">
+    <h2>4. Permitted use</h2>
+    <p>You may use the Service to:</p>
+    <ul>
+      <li>check your own online exposure;</li>
+      <li>carry out security work that you are authorised to do;</li>
+      <li>find accounts impersonating you, your organisation or your brand;</li>
+      <li>examine domains that you own or are authorised to assess;</li>
+      <li>do lawful research, journalism or education that respects other people's rights.</li>
+    </ul>
+  </section>
 
-  <h2 id="acceptable-use">5. Acceptable Use Policy</h2>
-  <p>When using AGAMOTTO, you agree to:</p>
-  <ul>
-    <li>Use the Service only for legitimate research with a bona fide purpose</li>
-    <li>Respect the privacy and rights of individuals</li>
-    <li>Comply with the terms of service of any third-party platforms whose data appears in results</li>
-    <li>Not automate requests in a manner that abuses the Service or violates rate limits</li>
-    <li>Not use results to contact, track, or profile individuals without lawful basis</li>
-    <li>Treat all results as potentially incomplete or inaccurate — verify independently</li>
-    <li>Not republish aggregated personal data without appropriate legal basis</li>
-  </ul>
+  <section id="acceptable-use">
+    <h2>5. Acceptable use</h2>
+    <p>You must not use the Service, or its results, to:</p>
+    <ol>
+      <li>stalk, harass, threaten, intimidate, blackmail or monitor any person;</li>
+      <li>find where someone lives, works or travels, or publish private information about them (doxxing);</li>
+      <li>search for a child;</li>
+      <li>commit fraud, phishing, impersonation, identity theft or social engineering;</li>
+      <li>attempt to gain access to an account, device, network or data without authorisation;</li>
+      <li>discriminate against anyone, or decide on someone's employment, housing, credit, insurance or similar matters. Agamotto is not a background check or consumer reporting service;</li>
+      <li>build bulk profiles, contact lists, spam lists or databases of people;</li>
+      <li>break any law, court order or the terms of a source website.</li>
+    </ol>
+    <p>You must also not:</p>
+    <ol start="9">
+      <li>attack, overload or disrupt the Service, or test its security beyond section 10;</li>
+      <li>bypass rate limits, blocks or other protections;</li>
+      <li>use bots or scripts to run bulk searches on the hosted Service;</li>
+      <li>resell the hosted Service or present it as your own;</li>
+      <li>remove or misstate the source of results.</li>
+    </ol>
+    <p>You are responsible for having a lawful reason, and any permission needed, before you search for another person.</p>
+  </section>
 
-  <h2 id="prohibited-use">6. Prohibited Uses</h2>
-  <p>You may <strong>not</strong> use the Service to:</p>
-  <ul>
-    <li>Stalk, harass, intimidate, or harm any individual</li>
-    <li>Conduct doxxing or compile dossiers to expose or harm private individuals</li>
-    <li>Discriminate based on race, gender, religion, nationality, sexual orientation, disability, or any other protected characteristic</li>
-    <li>Facilitate domestic abuse or partner surveillance</li>
-    <li>Build profiles for spam, phishing, or social engineering attacks</li>
-    <li>Scrape or systematically download data beyond your personal research needs</li>
-    <li>Circumvent or attempt to circumvent rate limits or security measures</li>
-    <li>Resell, commercialise, or redistribute results without written permission</li>
-    <li>Violate any applicable law or regulation, including data protection laws (GDPR, CCPA, IT Act 2000, etc.)</li>
-  </ul>
+  <section id="s6">
+    <h2>6. Third-party sources and links</h2>
+    <p>Sources are run by third parties. They may change, block requests, return errors or stop working. We do not control or endorse them, and their own terms and privacy policies apply. All names and trademarks belong to their owners. Showing them does not mean they are affiliated with or endorse Agamotto.</p>
+  </section>
 
-  <h2 id="data-privacy">7. Data and Privacy</h2>
-  <p>Your use of the Service is also governed by our <a href="/privacy">Privacy Policy</a>, which is incorporated by reference into these Terms. AGAMOTTO does not log, store, or sell your search queries. See the Privacy Policy for details on what data is processed and by whom.</p>
+  <section id="s7">
+    <h2>7. Open source code</h2>
+    <p>The source code is available under the MIT License in the project's GitHub repository. That licence governs your use of the code, and nothing here limits the rights it gives you. These Terms govern the hosted Service. If you run your own copy, you are responsible for it and for complying with the law.</p>
+  </section>
 
-  <h2 id="third-party">8. Third-Party Services</h2>
-  <p>AGAMOTTO queries third-party APIs (GitHub, Gravatar, HaveIBeenPwned, etc.) on your behalf. Those services have their own terms of service and privacy policies which apply independently. By using AGAMOTTO, you acknowledge that your queries are subject to those third-party terms.</p>
+  <section id="s8">
+    <h2>8. Accuracy and professional advice</h2>
+    <p>Results may be incomplete, outdated or wrong. Check every result at its source. Nothing in the Service is legal, investigative, security or other professional advice, and results should not be used as the only basis for a decision about a person.</p>
+  </section>
 
-  <h2 id="accuracy">9. Accuracy and Reliability</h2>
-  <p>Results provided by AGAMOTTO are aggregated from public sources and are provided <strong>"as is"</strong> without any warranty of accuracy, completeness, or fitness for any particular purpose. Results may be outdated, incomplete, or incorrect. Do not rely on AGAMOTTO results as the sole basis for decisions affecting any person's rights, employment, housing, credit, or other important matters.</p>
+  <section id="s9">
+    <h2>9. Availability and changes</h2>
+    <p>The Service is free. We may change, limit, suspend or end any part of it at any time. We may block access where we reasonably believe that these Terms have been broken, or to protect people, the Service or our providers.</p>
+  </section>
 
-  <h2 id="disclaimer">10. Disclaimer of Warranties</h2>
-  <p>THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND ACCURACY. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR FREE OF HARMFUL COMPONENTS.</p>
+  <section id="s10">
+    <h2>10. Security research</h2>
+    <p>You may report vulnerabilities in good faith to the contact address with the subject "Security report". Good-faith research means that you:</p>
+    <ul>
+      <li>test only Agamotto itself, not Vercel or the third-party sources;</li>
+      <li>do not access, change or keep other people's data;</li>
+      <li>do not run denial-of-service, spam or social engineering tests;</li>
+      <li>stop and report as soon as you confirm an issue;</li>
+      <li>give us a reasonable time to fix it before publishing.</li>
+    </ul>
+    <p>If you follow these rules, we will not start legal action against you for that research. We cannot give permission on behalf of third parties. We do not currently pay rewards.</p>
+  </section>
 
-  <h2 id="liability">11. Limitation of Liability</h2>
-  <p>TO THE FULLEST EXTENT PERMITTED BY LAW, AGAMOTTO, ITS DEVELOPER (deepmaha2006), AND CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF PROFITS, DATA, GOODWILL, OR OTHER INTANGIBLE LOSSES ARISING OUT OF OR IN CONNECTION WITH YOUR USE OF THE SERVICE.</p>
-  <p>IN ANY EVENT, OUR TOTAL LIABILITY SHALL NOT EXCEED ZERO (₹0 / $0), AS THE SERVICE IS PROVIDED FREE OF CHARGE.</p>
+  <section id="s11">
+    <h2>11. Disclaimer</h2>
+    <p>To the fullest extent the law allows, the Service is provided "as is" and "as available", without warranties of any kind, whether express or implied, including accuracy, availability, fitness for a particular purpose and non-infringement.</p>
+  </section>
 
-  <h2 id="indemnification">12. Indemnification</h2>
-  <p>You agree to indemnify and hold harmless AGAMOTTO, its developer, and contributors from and against any claims, damages, obligations, losses, liabilities, costs, or debt arising from: (a) your use of the Service in violation of these Terms; (b) your violation of any third-party right; or (c) your violation of any applicable law.</p>
+  <section id="s12">
+    <h2>12. Limitation of liability</h2>
+    <p>To the fullest extent the law allows, we are not liable for indirect, incidental, special or consequential loss, or for loss of data, profit, reputation or opportunity, arising from the Service or from reliance on its results. Where liability cannot be excluded, our total liability for all claims is limited to INR 1,000.</p>
+    <p>Nothing in these Terms excludes liability that cannot be excluded by law, including for fraud, or removes any consumer rights that you have by law.</p>
+  </section>
 
-  <h2 id="modifications">13. Modifications</h2>
-  <p>We reserve the right to modify these Terms at any time. Changes will be posted on this page with an updated date. Continued use after changes constitutes acceptance of the revised Terms.</p>
+  <section id="s13">
+    <h2>13. Your responsibility for claims</h2>
+    <p>To the extent the law allows, you will compensate us for reasonable losses and costs from a third-party claim caused by your unlawful use of the Service or your breach of section 5.</p>
+  </section>
 
-  <h2 id="law">14. Governing Law</h2>
-  <p>These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Jaipur, Rajasthan, India.</p>
+  <section id="s14">
+    <h2>14. Reporting misuse</h2>
+    <p>If someone has used Agamotto to harm you, email us with the subject "Abuse report" and tell us what happened. We do not keep search histories, so we may not be able to identify who ran a search. If you are in immediate danger, contact your local emergency services. In India, cybercrime can be reported at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or by calling 1930.</p>
+  </section>
 
-  <h2 id="contact">15. Contact</h2>
-  <p>Questions about these Terms: open a <a href="https://github.com/deepmaha2006/agamotto/issues" target="_blank" rel="noopener">GitHub Issue</a> or email <a href="mailto:deepeshmahawar2006@gmail.com">deepeshmahawar2006@gmail.com</a>.</p>
+  <section id="s15">
+    <h2>15. Law and disputes</h2>
+    <p>These Terms are governed by the laws of India. Please contact us first so that we can try to resolve a dispute informally within 30 days. After that, the courts at Jaipur, Rajasthan have jurisdiction, unless mandatory law in your country gives you the right to use a different court.</p>
+  </section>
 
-  <hr>
-  <p style="font-size:13px;opacity:.35;text-align:center">© 2026 AGAMOTTO — MIT License — deepmaha2006</p>
+  <section id="s16">
+    <h2>16. General</h2>
+    <ul>
+      <li>If part of these Terms is unenforceable, the rest continues to apply.</li>
+      <li>If we do not enforce a term immediately, we have not given up the right to do so.</li>
+      <li>You may not transfer your rights under these Terms without our agreement.</li>
+      <li>We may update these Terms. We will change the effective date and show a notice for important changes. The updated Terms apply to use after that date.</li>
+      <li>These Terms and the Privacy Policy are the whole agreement about the hosted Service.</li>
+    </ul>
+  </section>
+
+  <section id="s17">
+    <h2>17. Contact</h2>
+    <p>Deepesh Kumar Mahawar, Jaipur, Rajasthan, India<br>
+    Email: <a href="mailto:deepeshmahawar2006@gmail.com">deepeshmahawar2006@gmail.com</a></p>
+  </section>
 </div>
 </body>
 </html>
