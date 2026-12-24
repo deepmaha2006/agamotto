@@ -1,9 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0b0b0b"/>
-  <circle cx="16" cy="16" r="7" fill="none" stroke="#a0f532" stroke-width="2"/>
-  <circle cx="16" cy="16" r="2.5" fill="#a0f532"/>
-  <line x1="16" y1="4" x2="16" y2="8" stroke="#a0f532" stroke-width="1.5"/>
-  <line x1="16" y1="24" x2="16" y2="28" stroke="#a0f532" stroke-width="1.5"/>
-  <line x1="4" y1="16" x2="8" y2="16" stroke="#a0f532" stroke-width="1.5"/>
-  <line x1="24" y1="16" x2="28" y2="16" stroke="#a0f532" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 526 444" role="img" aria-labelledby="title desc">
+  <title id="title">Ancient golden and emerald mechanical eye</title>
+  <desc id="desc">An ornate brass circular instrument with engraved markings, layered emerald rings, crossed curved golden bands, and a glowing white-green central lens.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="70%">
+      <stop offset="0" stop-color="#102b18"/>
+      <stop offset=".58" stop-color="#06190e"/>
+      <stop offset="1" stop-color="#020b07"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff0a0"/><stop offset=".18" stop-color="#c9a747"/>
+      <stop offset=".42" stop-color="#806022"/><stop offset=".62" stop-color="#e2c75f"/>
+      <stop offset=".82" stop-color="#8a6428"/><stop offset="1" stop-color="#382b16"/>
+    </linearGradient>
+    <linearGradient id="goldHi" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff3a7"/><stop offset=".35" stop-color="#d6b94e"/>
+      <stop offset=".72" stop-color="#92702d"/><stop offset="1" stop-color="#403018"/>
+    </linearGradient>
+    <linearGradient id="darkGold" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#47351b"/><stop offset=".45" stop-color="#b18b3b"/><stop offset="1" stop-color="#211b10"/>
+    </linearGradient>
+    <radialGradient id="emerald" cx="48%" cy="40%" r="65%">
+      <stop stop-color="#72e6a1"/><stop offset=".24" stop-color="#168b55"/>
+      <stop offset=".55" stop-color="#06452d"/><stop offset=".82" stop-color="#092719"/>
+      <stop offset="1" stop-color="#020e09"/>
+    </radialGradient>
+    <linearGradient id="greenMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9cf4ae"/><stop offset=".2" stop-color="#248d58"/>
+      <stop offset=".48" stop-color="#063c29"/><stop offset=".7" stop-color="#31a86a"/>
+      <stop offset="1" stop-color="#03170f"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="38%" cy="30%" r="70%">
+      <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fff1"/>
+      <stop offset=".72" stop-color="#a5f5d2"/><stop offset=".9" stop-color="#25b878"/>
+      <stop offset="1" stop-color="#075333"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
+      <feOffset dy="5" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="fine" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M0 0V8" stroke="#f5d978" stroke-opacity=".12" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="526" height="444" fill="url(#bg)"/>
+  <ellipse cx="263" cy="220" rx="219" ry="167" fill="#000" opacity=".55" filter="url(#shadow)"/>
+
+  <!-- top and bottom lugs -->
+  <path d="M212 59 Q216 49 229 54 L296 54 Q310 49 315 60 L323 73 204 73Z" fill="url(#gold)" stroke="#382b15" stroke-width="4"/>
+  <path d="M216 61 Q263 54 310 62" fill="none" stroke="#fff0a0" stroke-width="2" opacity=".7"/>
+  <path d="M211 377 Q263 368 315 377 L309 388 Q263 395 217 388Z" fill="url(#darkGold)" stroke="#332514" stroke-width="4"/>
+  <path d="M224 380 Q263 376 302 380" fill="none" stroke="#e4c765" stroke-width="2" opacity=".65"/>
+
+  <!-- outer toothed rim -->
+  <ellipse cx="263" cy="220" rx="211" ry="153" fill="#17160d" stroke="#4c3c1e" stroke-width="11"/>
+  <ellipse cx="263" cy="220" rx="207" ry="150" fill="none" stroke="#d6bd62" stroke-width="2" stroke-dasharray="3 5"/>
+  <ellipse cx="263" cy="220" rx="198" ry="142" fill="url(#gold)" stroke="#241d10" stroke-width="7"/>
+  <ellipse cx="263" cy="220" rx="190" ry="135" fill="url(#fine)" opacity=".8"/>
+  <ellipse cx="263" cy="220" rx="176" ry="122" fill="none" stroke="#f4df83" stroke-width="3" opacity=".75"/>
+  <ellipse cx="263" cy="220" rx="169" ry="116" fill="none" stroke="#463419" stroke-width="7"/>
+
+  <!-- outer shell shoulders -->
+  <path d="M78 158 Q95 112 143 92 L169 101 Q137 133 128 180 L116 278 Q102 302 78 283 Q48 258 57 216Z" fill="url(#gold)" stroke="#3a2b16" stroke-width="5"/>
+  <path d="M448 158 Q431 112 383 92 L357 101 Q389 133 398 180 L410 278 Q424 302 448 283 Q478 258 469 216Z" fill="url(#gold)" stroke="#3a2b16" stroke-width="5"/>
+  <path d="M70 211 Q90 225 118 213 M68 235 Q91 249 115 241 M410 213 Q437 224 459 211 M411 241 Q437 250 460 235" fill="none" stroke="#5a401c" stroke-width="4" opacity=".85"/>
+
+  <!-- etched rune-like engravings -->
+  <g fill="none" stroke="#342613" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" opacity=".95">
+    <path d="M112 144 l-10 30 18 -5 -9 25 M143 119 l3 26 16 -14 M157 96 l4 26 M91 190 l-13 14 20 3 -5 20"/>
+    <path d="M414 144 l10 30 -18 -5 9 25 M383 119 l-3 26 -16 -14 M369 96 l-4 26 M435 190 l13 14 -20 3 5 20"/>
+    <path d="M89 251 l19 9 -5 18 M437 251 l-19 9 5 18 M126 104 l-5 14 M400 104 l5 14"/>
+    <path d="M103 163 l18 -7 M405 163 l-18 -7 M76 224 l18 -5 M450 224 l-18 -5"/>
+  </g>
+  <g stroke="#f8df7d" stroke-width="1.5" opacity=".55" fill="none">
+    <path d="M65 190 Q77 136 118 113 M461 190 Q449 136 408 113"/>
+    <path d="M77 270 Q94 293 113 286 M449 270 Q432 293 413 286"/>
+  </g>
+
+  <!-- inner dark mechanism -->
+  <ellipse cx="263" cy="220" rx="143" ry="121" fill="#020e09" stroke="#342c17" stroke-width="8"/>
+  <ellipse cx="263" cy="220" rx="132" ry="111" fill="url(#emerald)" stroke="#0c5838" stroke-width="7"/>
+  <ellipse cx="263" cy="220" rx="119" ry="100" fill="#071d13" stroke="#1d7748" stroke-width="5"/>
+  <ellipse cx="263" cy="220" rx="108" ry="91" fill="none" stroke="#48bd78" stroke-width="4" opacity=".75"/>
+  <ellipse cx="263" cy="220" rx="94" ry="80" fill="none" stroke="#174f32" stroke-width="12"/>
+  <ellipse cx="263" cy="220" rx="80" ry="68" fill="none" stroke="#2da66a" stroke-width="5" opacity=".8"/>
+
+  <!-- radial inner spokes -->
+  <g fill="none" stroke="url(#greenMetal)" stroke-width="9" opacity=".85">
+    <path d="M263 112 L263 151 M263 289 L263 329 M145 220 L185 220 M341 220 L381 220"/>
+    <path d="M181 145 L207 174 M319 266 L345 295 M180 295 L208 266 M318 174 L346 145"/>
+  </g>
+  <g fill="none" stroke="#69d991" stroke-width="2" opacity=".55">
+    <path d="M263 113 L263 151 M145 220 L185 220 M381 220 L341 220"/>
+    <path d="M181 145 L207 174 M345 295 L319 266"/>
+  </g>
+
+  <!-- central lens housing -->
+  <ellipse cx="263" cy="220" rx="54" ry="58" fill="#03180f" stroke="#0c5a39" stroke-width="8"/>
+  <ellipse cx="263" cy="220" rx="46" ry="50" fill="url(#greenMetal)" stroke="#69e69a" stroke-width="4" filter="url(#glow)"/>
+  <ellipse cx="263" cy="220" rx="36" ry="41" fill="url(#lens)" stroke="#e2ffe9" stroke-width="3"/>
+  <ellipse cx="249" cy="201" rx="12" ry="8" fill="#fff" opacity=".8"/>
+
+  <!-- crossed curved golden bands -->
+  <path d="M177 128 C182 173 209 208 245 229 C280 249 314 267 347 303
+           L329 319 C294 283 265 266 230 246 C190 223 166 185 161 143Z"
+        fill="url(#goldHi)" stroke="#342615" stroke-width="5"/>
+  <path d="M179 142 C187 184 210 211 246 232" fill="none" stroke="#fff0a1" stroke-width="3" opacity=".8"/>
+  <path d="M191 157 C200 190 220 211 248 229" fill="none" stroke="#6a4b1e" stroke-width="2" opacity=".7"/>
+  <path d="M302 105 C311 153 290 189 257 220 C226 249 190 269 151 282
+           L143 260 C179 247 211 227 239 202 C273 172 291 145 286 110Z"
+        fill="url(#goldHi)" stroke="#332514" stroke-width="5"/>
+  <path d="M306 120 C306 158 284 187 254 215" fill="none" stroke="#fff0a1" stroke-width="3" opacity=".75"/>
+  <path d="M294 129 C291 161 271 187 246 210" fill="none" stroke="#67491d" stroke-width="2" opacity=".8"/>
+
+  <!-- lower crossing brace and dark underside -->
+  <path d="M218 267 C238 290 252 317 258 350 L246 361 C239 326 222 297 202 278Z" fill="url(#darkGold)" stroke="#261d10" stroke-width="4"/>
+  <path d="M213 275 Q238 303 248 337" fill="none" stroke="#d8bd62" stroke-width="2" opacity=".6"/>
+  <path d="M145 279 Q173 292 201 282 M325 304 Q344 291 360 276" fill="none" stroke="#0a1009" stroke-width="8" opacity=".9"/>
+
+  <!-- fine engraved ticks around the rim -->
+  <g stroke="#332715" stroke-width="3" stroke-linecap="round" opacity=".9">
+    <path d="M180 82 l-3 15 M194 76 l-2 13 M208 71 l-1 12 M224 67 l0 10 M242 65 l0 9 M282 65 l0 9 M300 67 l1 10 M317 71 l2 12 M333 76 l3 13 M348 82 l4 15"/>
+    <path d="M180 358 l-3 -13 M196 364 l-2 -12 M214 369 l-1 -11 M235 373 l0 -10 M290 373 l0 -10 M312 369 l1 -11 M331 364 l2 -12 M347 358 l3 -13"/>
+  </g>
+  <ellipse cx="263" cy="220" rx="205" ry="147" fill="none" stroke="#f6df83" stroke-width="1.5" opacity=".35"/>
 </svg>

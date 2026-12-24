@@ -127,8 +127,37 @@ async fn scan_domain(domain: &str) -> Value {
 
     let resolver = mk_resolver();
 
-    let a_ips = resolve_a(&resolver, domain).await;
-    let aaaa_ips = resolve_aaaa(&resolver, domain).await;
+    // Resolve A and AAAA; keep Result to detect NXDOMAIN via typed error
+    let (a_lookup, aaaa_lookup) =
+        tokio::join!(resolver.ipv4_lookup(domain), resolver.ipv6_lookup(domain),);
+
+    let a_ips: Vec<String> = a_lookup
+        .as_ref()
+        .ok()
+        .map(|r| {
+            r.answers()
+                .iter()
+                .filter_map(|rec| match &rec.data {
+                    RData::A(a) => Some(a.0.to_string()),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let aaaa_ips: Vec<String> = aaaa_lookup
+        .as_ref()
+        .ok()
+        .map(|r| {
+            r.answers()
+                .iter()
+                .filter_map(|rec| match &rec.data {
+                    RData::AAAA(a) => Some(a.0.to_string()),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
 
     for addr in a_ips.iter().chain(aaaa_ips.iter()) {
         if !is_safe_ip(addr) {
@@ -138,9 +167,9 @@ async fn scan_domain(domain: &str) -> Value {
 
     let ip = a_ips.first().cloned();
     let all_ips: Vec<String> = a_ips.iter().chain(aaaa_ips.iter()).cloned().collect();
-    let dns_error = all_ips.is_empty();
+    let nxdomain = a_lookup.as_ref().is_err_and(|e| e.is_nx_domain());
 
-    let (dns_rec, rdap_data, ip_info_data, reachable, tld_results) = tokio::join!(
+    let (dns_rec, rdap_result, ip_info_data, reachable, tld_results) = tokio::join!(
         dns_records(&resolver, domain, &a_ips, &aaaa_ips),
         rdap_lookup(domain),
         ip_info(ip.as_deref()),
@@ -148,14 +177,21 @@ async fn scan_domain(domain: &str) -> Value {
         tld_checks(domain),
     );
 
+    let (rdap_data, rdap_404) = rdap_result;
+
+    let status = domain_status(!all_ips.is_empty(), reachable, nxdomain, rdap_404);
+
+    let ip_location_failed = ip.is_some() && ip_info_data.is_none();
+
     json!({
+        "status": status,
         "dns": dns_rec,
         "rdap": rdap_data,
         "ip": ip,
         "ip_info": ip_info_data,
+        "ip_location_failed": ip_location_failed,
         "reachable": reachable,
         "tlds": tld_results,
-        "dns_error": dns_error
     })
 }
 
@@ -170,38 +206,6 @@ fn mk_resolver() -> TokioResolver {
             .build()
             .expect("Cloudflare resolver must build")
         })
-}
-
-async fn resolve_a(resolver: &TokioResolver, domain: &str) -> Vec<String> {
-    resolver
-        .ipv4_lookup(domain)
-        .await
-        .map(|r| {
-            r.answers()
-                .iter()
-                .filter_map(|rec| match &rec.data {
-                    RData::A(a) => Some(a.0.to_string()),
-                    _ => None,
-                })
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-async fn resolve_aaaa(resolver: &TokioResolver, domain: &str) -> Vec<String> {
-    resolver
-        .ipv6_lookup(domain)
-        .await
-        .map(|r| {
-            r.answers()
-                .iter()
-                .filter_map(|rec| match &rec.data {
-                    RData::AAAA(a) => Some(a.0.to_string()),
-                    _ => None,
-                })
-                .collect()
-        })
-        .unwrap_or_default()
 }
 
 async fn dns_records(
@@ -334,26 +338,40 @@ async fn dns_records(
     Value::Object(rec)
 }
 
-async fn rdap_lookup(domain: &str) -> Option<Value> {
-    let resp = reqwest::Client::builder()
+async fn rdap_lookup(domain: &str) -> (Option<Value>, bool) {
+    let client = match reqwest::Client::builder()
         .timeout(Duration::from_secs(8))
         .redirect(reqwest::redirect::Policy::limited(3))
         .build()
-        .ok()?
+    {
+        Ok(c) => c,
+        Err(_) => return (None, false),
+    };
+    let resp = match client
         .get(format!("https://rdap.org/domain/{domain}"))
         .header("Accept", "application/rdap+json,application/json")
         .header("User-Agent", "agamotto-osint/1.0")
         .send()
         .await
-        .ok()?;
-    if resp.status().as_u16() != 200 {
-        return None;
+    {
+        Ok(r) => r,
+        Err(_) => return (None, false),
+    };
+    let sc = resp.status().as_u16();
+    if sc == 404 {
+        return (None, true);
     }
-    let d: Value = resp.json().await.ok()?;
+    if sc != 200 {
+        return (None, false);
+    }
+    let d: Value = match resp.json().await {
+        Ok(v) => v,
+        Err(_) => return (None, false),
+    };
     if d.to_string().len() > 1_048_576 {
-        return None;
+        return (None, false);
     }
-    Some(d)
+    (Some(d), false)
 }
 
 async fn ip_info(ip: Option<&str>) -> Option<Value> {
@@ -427,7 +445,7 @@ async fn tld_checks(domain: &str) -> Value {
                         .await
                     {
                         Ok(Ok(_)) => "registered",
-                        Ok(Err(e)) if format!("{e}").contains("NXDOMAIN") => "no_dns",
+                        Ok(Err(e)) if e.is_nx_domain() => "no_dns",
                         _ => "unknown",
                     };
                 (name, status)
@@ -525,7 +543,47 @@ fn is_safe_ip(addr: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_safe_ip;
+    use super::{domain_status, is_safe_ip, scan_domain, BLOCKED_HOSTS};
+
+    #[test]
+    fn status_online_when_ips_and_reachable() {
+        assert_eq!(domain_status(true, true, false, false), "online");
+    }
+
+    #[test]
+    fn status_offline_when_ips_but_not_reachable() {
+        assert_eq!(domain_status(true, false, false, false), "offline");
+    }
+
+    #[test]
+    fn status_not_registered_when_nxdomain_and_rdap_404() {
+        assert_eq!(domain_status(false, false, true, true), "not_registered");
+    }
+
+    #[test]
+    fn status_no_dns_found_when_nxdomain_no_rdap() {
+        assert_eq!(domain_status(false, false, true, false), "no_dns_found");
+    }
+
+    #[test]
+    fn status_could_not_check_when_no_ips_no_nxdomain() {
+        assert_eq!(domain_status(false, false, false, false), "could_not_check");
+    }
+
+    #[test]
+    fn blocked_hosts_includes_localhost() {
+        assert!(BLOCKED_HOSTS.contains(&"localhost"));
+        assert!(BLOCKED_HOSTS.contains(&"metadata.google.internal"));
+    }
+
+    #[tokio::test]
+    async fn blocked_host_returns_error() {
+        let result = scan_domain("localhost").await;
+        assert_eq!(
+            result.get("error").and_then(|v| v.as_str()),
+            Some("blocked")
+        );
+    }
 
     #[test]
     fn resolver_has_nameservers() {
@@ -601,6 +659,24 @@ mod tests {
         assert!(is_safe_ip("1.1.1.1"));
         assert!(is_safe_ip("93.184.216.34")); // example.com
         assert!(is_safe_ip("2606:2800:21f:cb07:6820:80da:af6b:8b2c")); // example.com IPv6
+    }
+}
+
+fn domain_status(has_ips: bool, reachable: bool, nxdomain: bool, rdap_404: bool) -> &'static str {
+    if has_ips {
+        if reachable {
+            "online"
+        } else {
+            "offline"
+        }
+    } else if nxdomain {
+        if rdap_404 {
+            "not_registered"
+        } else {
+            "no_dns_found"
+        }
+    } else {
+        "could_not_check"
     }
 }
 
