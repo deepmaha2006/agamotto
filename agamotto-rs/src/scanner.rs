@@ -2,9 +2,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use reqwest::{Client, ClientBuilder, StatusCode};
+use reqwest::{Client, ClientBuilder};
 use regex::Regex;
-use serde::{Deserialize, Serialize};
 use tokio::sync::Semaphore;
 use tokio::time::timeout;
 
@@ -73,6 +72,7 @@ impl AsyncScanner {
          (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }
 
+    #[allow(dead_code)]
     pub async fn check_site(&self, task: ScanTask) -> SiteResult {
         let _permit = self.semaphore.acquire().await.unwrap();
         let probe_url = task.url_probe.as_deref().unwrap_or(&task.url).to_string();
@@ -119,6 +119,7 @@ impl AsyncScanner {
         }
     }
 
+    #[allow(dead_code)]
     async fn evaluate_response(
         &self,
         resp: reqwest::Response,

@@ -3,8 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AGAMOTTO v2.4 — 392 Platforms | OSINT Tool</title>
-<meta name="description" content="Hunt usernames across 329 platforms, investigate emails, analyse domains. Open source OSINT — results show every source.">
+<title>AGAMOTTO — OSINT Tool | Username, Email &amp; Phone Lookup</title>
+<meta name="description" content="Hunt usernames across 52+ platforms, investigate emails, analyse phone numbers and domains. Open source OSINT — every result shows its source.">
+<link rel="canonical" href="https://agamotto.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://agamotto.vercel.app/">
+<meta property="og:title" content="AGAMOTTO — OSINT Tool">
+<meta property="og:description" content="Hunt usernames across 52+ platforms, investigate emails, analyse phone numbers and domains. Open source, every result shows its source.">
+<meta property="og:image" content="https://agamotto.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AGAMOTTO — OSINT Tool">
+<meta name="twitter:description" content="Hunt usernames, investigate emails, analyse phone numbers. Open source OSINT.">
+<meta name="twitter:image" content="https://agamotto.vercel.app/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate icon" href="/favicon.ico">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -546,7 +558,7 @@ a{color:inherit;text-decoration:none}
   <div class="wrap-wide hero-inner">
 
     <!-- Scatter sticker tags -->
-    <div class="htag htag-green htag-platforms" aria-hidden="true">450+ platforms</div>
+    <div class="htag htag-green htag-platforms" aria-hidden="true">52+ verified</div>
     <div class="htag htag-white htag-opensource" aria-hidden="true">100% open source</div>
 
     <h1 class="hero-title" aria-label="One search. Every public trace. Not the guesswork.">
@@ -611,9 +623,9 @@ a{color:inherit;text-decoration:none}
 <!-- STATS -->
 <section class="stats reveal" aria-label="At a glance">
   <div class="wrap-wide stats-inner">
-    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="450">0</span><span class="stat-unit">+</span></div><p class="stat-label">Platforms</p></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="52">0</span><span class="stat-unit">+</span></div><p class="stat-label">Verified Checks</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="4">0</span></div><p class="stat-label">Scan Types</p></div>
-    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="20">0</span></div><p class="stat-label">Live Browser APIs</p></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="8">0</span></div><p class="stat-label">Live API Sources</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-num" data-to="100">0</span><span class="stat-unit">%</span></div><p class="stat-label">Open Source</p></div>
   </div>
 </section>
@@ -627,7 +639,7 @@ a{color:inherit;text-decoration:none}
       <div class="way-card way-lime">
         <p class="way-label">Username</p>
         <p class="way-big">@NAME</p>
-        <p class="way-desc">Which public sites have an account under this username — 450+ platforms checked concurrently.</p>
+        <p class="way-desc">Which public sites have an account under this username — 52+ verified API checks, run concurrently.</p>
         <a href="#scanner" class="btn btn-ink btn-sm" data-tab="username">
           <span class="flood"><i></i></span><span class="label">Search a username</span>
         </a>
@@ -678,7 +690,7 @@ a{color:inherit;text-decoration:none}
       <div class="how-step reveal">
         <div class="step-num">02</div>
         <h3>We check sources</h3>
-        <p>450+ platforms checked in parallel — 52 verified API checks with real found/not-found results, plus 400 quick-search links covering social, jobs, security, training &amp; more. Each result includes the source URL.</p>
+        <p>52+ verified API checks run in parallel — real found/not-found results with proof URLs. Social media tiles show as "open to verify" (login required). Each result links directly to the source page.</p>
       </div>
       <div class="how-connector" aria-hidden="true">
         <svg viewBox="0 0 80 24"><path d="M0,12 L80,12" stroke="var(--lime-deep)" stroke-width="2" stroke-dasharray="5,4" fill="none"/></svg>
@@ -739,7 +751,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <p class="inp-hint idle" id="hint-username">Letters, numbers, dots, underscores, hyphens. 1–39 characters.</p>
       <div class="scan-opts">
-        <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52 verified API checks + 400 quick-search links (social, jobs, security, training) — all run in parallel</span>
+        <span style="font:400 11px var(--font-body);color:var(--text-muted);opacity:.7">52+ verified API checks (social, dev, security, jobs, gaming) — all run in parallel, results show every source URL</span>
       </div>
     </div>
     <div class="scan-panel" id="panel-email" role="tabpanel" hidden>
@@ -1155,9 +1167,9 @@ a{color:inherit;text-decoration:none}
           <div>
             <h4>Trust</h4>
             <ul>
-              <li><a href="#">Acceptable use</a></li>
-              <li><a href="#">What we store</a></li>
-              <li><a href="#">Remove my data</a></li>
+              <li><a href="/acceptable-use">Acceptable use</a></li>
+              <li><a href="/privacy">What we store</a></li>
+              <li><a href="/privacy#remove-my-data">Remove my data</a></li>
             </ul>
           </div>
         </div>
@@ -2322,7 +2334,7 @@ async function browserScan(username){
   try{
     var ctrl=new AbortController();
     var to=setTimeout(function(){ctrl.abort();},55000);
-    var res=await fetch('/api/username?u='+encodeURIComponent(username),{signal:ctrl.signal});
+    var res=await fetch('/api/username',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:username}),signal:ctrl.signal});
     clearTimeout(to);
     if(!res.ok)throw new Error('Backend error '+res.status);
     var data=await res.json();
@@ -2444,7 +2456,7 @@ async function browserScanEmail(email){
     (async function(){
       try{
         var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},20000);
-        var res=await fetch('/api/email?e='+emailEnc,{signal:ctrl.signal});clearTimeout(to);
+        var res=await fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email}),signal:ctrl.signal});clearTimeout(to);
         if(!res.ok)throw new Error('Email API '+res.status);
         var d=await res.json();
         (d.confirmed||[]).forEach(function(r){
@@ -2494,7 +2506,7 @@ async function browserScanEmail(email){
       if(alsoChk&&!alsoChk.checked){return;}
       try{
         var ctrl2=new AbortController();var to2=setTimeout(function(){ctrl2.abort();},55000);
-        var res2=await fetch('/api/username?u='+encodeURIComponent(user),{signal:ctrl2.signal});clearTimeout(to2);
+        var res2=await fetch('/api/username',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user}),signal:ctrl2.signal});clearTimeout(to2);
         if(!res2.ok)throw new Error('Username API '+res2.status);
         var d2=await res2.json();
         (d2.results||[]).forEach(function(r){
@@ -2816,7 +2828,7 @@ async function browserScanPhone(fullNumber){
 
   try{
     var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},15000);
-    var res=await fetch('/api/phone?p='+encodeURIComponent(e164),{signal:ctrl.signal});clearTimeout(to);
+    var res=await fetch('/api/phone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:e164}),signal:ctrl.signal});clearTimeout(to);
     if(!res.ok)throw new Error('Phone API '+res.status);
     var d=await res.json();
 
@@ -2917,6 +2929,8 @@ function setTile(name,status){
 }
 function addCard(msg){
   var wrap=document.getElementById('results-content');
+  // Only allow http/https URLs — strip anything else to prevent XSS via javascript: etc.
+  if(msg.url&&!/^https?:\/\//i.test(msg.url))msg.url=null;
   var found=msg.found!==false;
   var card=document.createElement('div');card.className='result-card';
   if(msg.category)card.dataset.cat=msg.category;

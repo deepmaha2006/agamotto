@@ -90,7 +90,7 @@ async fn main() -> Result<()> {
             );
         }
 
-        Some(Commands::Email { email, also_username, timeout }) => {
+        Some(Commands::Email { email, also_username: _, timeout }) => {
             print_banner();
             println!("  {} {}", "Target email:".cyan(), email.bright_white().bold());
 
@@ -128,14 +128,14 @@ async fn main() -> Result<()> {
             output::print_image_results(&result);
         }
 
-        Some(Commands::Phone { number, country, timeout }) => {
+        Some(Commands::Phone { number, country, timeout: _ }) => {
             print_banner();
             println!("  {} {}", "Looking up:".cyan(), number.bright_white().bold());
             println!("  Phone scanning is available in the Python CLI (phonenumbers library).");
             println!("  Run: python nexus.py phone \"{}\" --country {}", number, country);
         }
 
-        Some(Commands::Person { name, location, company }) => {
+        Some(Commands::Person { name, location: _, company: _ }) => {
             print_banner();
             println!("  {} {}", "Searching for:".cyan(), name.bright_white().bold());
             println!("  Person search is available in the Python CLI.");

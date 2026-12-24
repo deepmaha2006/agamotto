@@ -164,16 +164,20 @@ def analyze_phone(raw: str) -> dict:
 
 
 class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
+    def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
         if not _check_rate(ip):
             self._send(429, {"error": "Too many requests — slow down"})
             return
-        parsed = urlparse(self.path)
-        params = parse_qs(parsed.query)
-        raw = (params.get("p") or params.get("phone") or [""])[0].strip()
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) if length else b"{}")
+        except Exception:
+            self._send(400, {"error": "Invalid JSON body"})
+            return
+        raw = str(body.get("phone") or body.get("p") or "").strip()
         if not raw:
-            self._send(400, {"error": "Missing phone parameter ?p="})
+            self._send(400, {"error": "Missing phone in body"})
             return
         result = analyze_phone(raw)
         self._send(200, result)
@@ -181,6 +185,7 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_response(204)
         self._cors()
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def _send(self, code, data):
@@ -194,12 +199,11 @@ class handler(BaseHTTPRequestHandler):
 
     def _cors(self):
         origin = self.headers.get("Origin", "")
-        allowed = os.environ.get("ALLOWED_ORIGIN", "*")
-        if allowed == "*" or origin == allowed:
+        allowed = os.environ.get("ALLOWED_ORIGIN", "")
+        if allowed and origin == allowed:
             self.send_header("Access-Control-Allow-Origin", allowed)
-        else:
-            self.send_header("Access-Control-Allow-Origin", allowed)
-        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
 
     def log_message(self, fmt, *args):
         pass

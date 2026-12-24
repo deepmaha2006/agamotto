@@ -57,8 +57,10 @@ class handler(BaseHTTPRequestHandler):
 
     def _cors(self):
         origin = self.headers.get("Origin", "")
-        allowed = os.environ.get("ALLOWED_ORIGIN", "*")
-        self.send_header("Access-Control-Allow-Origin", allowed if (allowed == "*" or origin == allowed) else allowed)
+        allowed = os.environ.get("ALLOWED_ORIGIN", "")
+        if allowed and origin == allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
 
     def log_message(self, fmt, *args):

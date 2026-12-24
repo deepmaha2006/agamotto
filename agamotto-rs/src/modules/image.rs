@@ -142,7 +142,7 @@ fn parse_exif_tiff(data: &[u8], exif: &mut ExifData) {
         let entry_off = ifd0_off + 2 + i * 12;
         if entry_off + 11 >= data.len() { break; }
         let tag = read_u16(entry_off);
-        let type_ = read_u16(entry_off + 2);
+        let _type_ = read_u16(entry_off + 2);
         let value_off = read_u32(entry_off + 8) as usize;
 
         let read_ascii = |voff: usize, count: usize| -> String {
@@ -170,7 +170,7 @@ fn parse_exif_tiff(data: &[u8], exif: &mut ExifData) {
 }
 
 fn base64_decode(s: &str) -> Result<Vec<u8>> {
-    use std::io::Read;
+    
     // Simple base64 decode
     let clean: String = s.chars().filter(|c| !c.is_whitespace()).collect();
     let padding = (4 - clean.len() % 4) % 4;

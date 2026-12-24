@@ -76,6 +76,7 @@ pub struct EmailResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[allow(dead_code)]
 pub struct PhoneResult {
     pub number: String,
     pub is_valid: bool,
@@ -122,6 +123,7 @@ pub struct DomainResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[allow(dead_code)]
 pub struct WebMention {
     pub url: String,
     pub text: String,
@@ -129,6 +131,7 @@ pub struct WebMention {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[allow(dead_code)]
 pub struct PersonResult {
     pub name: String,
     pub location: String,

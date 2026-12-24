@@ -28,6 +28,34 @@
       "dest": "/api/stars.py"
     },
     {
+      "src": "/acceptable-use",
+      "dest": "/static/acceptable-use.html"
+    },
+    {
+      "src": "/privacy",
+      "dest": "/static/privacy.html"
+    },
+    {
+      "src": "/404",
+      "dest": "/static/404.html"
+    },
+    {
+      "src": "/robots.txt",
+      "dest": "/static/robots.txt"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/static/sitemap.xml"
+    },
+    {
+      "src": "/favicon.svg",
+      "dest": "/static/favicon.svg"
+    },
+    {
+      "src": "/.well-known/(.*)",
+      "dest": "/static/.well-known/$1"
+    },
+    {
       "src": "/",
       "dest": "/static/index.html"
     },
@@ -36,6 +64,28 @@
       "dest": "/static/$1"
     }
   ],
+  "firewall": {
+    "rules": [
+      {
+        "name": "Rate limit username API",
+        "description": "Block IPs making more than 60 username scans per minute",
+        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/username"}]}],
+        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 60, "action": "block"}}
+      },
+      {
+        "name": "Rate limit email API",
+        "description": "Block IPs making more than 40 email scans per minute",
+        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/email"}]}],
+        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 40, "action": "block"}}
+      },
+      {
+        "name": "Rate limit phone API",
+        "description": "Block IPs making more than 60 phone lookups per minute",
+        "conditionGroup": [{"conditions": [{"type": "path", "op": "eq", "value": "/api/phone"}]}],
+        "action": {"type": "rate_limit", "rateLimit": {"algo": "fixed_window", "window": "60s", "limit": 60, "action": "block"}}
+      }
+    ]
+  },
   "headers": [
     {
       "source": "/(.*)",

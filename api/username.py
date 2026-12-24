@@ -12,6 +12,14 @@ except ImportError:
 TIMEOUT = 7.0
 UNVERIFIED_STATUS_CODES = {403, 429, 503, 504, 520, 521, 522, 523, 524}
 USERNAME_RE = re.compile(r'^[A-Za-z0-9._-]{1,50}$')
+_HTTP_RE = re.compile(r'^https?://', re.IGNORECASE)
+
+
+def _safe_url(url: str | None) -> str | None:
+    """Allow only http/https URLs; strip everything else."""
+    if url and _HTTP_RE.match(url):
+        return url
+    return None
 
 # Simple in-memory rate limiter: max 30 requests/minute per IP
 _rate: dict = defaultdict(list)
@@ -397,7 +405,7 @@ async def scan_one(client: "httpx.AsyncClient", platform: Platform, username: st
         result["status"] = "unverified"
         result["reason"] = "login required"
         try:
-            result["url"] = platform.link(None, username) if platform.link else None
+            result["url"] = _safe_url(platform.link(None, username) if platform.link else None)
         except Exception:
             pass
         return result
@@ -464,7 +472,7 @@ async def scan_one(client: "httpx.AsyncClient", platform: Platform, username: st
             if found:
                 result["status"] = "unverified" if platform.unverified else "found"
                 try:
-                    result["url"] = platform.link(data, username) if platform.link else None
+                    result["url"] = _safe_url(platform.link(data, username) if platform.link else None)
                 except Exception:
                     result["url"] = None
             else:
@@ -696,16 +704,18 @@ async def scan_all(username: str) -> list:
 
 
 class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        # Rate limiting
+    def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
         if not _check_rate(ip):
             self._send(429, {"error": "Too many requests — slow down"})
             return
-
-        parsed = urlparse(self.path)
-        params = parse_qs(parsed.query)
-        username = (params.get("u") or params.get("username") or [""])[0].strip()
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) if length else b"{}")
+        except Exception:
+            self._send(400, {"error": "Invalid JSON body"})
+            return
+        username = str(body.get("username") or body.get("u") or "").strip()
         if not username or not USERNAME_RE.fullmatch(username):
             self._send(400, {"error": "Invalid username — use 1-50 chars, A-Z a-z 0-9 . _ -"})
             return
@@ -718,6 +728,7 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_response(204)
         self._cors()
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def _send(self, code, data):
@@ -731,12 +742,14 @@ class handler(BaseHTTPRequestHandler):
 
     def _cors(self):
         origin = self.headers.get("Origin", "")
-        allowed = os.environ.get("ALLOWED_ORIGIN", "*")
-        if allowed == "*" or origin == allowed:
+        allowed = os.environ.get("ALLOWED_ORIGIN", "")
+        if allowed and origin == allowed:
             self.send_header("Access-Control-Allow-Origin", allowed)
-        else:
-            self.send_header("Access-Control-Allow-Origin", allowed)
-        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Vary", "Origin")
+        elif not allowed:
+            # No env var set: same-origin only (no CORS header = browser blocks cross-origin)
+            pass
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
 
     def log_message(self, fmt, *args):
         pass

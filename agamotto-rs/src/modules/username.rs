@@ -1,11 +1,9 @@
-use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
 
 use anyhow::Result;
 use tokio::sync::mpsc;
 
-use crate::models::{SiteDef, SiteResult, SitesDb, Status, UsernameResult};
+use crate::models::{SiteResult, SitesDb, Status, UsernameResult};
 use crate::scanner::{AsyncScanner, ScanTask};
 
 pub fn load_sites() -> Result<SitesDb> {

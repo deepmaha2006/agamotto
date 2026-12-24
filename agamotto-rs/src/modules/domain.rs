@@ -151,7 +151,7 @@ fn parse_whois_into(raw: &str, result: &mut DomainResult) {
 
 fn detect_tech(headers: &HashMap<String, String>) -> Vec<String> {
     let mut techs = Vec::new();
-    let check = |key: &str, val: &str, tech: &str| -> bool {
+    let check = |key: &str, val: &str, _tech: &str| -> bool {
         headers.get(key).map(|v| v.to_lowercase().contains(val)).unwrap_or(false)
     };
 

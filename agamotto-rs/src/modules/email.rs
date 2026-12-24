@@ -1,7 +1,7 @@
 use anyhow::Result;
 use reqwest::Client;
 
-use crate::models::{EmailBreachEntry, EmailResult, SocialProfile};
+use crate::models::{EmailBreachEntry, EmailResult};
 use crate::scanner::AsyncScanner;
 
 static FREE_PROVIDERS: &[&str] = &[
@@ -17,7 +17,7 @@ static DISPOSABLE: &[&str] = &[
 
 pub async fn scan_email(
     email: &str,
-    scanner: &AsyncScanner,
+    _scanner: &AsyncScanner,
     client: &Client,
 ) -> Result<EmailResult> {
     let (user, domain) = email
