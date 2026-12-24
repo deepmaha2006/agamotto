@@ -192,11 +192,18 @@ async def scan_email(email: str) -> dict:
         }
 
     # Own MX / syntax check (replaces dead EVA)
+    null_mx = False
     try:
         import dns.resolver  # type: ignore
         try:
             answers = dns.resolver.resolve(domain, "MX", lifetime=4)
-            has_mx = len(list(answers)) > 0
+            mx_list = list(answers)
+            # Null MX per RFC 7505: single record with preference 0, exchange "."
+            if len(mx_list) == 1 and str(mx_list[0].exchange).rstrip('.') == '':
+                has_mx = False
+                null_mx = True
+            else:
+                has_mx = len(mx_list) > 0
         except Exception:
             has_mx = False
     except ImportError:
@@ -213,6 +220,7 @@ async def scan_email(email: str) -> dict:
     is_disposable = domain.lower() in DISPOSABLE_DOMAINS
     validation["mx"] = {
         "has_mx": has_mx,
+        "null_mx": null_mx,
         "is_disposable": is_disposable,
         "domain": domain,
     }
