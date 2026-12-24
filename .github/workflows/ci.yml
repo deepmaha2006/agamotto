@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, fix-api-cleanup]
+    branches: [main, fix-api-cleanup, fix-domain-scan]
   pull_request:
     branches: [main]
 

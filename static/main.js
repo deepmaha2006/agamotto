@@ -1562,7 +1562,7 @@ async function browserScanDomain(rawDomain){
     '<div class="result-fav result-fav-letter" style="background:hsl('+(domain.charCodeAt(0)*47+(domain.charCodeAt(1)||0)*31)%360+',55%,38%)">'+(domain[0]||'?').toUpperCase()+'</div>'+
     '<span class="result-platform" style="font-size:17px">'+esc(domain)+'</span>'+
     (ip?'<span style="font:400 11px var(--font-data);color:rgba(255,255,255,.5)">'+esc(ip)+'</span>':'')+
-    '<span class="result-status '+(reachable?'status-found':dnsError?'status-unverified':'status-notfound')+'">'+(reachable?'✓ Online':dnsError?'? No DNS':'⬛ Offline')+'</span>'+
+    '<span class="result-status '+(reachable?'status-found':dnsError?'status-unverified':'status-notfound')+'">'+(reachable?'✓ Online':dnsError?'? Could not check':'⬛ Offline')+'</span>'+
     '</div>'+
     '<div class="result-link-row" style="margin-bottom:16px">'+
     '<div class="result-url-text"><a href="https://'+esc(domain)+'" target="_blank" rel="noopener noreferrer">https://'+esc(domain)+'</a></div>'+

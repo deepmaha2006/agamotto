@@ -16,8 +16,12 @@ struct Cache {
     ts: Option<Instant>,
 }
 
-static CACHE: Lazy<Mutex<Cache>> =
-    Lazy::new(|| Mutex::new(Cache { count: None, ts: None }));
+static CACHE: Lazy<Mutex<Cache>> = Lazy::new(|| {
+    Mutex::new(Cache {
+        count: None,
+        ts: None,
+    })
+});
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
@@ -78,14 +82,20 @@ async fn get_star_count() -> Option<u64> {
     result
 }
 
-fn build_resp(status: StatusCode, body: serde_json::Value, origin: &str) -> Result<Response<ResponseBody>, Error> {
+fn build_resp(
+    status: StatusCode,
+    body: serde_json::Value,
+    origin: &str,
+) -> Result<Response<ResponseBody>, Error> {
     let allowed = allowed_origin();
     let mut b = Response::builder()
         .status(status)
         .header("Content-Type", "application/json")
         .header("Access-Control-Allow-Methods", "GET, OPTIONS");
     if origin == allowed {
-        b = b.header("Access-Control-Allow-Origin", origin).header("Vary", "Origin");
+        b = b
+            .header("Access-Control-Allow-Origin", origin)
+            .header("Vary", "Origin");
     }
     Ok(b.body(ResponseBody::from(body.to_string()))?)
 }
@@ -96,7 +106,9 @@ fn options_resp(origin: &str) -> Result<Response<ResponseBody>, Error> {
         .status(StatusCode::NO_CONTENT)
         .header("Access-Control-Allow-Methods", "GET, OPTIONS");
     if origin == allowed {
-        b = b.header("Access-Control-Allow-Origin", origin).header("Vary", "Origin");
+        b = b
+            .header("Access-Control-Allow-Origin", origin)
+            .header("Vary", "Origin");
     }
     Ok(b.body(ResponseBody::from(""))?)
 }

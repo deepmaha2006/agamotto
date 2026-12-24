@@ -6,6 +6,8 @@ An open-source OSINT tool that checks public sources for a username, email, phon
 
 [Live site](https://agamotto-osint.vercel.app) · [Report a bug](https://github.com/deepmaha2006/agamotto/issues/new?template=bug_report.yml) · [Security policy](SECURITY.md)
 
+![Agamotto screenshot](docs/screenshot.png)
+
 ---
 
 ## What it does
