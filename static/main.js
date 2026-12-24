@@ -24,26 +24,41 @@ function runBoot(){
 /* ── WORLD MAP ─────────────────────────────────── */
 function initWorld(){
   var canvas=document.getElementById('world-canvas');
-  if(!canvas||typeof d3==='undefined'||typeof topojson==='undefined')return;
+  if(!canvas)return;
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var ctx=canvas.getContext('2d');
-  var w,h;
-  function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}
-  resize();
-  addEventListener('resize',resize);
-  var proj=d3.geoNaturalEarth1().scale(w/6).translate([w/2,h/2]);
-  var path=d3.geoPath(proj,ctx);
+  var w=0,h=0;
+  var offscreen=null;
   var scanY=0;
-  var dots=Array.from({length:22},function(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.8,t:Math.random()*Math.PI*2,s:Math.random()*.4+.2};});
-  fetch('/lib/countries-110m.json')
-    .then(function(r){return r.json();})
-    .then(function(world){
-      var countries=topojson.feature(world,world.objects.countries);
-      (function draw(){
-        requestAnimationFrame(draw);
-        ctx.clearRect(0,0,w,h);
-        ctx.beginPath();path(countries);
-        ctx.strokeStyle='rgba(160,245,50,.35)';ctx.lineWidth=.4;ctx.stroke();
-        ctx.fillStyle='rgba(160,245,50,.04)';ctx.fill();
+  var paused=false;
+  var rafId=null;
+  var dots=[];
+
+  function resize(){
+    w=canvas.width=innerWidth;h=canvas.height=innerHeight;
+    // Re-stamp the offscreen map at the new size
+    if(offscreen){stampMap();}
+    // Re-scatter dots in new bounds
+    dots=Array.from({length:22},function(){
+      return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.8,t:Math.random()*Math.PI*2,s:Math.random()*.4+.2};
+    });
+  }
+
+  function stampMap(){
+    // Render the static SVG into an offscreen canvas (once per resize)
+    offscreen=document.createElement('canvas');
+    offscreen.width=w;offscreen.height=h;
+    var oc=offscreen.getContext('2d');
+    var img=new Image();
+    img.onload=function(){oc.drawImage(img,0,0,w,h);};
+    img.src='/lib/world.svg';
+  }
+
+  function draw(){
+    if(!paused){
+      ctx.clearRect(0,0,w,h);
+      if(offscreen)ctx.drawImage(offscreen,0,0);
+      if(!still){
         scanY=(scanY+.5)%h;
         var sg=ctx.createLinearGradient(0,scanY-24,0,scanY+24);
         sg.addColorStop(0,'rgba(160,245,50,0)');sg.addColorStop(.5,'rgba(160,245,50,.08)');sg.addColorStop(1,'rgba(160,245,50,0)');
@@ -53,8 +68,34 @@ function initWorld(){
           ctx.beginPath();ctx.arc(d.x+Math.sin(d.t)*10,d.y+Math.cos(d.t*.7)*7,d.r,0,Math.PI*2);
           ctx.fillStyle='rgba(160,245,50,.5)';ctx.fill();
         });
-      })();
-    }).catch(function(){});
+      }
+    }
+    rafId=requestAnimationFrame(draw);
+  }
+
+  // Pause when tab is hidden
+  document.addEventListener('visibilitychange',function(){
+    paused=document.hidden;
+  });
+
+  // Pause when canvas is scrolled out of view
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      paused=!entries[0].isIntersecting||document.hidden;
+    },{threshold:0}).observe(canvas);
+  }
+
+  resize();
+  stampMap();
+  addEventListener('resize',resize);
+  if(!still){
+    draw();
+  }else{
+    // Static render only — no animation loop
+    var img=new Image();
+    img.onload=function(){ctx.drawImage(img,0,0,w,h);};
+    img.src='/lib/world.svg';
+  }
 }
 
 /* ── MASTER INIT ───────────────────────────────── */
