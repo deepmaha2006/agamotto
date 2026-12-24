@@ -20,8 +20,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts.css">
 <script src="/lib/anime.min.js" defer></script>
 <script src="/lib/d3.min.js" defer></script>
 <script src="/lib/topojson.min.js" defer></script>
@@ -666,7 +665,7 @@ a{color:inherit;text-decoration:none}
       <div class="way-card way-ink">
         <p class="way-label">Domain</p>
         <p class="way-big">.COM</p>
-        <p class="way-desc">DNS records, WHOIS details, SSL certificates, subdomains, mail config and hosting info.</p>
+        <p class="way-desc">DNS records, WHOIS details, registrar, mail config and hosting info.</p>
         <a href="#scanner" class="btn btn-lime btn-sm" data-tab="domain">
           <span class="flood"><i></i></span><span class="label">Inspect a domain</span>
         </a>
@@ -783,10 +782,10 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="scan-panel" id="panel-domain" role="tabpanel" aria-labelledby="tab-domain" hidden>
       <div class="scan-form-row">
-        <input class="scan-input" id="inp-domain" type="text" placeholder="example.com or 192.168.1.1" autocomplete="off" autocapitalize="none" aria-label="Domain or IP" maxlength="253">
+        <input class="scan-input" id="inp-domain" type="text" placeholder="example.com" autocomplete="off" autocapitalize="none" aria-label="Domain name" maxlength="253">
         <button class="btn btn-lime scan-go" id="btn-domain" aria-label="Inspect domain"><span class="flood"><i></i></span><span class="label">Inspect</span></button>
       </div>
-      <p class="inp-hint idle" id="hint-domain">Domain (example.com) or IPv4/IPv6 address. URLs are stripped automatically.</p>
+      <p class="inp-hint idle" id="hint-domain">Domain name, e.g. example.com. URLs are stripped automatically.</p>
       <p class="scan-consent">By scanning you accept the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>. Only search for others with a lawful reason.</p>
     </div>
     <div class="scan-display" id="scan-display" hidden aria-live="polite">

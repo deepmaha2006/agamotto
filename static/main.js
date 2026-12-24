@@ -1471,6 +1471,7 @@ async function browserScanDomain(rawDomain){
       var errData=await apiRes.json().catch(function(){return{};});
       if(errData.error==='blocked'){
         wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--risk);font:600 14px var(--font-body)">⚠ Refused — private or reserved address</div></div>';
+        document.getElementById('scan-status-text').textContent='Scan refused — private address';
         stopRadar();stopTimer();finishDisplay();return;
       }
       throw new Error('Domain API '+apiRes.status);
@@ -1478,6 +1479,7 @@ async function browserScanDomain(rawDomain){
     var apiData=await apiRes.json();
     if(apiData.error==='blocked'){
       wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--risk);font:600 14px var(--font-body)">⚠ Refused — private or reserved address</div></div>';
+      document.getElementById('scan-status-text').textContent='Scan refused — private address';
       stopRadar();stopTimer();finishDisplay();return;
     }
     dnsRec=apiData.dns||{};
@@ -1491,7 +1493,9 @@ async function browserScanDomain(rawDomain){
     log('DNS: '+Object.keys(dnsRec).length+' types  RDAP: '+(rdap?'yes':'no'),'ok');
   }catch(e){
     log('Domain API error: '+e.message,'err');
-    wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--maybe);font:600 14px var(--font-body)">⚠ Domain scan failed — try again later</div></div>';
+    var retryBtn='<button onclick="document.getElementById(\'btn-domain\').click()" style="margin-top:12px;padding:8px 20px;background:transparent;border:1px solid var(--maybe);color:var(--maybe);border-radius:8px;font:600 12px var(--font-body);cursor:pointer">↺ Retry</button>';
+    wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--maybe);font:600 14px var(--font-body)">⚠ Domain scan failed — try again later</div>'+retryBtn+'</div>';
+    document.getElementById('scan-status-text').textContent='Scan failed — '+domain;
     stopRadar();stopTimer();finishDisplay();return;
   }
 
@@ -1566,8 +1570,8 @@ async function browserScanDomain(rawDomain){
   var tldHtml='<div class="whois-section"><div class="whois-section-title">Same Name in Other Extensions</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
   Object.keys(tldResults).sort().forEach(function(tldName){
     var status=tldResults[tldName];
-    var col=status==='registered'?'var(--risk)':status==='available'?'var(--lime)':'rgba(255,255,255,.3)';
-    tldHtml+='<span style="font:600 10px var(--font-data);padding:4px 10px;border-radius:6px;border:1px solid '+col+';color:'+col+'">'+esc(tldName)+(status==='registered'?' ✓':status==='available'?' ○':' ?')+'</span>';
+    var col=status==='registered'?'var(--risk)':status==='no_dns'?'var(--lime)':'rgba(255,255,255,.3)';
+    tldHtml+='<span style="font:600 10px var(--font-data);padding:4px 10px;border-radius:6px;border:1px solid '+col+';color:'+col+'">'+esc(tldName)+(status==='registered'?' ✓':status==='no_dns'?' No DNS':' ?')+'</span>';
   });
   tldHtml+='</div></div>';
 

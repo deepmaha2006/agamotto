@@ -29,6 +29,11 @@ logs/
 # Vercel
 .vercel/
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
 # Temp
 tmp/
 temp/

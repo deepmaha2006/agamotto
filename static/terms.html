@@ -4,204 +4,393 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terms of Use | AGAMOTTO</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/legal.css">
 <style>
 :root{--lime:#a0f532;--ink:#0b0b0b;--ink-900:#141414;--white:#fff;--font-display:"Dela Gothic One","Arial Black",Impact,sans-serif;--font-body:Poppins,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ink);color:var(--white);font-family:var(--font-body);line-height:1.75}
 a{color:var(--lime)}
-.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
-nav{margin-bottom:48px;display:flex;align-items:center;gap:16px}
-.nav-logo{font-family:var(--font-display);font-size:18px;color:var(--lime);text-decoration:none}
-.nav-back{font-size:13px;color:rgba(255,255,255,.5);text-decoration:none}
-.nav-back:hover{color:var(--lime)}
-h1{font-family:var(--font-display);font-size:clamp(28px,5vw,56px);text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px;color:var(--lime)}
-.meta{font-size:12px;opacity:.4;margin-bottom:36px}
-.toc{background:#141414;border:1px solid #222;border-radius:12px;padding:20px 24px;margin-bottom:40px}
-.toc-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:12px}
-.toc ol{padding-left:20px;font-size:14px;line-height:2}
-.toc a{color:rgba(255,255,255,.65);text-decoration:none}
-.toc a:hover{color:var(--lime)}
-h2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--lime);margin:40px 0 14px;padding-top:8px;border-top:1px solid #1f1f1f}
-p,li{font-size:15px;opacity:.8;margin-bottom:14px}
-ul,ol{padding-left:24px;margin-bottom:14px}
-li{margin-bottom:8px}
-.defs{background:#141414;border:1px solid #303030;border-radius:8px;padding:16px 20px;margin-bottom:20px}
-.defs dt{font-weight:700;color:var(--lime);font-size:14px;margin-top:12px}
-.defs dd{margin-left:0;font-size:14px;opacity:.8;margin-bottom:4px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <a class="nav-logo" href="/">AGAMOTTO</a>
-    <span style="color:rgba(255,255,255,.2)">·</span>
-    <a class="nav-back" href="/">← Back</a>
-  </nav>
 
-  <h1>Terms of Use</h1>
-  <p class="meta">Effective date: 24 December 2026 · Website: agamotto-osint.vercel.app · Contact: deepeshmahawar2006@gmail.com</p>
-
-  <div class="toc">
-    <div class="toc-label">Contents</div>
-    <ol>
-      <li><a href="#s1">Agreement</a></li>
-      <li><a href="#s2">Who may use the Service</a></li>
-      <li><a href="#s3">What the Service does</a></li>
-      <li><a href="#s4">Permitted use</a></li>
-      <li><a href="#acceptable-use">Acceptable use</a></li>
-      <li><a href="#s6">Third-party sources and links</a></li>
-      <li><a href="#s7">Open source code</a></li>
-      <li><a href="#s8">Accuracy and professional advice</a></li>
-      <li><a href="#s9">Availability and changes</a></li>
-      <li><a href="#s10">Security research</a></li>
-      <li><a href="#s11">Disclaimer</a></li>
-      <li><a href="#s12">Limitation of liability</a></li>
-      <li><a href="#s13">Your responsibility for claims</a></li>
-      <li><a href="#s14">Reporting misuse</a></li>
-      <li><a href="#s15">Law and disputes</a></li>
-      <li><a href="#s16">General</a></li>
-      <li><a href="#s17">Contact</a></li>
-    </ol>
-  </div>
-
-  <section id="s1">
-    <h2>1. Agreement</h2>
-    <p>These Terms are an agreement between you and Deepesh Kumar Mahawar, an individual based in Jaipur, India ("Agamotto", "we", "us"). They apply when you use the Agamotto website or its API (the "Service"). By running a search you confirm that you have read and accept them. If you do not agree, do not use the Service. If you use it for an organisation, you confirm that you may accept these Terms for it.</p>
-    <p>The <a href="/privacy">Privacy Policy</a> explains how information is handled.</p>
-  </section>
-
-  <section id="s2">
-    <h2>2. Who may use the Service</h2>
-    <p>You must be at least 18 and legally able to enter into this agreement. You may not use the Service if the law that applies to you prohibits it.</p>
-  </section>
-
-  <section id="s3">
-    <h2>3. What the Service does</h2>
-    <p>Agamotto checks publicly available sources for a username, email address, phone number or domain and links to the source. It does not access private accounts, bypass logins, reveal passwords or confirm a person's identity.</p>
-    <p>Results have the following meanings:</p>
-    <div class="defs">
-      <dl>
-        <dt>Found</dt><dd>The source returned a public record matching the exact input.</dd>
-        <dt>Not found</dt><dd>The source reported no matching public record when it was checked.</dd>
-        <dt>Unverified / open to check</dt><dd>The source could not be checked reliably.</dd>
-        <dt>Same username</dt><dd>The name matches, but nothing shows it is the same person.</dd>
-        <dt>Valid number format</dt><dd>The number fits a numbering plan. It does not mean the number is active or registered.</dd>
-        <dt>Appears in breach data</dt><dd>A breach database lists the address. It does not prove an account is currently compromised.</dd>
-      </dl>
+<!-- ══ HERO ══════════════════════════════════════════════════════════ -->
+<header class="lg-hero">
+  <div class="lg-hero-inner">
+    <div>
+      <div class="lg-hnav">
+        <a href="/" class="lg-hnav-logo">AGAMOTTO</a>
+        <a href="/" class="lg-hnav-back">← Back</a>
+      </div>
+      <div class="lg-tabs">
+        <a href="/privacy" class="lg-tab">Privacy Policy</a>
+        <a href="/terms" class="lg-tab on">Terms of Use</a>
+      </div>
+      <h1 class="lg-title">Terms of Use</h1>
+      <div class="lg-pills">
+        <span class="lg-pill">24 December 2026</span>
+        <span class="lg-pill">agamotto-osint.vercel.app</span>
+        <span class="lg-pill">deepeshmahawar2006@gmail.com</span>
+      </div>
     </div>
-  </section>
+    <div class="lg-hero-art" aria-hidden="true">
+      <svg class="lg-ring" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="lg-rp-terms" d="M120,120 m-90,0 a90,90 0 1,1 180,0 a90,90 0 1,1 -180,0"/>
+        </defs>
+        <circle cx="120" cy="120" r="90" stroke="rgba(160,245,50,.1)" stroke-width="1"/>
+        <circle cx="120" cy="120" r="68" stroke="rgba(160,245,50,.06)" stroke-width="1"/>
+        <text class="lg-ring-txt" font-size="10" fill="#a0f532" letter-spacing="3.2" font-family="Poppins" font-weight="700">
+          <textPath href="#lg-rp-terms">AGAMOTTO · OPEN SOURCE · FAIR USE ONLY · </textPath>
+        </text>
+        <text x="120" y="145" text-anchor="middle" fill="none" stroke="#a0f532" stroke-width="1.5" font-family="Dela Gothic One,sans-serif" font-size="72">A</text>
+      </svg>
+    </div>
+  </div>
+</header>
 
-  <section id="s4">
-    <h2>4. Permitted use</h2>
-    <p>You may use the Service to:</p>
-    <ul>
-      <li>check your own online exposure;</li>
-      <li>carry out security work that you are authorised to do;</li>
-      <li>find accounts impersonating you, your organisation or your brand;</li>
-      <li>examine domains that you own or are authorised to assess;</li>
-      <li>do lawful research, journalism or education that respects other people's rights.</li>
-    </ul>
-  </section>
-
-  <section id="acceptable-use">
-    <h2>5. Acceptable use</h2>
-    <p>You must not use the Service, or its results, to:</p>
-    <ol>
-      <li>stalk, harass, threaten, intimidate, blackmail or monitor any person;</li>
-      <li>find where someone lives, works or travels, or publish private information about them (doxxing);</li>
-      <li>search for a child;</li>
-      <li>commit fraud, phishing, impersonation, identity theft or social engineering;</li>
-      <li>attempt to gain access to an account, device, network or data without authorisation;</li>
-      <li>discriminate against anyone, or decide on someone's employment, housing, credit, insurance or similar matters. Agamotto is not a background check or consumer reporting service;</li>
-      <li>build bulk profiles, contact lists, spam lists or databases of people;</li>
-      <li>break any law, court order or the terms of a source website.</li>
-    </ol>
-    <p>You must also not:</p>
-    <ol start="9">
-      <li>attack, overload or disrupt the Service, or test its security beyond section 10;</li>
-      <li>bypass rate limits, blocks or other protections;</li>
-      <li>use bots or scripts to run bulk searches on the hosted Service;</li>
-      <li>resell the hosted Service or present it as your own;</li>
-      <li>remove or misstate the source of results.</li>
-    </ol>
-    <p>You are responsible for having a lawful reason, and any permission needed, before you search for another person.</p>
-  </section>
-
-  <section id="s6">
-    <h2>6. Third-party sources and links</h2>
-    <p>Sources are run by third parties. They may change, block requests, return errors or stop working. We do not control or endorse them, and their own terms and privacy policies apply. All names and trademarks belong to their owners. Showing them does not mean they are affiliated with or endorse Agamotto.</p>
-  </section>
-
-  <section id="s7">
-    <h2>7. Open source code</h2>
-    <p>The source code is available under the MIT License in the project's GitHub repository. That licence governs your use of the code, and nothing here limits the rights it gives you. These Terms govern the hosted Service. If you run your own copy, you are responsible for it and for complying with the law.</p>
-  </section>
-
-  <section id="s8">
-    <h2>8. Accuracy and professional advice</h2>
-    <p>Results may be incomplete, outdated or wrong. Check every result at its source. Nothing in the Service is legal, investigative, security or other professional advice, and results should not be used as the only basis for a decision about a person.</p>
-  </section>
-
-  <section id="s9">
-    <h2>9. Availability and changes</h2>
-    <p>The Service is free. We may change, limit, suspend or end any part of it at any time. We may block access where we reasonably believe that these Terms have been broken, or to protect people, the Service or our providers.</p>
-  </section>
-
-  <section id="s10">
-    <h2>10. Security research</h2>
-    <p>You may report vulnerabilities in good faith to the contact address with the subject "Security report". Good-faith research means that you:</p>
-    <ul>
-      <li>test only Agamotto itself, not Vercel or the third-party sources;</li>
-      <li>do not access, change or keep other people's data;</li>
-      <li>do not run denial-of-service, spam or social engineering tests;</li>
-      <li>stop and report as soon as you confirm an issue;</li>
-      <li>give us a reasonable time to fix it before publishing.</li>
-    </ul>
-    <p>If you follow these rules, we will not start legal action against you for that research. We cannot give permission on behalf of third parties. We do not currently pay rewards.</p>
-  </section>
-
-  <section id="s11">
-    <h2>11. Disclaimer</h2>
-    <p>To the fullest extent the law allows, the Service is provided "as is" and "as available", without warranties of any kind, whether express or implied, including accuracy, availability, fitness for a particular purpose and non-infringement.</p>
-  </section>
-
-  <section id="s12">
-    <h2>12. Limitation of liability</h2>
-    <p>To the fullest extent the law allows, we are not liable for indirect, incidental, special or consequential loss, or for loss of data, profit, reputation or opportunity, arising from the Service or from reliance on its results. Where liability cannot be excluded, our total liability for all claims is limited to INR 1,000.</p>
-    <p>Nothing in these Terms excludes liability that cannot be excluded by law, including for fraud, or removes any consumer rights that you have by law.</p>
-  </section>
-
-  <section id="s13">
-    <h2>13. Your responsibility for claims</h2>
-    <p>To the extent the law allows, you will compensate us for reasonable losses and costs from a third-party claim caused by your unlawful use of the Service or your breach of section 5.</p>
-  </section>
-
-  <section id="s14">
-    <h2>14. Reporting misuse</h2>
-    <p>If someone has used Agamotto to harm you, email us with the subject "Abuse report" and tell us what happened. We do not keep search histories, so we may not be able to identify who ran a search. If you are in immediate danger, contact your local emergency services. In India, cybercrime can be reported at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or by calling 1930.</p>
-  </section>
-
-  <section id="s15">
-    <h2>15. Law and disputes</h2>
-    <p>These Terms are governed by the laws of India. Please contact us first so that we can try to resolve a dispute informally within 30 days. After that, the courts at Jaipur, Rajasthan have jurisdiction, unless mandatory law in your country gives you the right to use a different court.</p>
-  </section>
-
-  <section id="s16">
-    <h2>16. General</h2>
-    <ul>
-      <li>If part of these Terms is unenforceable, the rest continues to apply.</li>
-      <li>If we do not enforce a term immediately, we have not given up the right to do so.</li>
-      <li>You may not transfer your rights under these Terms without our agreement.</li>
-      <li>We may update these Terms. We will change the effective date and show a notice for important changes. The updated Terms apply to use after that date.</li>
-      <li>These Terms and the Privacy Policy are the whole agreement about the hosted Service.</li>
-    </ul>
-  </section>
-
-  <section id="s17">
-    <h2>17. Contact</h2>
-    <p>Deepesh Kumar Mahawar, Jaipur, Rajasthan, India<br>
-    Email: <a href="mailto:deepeshmahawar2006@gmail.com">deepeshmahawar2006@gmail.com</a></p>
-  </section>
+<!-- ══ MARQUEE ════════════════════════════════════════════════════════ -->
+<div class="lg-mqband" aria-hidden="true">
+  <div class="lg-mq">
+    <span>OPEN SOURCE · MIT LICENSE · FAIR USE ONLY · NO STALKING · NO DOXXING · RESEARCH TOOL · </span>
+    <span>OPEN SOURCE · MIT LICENSE · FAIR USE ONLY · NO STALKING · NO DOXXING · RESEARCH TOOL · </span>
+  </div>
 </div>
+
+<!-- ══ 3-COLUMN LAYOUT ═══════════════════════════════════════════════ -->
+<div class="lg-layout">
+
+  <!-- TOC SIDEBAR -->
+  <aside class="lg-toc" aria-label="Table of contents">
+    <div class="lg-toc-label">Contents</div>
+    <ol>
+      <li><a href="#s1" class="lg-toc-a">1. Agreement</a></li>
+      <li><a href="#s2" class="lg-toc-a">2. Who may use the Service</a></li>
+      <li><a href="#s3" class="lg-toc-a">3. What the Service does</a></li>
+      <li><a href="#s4" class="lg-toc-a">4. Permitted use</a></li>
+      <li><a href="#acceptable-use" class="lg-toc-a">5. Acceptable use</a></li>
+      <li><a href="#s6" class="lg-toc-a">6. Third-party sources and links</a></li>
+      <li><a href="#s7" class="lg-toc-a">7. Open source code</a></li>
+      <li><a href="#s8" class="lg-toc-a">8. Accuracy and professional advice</a></li>
+      <li><a href="#s9" class="lg-toc-a">9. Availability and changes</a></li>
+      <li><a href="#s10" class="lg-toc-a">10. Security research</a></li>
+      <li><a href="#s11" class="lg-toc-a">11. Disclaimer</a></li>
+      <li><a href="#s12" class="lg-toc-a">12. Limitation of liability</a></li>
+      <li><a href="#s13" class="lg-toc-a">13. Your responsibility for claims</a></li>
+      <li><a href="#s14" class="lg-toc-a">14. Reporting misuse</a></li>
+      <li><a href="#s15" class="lg-toc-a">15. Law and disputes</a></li>
+      <li><a href="#s16" class="lg-toc-a">16. General</a></li>
+      <li><a href="#s17" class="lg-toc-a">17. Contact</a></li>
+    </ol>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="lg-main">
+
+    <section id="s1" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">01</span>
+        <h2>1. Agreement</h2>
+      </div>
+      <div class="lg-sb">
+        <p>These Terms are an agreement between you and Deepesh Kumar Mahawar, an individual based in Jaipur, India ("Agamotto", "we", "us"). They apply when you use the Agamotto website or its API (the "Service"). By running a search you confirm that you have read and accept them. If you do not agree, do not use the Service. If you use it for an organisation, you confirm that you may accept these Terms for it.</p>
+        <p>The <a href="/privacy">Privacy Policy</a> explains how information is handled.</p>
+      </div>
+    </section>
+
+    <section id="s2" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">02</span>
+        <h2>2. Who may use the Service</h2>
+      </div>
+      <div class="lg-sb">
+        <p>You must be at least 18 and legally able to enter into this agreement. You may not use the Service if the law that applies to you prohibits it.</p>
+      </div>
+    </section>
+
+    <section id="s3" class="lg-section v-lime">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">03</span>
+        <h2>3. What the Service does</h2>
+      </div>
+      <div class="lg-sb">
+        <p>Agamotto checks publicly available sources for a username, email address, phone number or domain and links to the source. It does not access private accounts, bypass logins, reveal passwords or confirm a person's identity.</p>
+        <p>Results have the following meanings:</p>
+        <div class="defs">
+          <dl>
+            <dt>Found</dt><dd>The source returned a public record matching the exact input.</dd>
+            <dt>Not found</dt><dd>The source reported no matching public record when it was checked.</dd>
+            <dt>Unverified / open to check</dt><dd>The source could not be checked reliably.</dd>
+            <dt>Same username</dt><dd>The name matches, but nothing shows it is the same person.</dd>
+            <dt>Valid number format</dt><dd>The number fits a numbering plan. It does not mean the number is active or registered.</dd>
+            <dt>Appears in breach data</dt><dd>A breach database lists the address. It does not prove an account is currently compromised.</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="s4" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">04</span>
+        <h2>4. Permitted use</h2>
+      </div>
+      <div class="lg-sb">
+        <p>You may use the Service to:</p>
+        <ul>
+          <li>check your own online exposure;</li>
+          <li>carry out security work that you are authorised to do;</li>
+          <li>find accounts impersonating you, your organisation or your brand;</li>
+          <li>examine domains that you own or are authorised to assess;</li>
+          <li>do lawful research, journalism or education that respects other people's rights.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="acceptable-use" class="lg-section v-white">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">05</span>
+        <h2>5. Acceptable use</h2>
+      </div>
+      <div class="lg-sb">
+        <p>You must not use the Service, or its results, to:</p>
+        <ol>
+          <li>stalk, harass, threaten, intimidate, blackmail or monitor any person;</li>
+          <li>find where someone lives, works or travels, or publish private information about them (doxxing);</li>
+          <li>search for a child;</li>
+          <li>commit fraud, phishing, impersonation, identity theft or social engineering;</li>
+          <li>attempt to gain access to an account, device, network or data without authorisation;</li>
+          <li>discriminate against anyone, or decide on someone's employment, housing, credit, insurance or similar matters. Agamotto is not a background check or consumer reporting service;</li>
+          <li>build bulk profiles, contact lists, spam lists or databases of people;</li>
+          <li>break any law, court order or the terms of a source website.</li>
+        </ol>
+        <p>You must also not:</p>
+        <ol start="9">
+          <li>attack, overload or disrupt the Service, or test its security beyond section 10;</li>
+          <li>bypass rate limits, blocks or other protections;</li>
+          <li>use bots or scripts to run bulk searches on the hosted Service;</li>
+          <li>resell the hosted Service or present it as your own;</li>
+          <li>remove or misstate the source of results.</li>
+        </ol>
+        <p>You are responsible for having a lawful reason, and any permission needed, before you search for another person.</p>
+      </div>
+    </section>
+
+    <section id="s6" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">06</span>
+        <h2>6. Third-party sources and links</h2>
+      </div>
+      <div class="lg-sb">
+        <p>Sources are run by third parties. They may change, block requests, return errors or stop working. We do not control or endorse them, and their own terms and privacy policies apply. All names and trademarks belong to their owners. Showing them does not mean they are affiliated with or endorse Agamotto.</p>
+      </div>
+    </section>
+
+    <section id="s7" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">07</span>
+        <h2>7. Open source code</h2>
+      </div>
+      <div class="lg-sb">
+        <p>The source code is available under the MIT License in the project's GitHub repository. That licence governs your use of the code, and nothing here limits the rights it gives you. These Terms govern the hosted Service. If you run your own copy, you are responsible for it and for complying with the law.</p>
+      </div>
+    </section>
+
+    <section id="s8" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">08</span>
+        <h2>8. Accuracy and professional advice</h2>
+      </div>
+      <div class="lg-sb">
+        <p>Results may be incomplete, outdated or wrong. Check every result at its source. Nothing in the Service is legal, investigative, security or other professional advice, and results should not be used as the only basis for a decision about a person.</p>
+      </div>
+    </section>
+
+    <section id="s9" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">09</span>
+        <h2>9. Availability and changes</h2>
+      </div>
+      <div class="lg-sb">
+        <p>The Service is free. We may change, limit, suspend or end any part of it at any time. We may block access where we reasonably believe that these Terms have been broken, or to protect people, the Service or our providers.</p>
+      </div>
+    </section>
+
+    <section id="s10" class="lg-section v-lime">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">10</span>
+        <h2>10. Security research</h2>
+      </div>
+      <div class="lg-sb">
+        <p>You may report vulnerabilities in good faith to the contact address with the subject "Security report". Good-faith research means that you:</p>
+        <ul>
+          <li>test only Agamotto itself, not Vercel or the third-party sources;</li>
+          <li>do not access, change or keep other people's data;</li>
+          <li>do not run denial-of-service, spam or social engineering tests;</li>
+          <li>stop and report as soon as you confirm an issue;</li>
+          <li>give us a reasonable time to fix it before publishing.</li>
+        </ul>
+        <p>If you follow these rules, we will not start legal action against you for that research. We cannot give permission on behalf of third parties. We do not currently pay rewards.</p>
+      </div>
+    </section>
+
+    <section id="s11" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">11</span>
+        <h2>11. Disclaimer</h2>
+      </div>
+      <div class="lg-sb">
+        <p>To the fullest extent the law allows, the Service is provided "as is" and "as available", without warranties of any kind, whether express or implied, including accuracy, availability, fitness for a particular purpose and non-infringement.</p>
+      </div>
+    </section>
+
+    <section id="s12" class="lg-section v-white">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">12</span>
+        <h2>12. Limitation of liability</h2>
+      </div>
+      <div class="lg-sb">
+        <p>To the fullest extent the law allows, we are not liable for indirect, incidental, special or consequential loss, or for loss of data, profit, reputation or opportunity, arising from the Service or from reliance on its results. Where liability cannot be excluded, our total liability for all claims is limited to INR 1,000.</p>
+        <p>Nothing in these Terms excludes liability that cannot be excluded by law, including for fraud, or removes any consumer rights that you have by law.</p>
+      </div>
+    </section>
+
+    <section id="s13" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">13</span>
+        <h2>13. Your responsibility for claims</h2>
+      </div>
+      <div class="lg-sb">
+        <p>To the extent the law allows, you will compensate us for reasonable losses and costs from a third-party claim caused by your unlawful use of the Service or your breach of section 5.</p>
+      </div>
+    </section>
+
+    <section id="s14" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">14</span>
+        <h2>14. Reporting misuse</h2>
+      </div>
+      <div class="lg-sb">
+        <p>If someone has used Agamotto to harm you, email us with the subject "Abuse report" and tell us what happened. We do not keep search histories, so we may not be able to identify who ran a search. If you are in immediate danger, contact your local emergency services. In India, cybercrime can be reported at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or by calling 1930.</p>
+      </div>
+    </section>
+
+    <section id="s15" class="lg-section">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">15</span>
+        <h2>15. Law and disputes</h2>
+      </div>
+      <div class="lg-sb">
+        <p>These Terms are governed by the laws of India. Please contact us first so that we can try to resolve a dispute informally within 30 days. After that, the courts at Jaipur, Rajasthan have jurisdiction, unless mandatory law in your country gives you the right to use a different court.</p>
+      </div>
+    </section>
+
+    <section id="s16" class="lg-section v-cards">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">16</span>
+        <h2>16. General</h2>
+      </div>
+      <div class="lg-sb">
+        <ul>
+          <li>If part of these Terms is unenforceable, the rest continues to apply.</li>
+          <li>If we do not enforce a term immediately, we have not given up the right to do so.</li>
+          <li>You may not transfer your rights under these Terms without our agreement.</li>
+          <li>We may update these Terms. We will change the effective date and show a notice for important changes. The updated Terms apply to use after that date.</li>
+          <li>These Terms and the Privacy Policy are the whole agreement about the hosted Service.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s17" class="lg-section v-white">
+      <div class="lg-sh">
+        <span class="lg-sn" aria-hidden="true">17</span>
+        <h2>17. Contact</h2>
+      </div>
+      <div class="lg-sb">
+        <p>Deepesh Kumar Mahawar, Jaipur, Rajasthan, India<br>
+        Email: <a href="mailto:deepeshmahawar2006@gmail.com">deepeshmahawar2006@gmail.com</a></p>
+      </div>
+    </section>
+
+    <!-- CTA BAND -->
+    <div class="lg-cta">
+      <div class="lg-cta-text">Questions about these terms? <span>Ask us directly.</span></div>
+      <div class="lg-cta-links">
+        <a href="mailto:deepeshmahawar2006@gmail.com" class="lg-cta-btn primary">Email us</a>
+        <a href="/privacy" class="lg-cta-btn secondary">Privacy Policy →</a>
+        <a href="/" class="lg-cta-btn secondary">Back to AGAMOTTO →</a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT ART COLUMN -->
+  <aside class="lg-art" aria-hidden="true">
+
+    <!-- Panel 1: Document / agreement (sections 1–4) -->
+    <div class="lg-ap" data-sections="s1 s2 s3 s4">
+      <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="48" y="22" width="104" height="130" rx="8" stroke="#a0f532" stroke-width="2" opacity="0.8" class="lg-art-dash"/>
+        <polyline points="128,22 152,46" stroke="#a0f532" stroke-width="2" opacity="0.5"/>
+        <polyline points="128,22 128,46 152,46" stroke="#a0f532" stroke-width="2" opacity="0.5"/>
+        <line x1="66" y1="58"  x2="134" y2="58"  stroke="#a0f532" stroke-width="1.5" opacity="0.4"/>
+        <line x1="66" y1="74"  x2="134" y2="74"  stroke="#a0f532" stroke-width="1.5" opacity="0.4"/>
+        <line x1="66" y1="90"  x2="110" y2="90"  stroke="#a0f532" stroke-width="1.5" opacity="0.4"/>
+        <line x1="66" y1="106" x2="134" y2="106" stroke="#a0f532" stroke-width="1.5" opacity="0.4"/>
+        <line x1="66" y1="122" x2="100" y2="122" stroke="#a0f532" stroke-width="1.5" opacity="0.4"/>
+        <circle cx="150" cy="162" r="24" stroke="#a0f532" stroke-width="2" opacity="0.8" class="lg-art-pulse"/>
+        <polyline points="138,162 147,171 163,151" stroke="#a0f532" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="100" y="207" text-anchor="middle" fill="#a0f532" opacity="0.35" font-size="9" font-family="Poppins" letter-spacing="2">AGREEMENT</text>
+      </svg>
+    </div>
+
+    <!-- Panel 2: Scales / fair use (sections 5–9) -->
+    <div class="lg-ap" data-sections="acceptable-use s6 s7 s8 s9">
+      <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="100" y1="38" x2="100" y2="162" stroke="#a0f532" stroke-width="2" opacity="0.6"/>
+        <line x1="48"  y1="78" x2="152" y2="78"  stroke="#a0f532" stroke-width="2" opacity="0.8" class="lg-art-dash"/>
+        <circle cx="48"  cy="78" r="4" fill="#a0f532" opacity="0.7"/>
+        <circle cx="152" cy="78" r="4" fill="#a0f532" opacity="0.7"/>
+        <!-- left pan -->
+        <line x1="38" y1="80" x2="58" y2="80" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <line x1="38" y1="82" x2="38" y2="104" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <line x1="58" y1="82" x2="58" y2="104" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <ellipse cx="48" cy="104" rx="20" ry="6" stroke="#a0f532" stroke-width="1.5" opacity="0.65" class="lg-art-pulse"/>
+        <!-- right pan -->
+        <line x1="142" y1="80" x2="162" y2="80" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <line x1="142" y1="82" x2="142" y2="104" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <line x1="162" y1="82" x2="162" y2="104" stroke="#a0f532" stroke-width="1" opacity="0.4"/>
+        <ellipse cx="152" cy="104" rx="20" ry="6" stroke="#a0f532" stroke-width="1.5" opacity="0.65"/>
+        <!-- fulcrum -->
+        <circle cx="100" cy="38" r="6" stroke="#a0f532" stroke-width="2" opacity="0.7"/>
+        <rect x="84" y="160" width="32" height="8" rx="4" fill="#a0f532" opacity="0.3"/>
+        <text x="100" y="183" text-anchor="middle" fill="#a0f532" opacity="0.35" font-size="9" font-family="Poppins" letter-spacing="2">FAIR USE</text>
+      </svg>
+    </div>
+
+    <!-- Panel 3: Gavel / resolution (sections 10–17) -->
+    <div class="lg-ap" data-sections="s10 s11 s12 s13 s14 s15 s16 s17">
+      <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- gavel head (rotated rect) -->
+        <rect x="90" y="30" width="68" height="28" rx="8" stroke="#a0f532" stroke-width="2" opacity="0.8" fill="rgba(160,245,50,.04)" class="lg-art-dash" transform="rotate(-38 124 44)"/>
+        <!-- handle -->
+        <line x1="92" y1="77" x2="42" y2="145" stroke="#a0f532" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+        <!-- base -->
+        <rect x="34" y="150" width="80" height="10" rx="5" stroke="#a0f532" stroke-width="1.5" opacity="0.5"/>
+        <!-- chat bubble -->
+        <rect x="112" y="110" width="66" height="50" rx="10" stroke="#a0f532" stroke-width="2" opacity="0.75" fill="rgba(160,245,50,.04)"/>
+        <polygon points="118,160 112,172 128,160" fill="#a0f532" opacity="0.3"/>
+        <circle cx="135" cy="136" r="3.5" fill="#a0f532" opacity="0.75" class="lg-art-pulse"/>
+        <circle cx="148" cy="136" r="3.5" fill="#a0f532" opacity="0.75"/>
+        <circle cx="161" cy="136" r="3.5" fill="#a0f532" opacity="0.75"/>
+        <text x="100" y="195" text-anchor="middle" fill="#a0f532" opacity="0.35" font-size="9" font-family="Poppins" letter-spacing="2">RESOLUTION</text>
+      </svg>
+    </div>
+
+  </aside>
+
+</div><!-- /.lg-layout -->
+
+<script src="/legal.js" defer></script>
 </body>
 </html>

@@ -137,10 +137,11 @@ function showResult(type, msg){
     if(type==='win-ai'||type==='win-p'){
       var t1=document.getElementById('tape1');
       var t2=document.getElementById('tape2');
-      var txt='█ '+msg+' █ '+msg+' █ '+msg+' █ '+msg+' █ '+msg+' █ '+msg+' █ '+msg+' █ '+msg+' ';
+      var tapeTxt='TRACE FOUND ✦ SOURCE CHECKED ✦ TRACE FOUND ✦ SOURCE CHECKED ✦ TRACE FOUND ✦ SOURCE CHECKED ✦ TRACE FOUND ✦ SOURCE CHECKED ✦ ';
       t1.hidden=false;t2.hidden=false;
-      t1.className='tape-wrap w tape-left';
-      t2.className='tape-wrap w tape-right';
+      t1.className='tape-wrap b tape-left';
+      t2.className='tape-wrap b tape-right';
+      var txt=tapeTxt;
       t1.innerHTML='<div class="tape-inner"><span>'+txt+'</span><span>'+txt+'</span></div>';
       t2.innerHTML='<div class="tape-inner"><span>'+txt+'</span><span>'+txt+'</span></div>';
     }
@@ -203,10 +204,16 @@ boardEl.addEventListener('keydown',function(e){
   }
 });
 
-// Numpad 1-9
+// Numpad 1-9; Escape/Enter to restart after game over
 document.addEventListener('keydown',function(e){
+  if(gameOver&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();reset();return;}
   var n=parseInt(e.key);
   if(n>=1&&n<=9&&!isNaN(n)){playerMove(n-1);}
+});
+
+// Click anywhere on overlay to restart
+document.getElementById('result-overlay').addEventListener('click',function(e){
+  if(!e.target.closest('.btn')){reset();}
 });
 
 function reset(){

@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import ipaddress, json, os, re, socket, time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 try:
@@ -63,14 +64,11 @@ def _is_safe_ip(addr: str) -> bool:
         return False
 
 
-def _resolve(domain: str) -> list:
+def _resolve_a(domain: str) -> list:
     try:
         if HAS_DNS:
-            try:
-                ans = dns.resolver.resolve(domain, 'A', lifetime=4.0)
-                return [str(r) for r in ans]
-            except Exception:
-                return []
+            ans = dns.resolver.resolve(domain, 'A', lifetime=4.0)
+            return [str(r) for r in ans]
         else:
             info = socket.getaddrinfo(domain, None, socket.AF_INET)
             return list({r[4][0] for r in info})
@@ -78,19 +76,52 @@ def _resolve(domain: str) -> list:
         return []
 
 
-def _dns_query(domain: str, rtype: str) -> list:
-    if not HAS_DNS:
-        return []
+def _resolve_aaaa(domain: str) -> list:
     try:
-        ans = dns.resolver.resolve(domain, rtype, lifetime=4.0)
-        if rtype == 'MX':
-            return [str(r.exchange).rstrip('.') for r in ans]
-        elif rtype == 'SOA':
-            return [str(ans[0].mname).rstrip('.')]
+        if HAS_DNS:
+            ans = dns.resolver.resolve(domain, 'AAAA', lifetime=4.0)
+            return [str(r) for r in ans]
         else:
-            return [r.to_text().strip('"') for r in ans]
+            info = socket.getaddrinfo(domain, None, socket.AF_INET6)
+            return list({r[4][0] for r in info})
     except Exception:
         return []
+
+
+def _dns_records(domain: str, a_ips: list, aaaa_ips: list) -> dict:
+    rec: dict = {}
+    if a_ips:
+        rec['A'] = a_ips
+    if aaaa_ips:
+        rec['AAAA'] = aaaa_ips
+    if not HAS_DNS:
+        return rec
+
+    def _q(rtype: str) -> list:
+        try:
+            ans = dns.resolver.resolve(domain, rtype, lifetime=4.0)
+            if rtype == 'MX':
+                return [str(r.exchange).rstrip('.') for r in ans]
+            if rtype == 'SOA':
+                r = ans[0]
+                return [str(r.mname).rstrip('.')]
+            return [r.to_text().strip('"') for r in ans]
+        except Exception:
+            return []
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {t: ex.submit(_q, t) for t in ('MX', 'NS', 'TXT', 'SOA', 'CNAME')}
+        deadline = time.monotonic() + 6.0
+        for t, fut in futs.items():
+            remaining = max(0.1, deadline - time.monotonic())
+            try:
+                result = fut.result(timeout=remaining)
+                if result:
+                    rec[t] = result
+            except Exception:
+                pass
+
+    return rec
 
 
 def _check_reachable(ips: list) -> bool:
@@ -99,7 +130,7 @@ def _check_reachable(ips: list) -> bool:
             continue
         for port in (443, 80):
             try:
-                s = socket.create_connection((ip, port), timeout=5.0)
+                s = socket.create_connection((ip, port), timeout=4.0)
                 s.close()
                 return True
             except OSError:
@@ -125,7 +156,7 @@ def _rdap(domain: str):
 
 
 def _ip_info(ip: str):
-    if not _is_safe_ip(ip) or not HAS_HTTPX:
+    if not ip or not _is_safe_ip(ip) or not HAS_HTTPX:
         return None
     try:
         with httpx.Client(timeout=5.0, follow_redirects=False) as client:
@@ -143,46 +174,95 @@ def _tld_check(name: str, tld: str) -> str:
     try:
         dns.resolver.resolve(name + tld, 'A', lifetime=3.0)
         return 'registered'
-    except dns.exception.NXDOMAIN:
-        return 'available'
+    except dns.resolver.NXDOMAIN:
+        return 'no_dns'
     except Exception:
         return 'unknown'
+
+
+def _tld_checks_parallel(domain: str) -> dict:
+    parts = domain.split('.')
+    base_name = parts[-2] if len(parts) >= 2 else parts[0]
+    current_tld = '.' + parts[-1] if len(parts) >= 2 else ''
+    check_tlds = ['.com', '.net', '.org', '.io', '.co',
+                  '.info', '.dev', '.app', '.xyz', '.online']
+
+    results = {}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = {}
+        for tld in check_tlds:
+            if tld != current_tld:
+                futs[ex.submit(_tld_check, base_name, tld)] = base_name + tld
+        deadline = time.monotonic() + 8.0
+        for fut, name in futs.items():
+            remaining = max(0.1, deadline - time.monotonic())
+            try:
+                results[name] = fut.result(timeout=remaining)
+            except Exception:
+                results[name] = 'unknown'
+    return results
 
 
 def scan_domain(domain: str) -> dict:
     if domain in _BLOCKED_HOSTS:
         return {'error': 'blocked', 'reason': 'blocked host'}
 
-    ips = _resolve(domain)
-    for ip in ips:
-        if not _is_safe_ip(ip):
+    # Resolve A and AAAA first — required for SSRF safety
+    a_ips = _resolve_a(domain)
+    aaaa_ips = _resolve_aaaa(domain)
+
+    for addr in a_ips + aaaa_ips:
+        if not _is_safe_ip(addr):
             return {'error': 'blocked', 'reason': 'private IP'}
 
-    dns_rec: dict = {}
-    if HAS_DNS:
-        for rtype in ('A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME'):
-            recs = _dns_query(domain, rtype)
-            if recs:
-                dns_rec[rtype] = recs
-    elif ips:
-        dns_rec['A'] = ips
+    ip = a_ips[0] if a_ips else None
+    all_ips = a_ips + aaaa_ips
+    dns_error = not all_ips
 
-    dns_error = not ips and not dns_rec
+    deadline = time.monotonic() + 10.0
 
-    rdap_data = _rdap(domain)
-    ip = ips[0] if ips else None
-    ip_info_data = _ip_info(ip) if ip else None
-    reachable = _check_reachable(ips) if ips else False
+    def _remaining():
+        return max(0.1, deadline - time.monotonic())
 
-    parts = domain.split('.')
-    base_name = parts[-2] if len(parts) >= 2 else parts[0]
-    current_tld = '.' + parts[-1] if len(parts) >= 2 else ''
-    check_tlds = ['.com', '.net', '.org', '.io', '.co',
-                  '.info', '.dev', '.app', '.xyz', '.online']
-    tld_results = {}
-    for tld in check_tlds:
-        if tld != current_tld:
-            tld_results[base_name + tld] = _tld_check(base_name, tld)
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        fut_dns      = ex.submit(_dns_records, domain, a_ips, aaaa_ips)
+        fut_rdap     = ex.submit(_rdap, domain)
+        fut_ip_info  = ex.submit(_ip_info, ip)
+        fut_reach    = ex.submit(_check_reachable, all_ips)
+        fut_tlds     = ex.submit(_tld_checks_parallel, domain)
+
+        dns_rec = {}
+        try:
+            dns_rec = fut_dns.result(timeout=_remaining()) or {}
+        except Exception:
+            pass
+
+        rdap_data = None
+        try:
+            rdap_data = fut_rdap.result(timeout=_remaining())
+        except Exception:
+            pass
+
+        ip_info_data = None
+        try:
+            ip_info_data = fut_ip_info.result(timeout=_remaining())
+        except Exception:
+            pass
+
+        reachable = False
+        try:
+            reachable = fut_reach.result(timeout=_remaining()) or False
+        except Exception:
+            pass
+
+        tld_results = {}
+        try:
+            tld_results = fut_tlds.result(timeout=_remaining()) or {}
+        except Exception:
+            pass
+
+    if not dns_rec.get('A') and not dns_rec.get('AAAA') and not all_ips:
+        dns_error = True
 
     return {
         'dns': dns_rec,
