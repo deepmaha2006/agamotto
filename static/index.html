@@ -2198,6 +2198,7 @@ function resetUI(){
   document.getElementById('cnt-found').textContent='0';
   document.getElementById('cnt-scanned').textContent='0';
   document.getElementById('cnt-time').textContent='0';
+  var qlc=document.getElementById('ql-count');if(qlc){qlc.textContent='0';qlc.dataset.n='0';}
   document.getElementById('progress-bar').style.width='0%';
   document.getElementById('scan-status-text').textContent='Initializing...';
   document.getElementById('results-content').innerHTML='';
@@ -2247,7 +2248,7 @@ function addBlip(){
 async function browserScan(username){
   var verified=PLATFORMS.filter(function(p){return !p.linkOnly;});
   var linkOnly=PLATFORMS.filter(function(p){return p.linkOnly;});
-  var total=verified.length,found=0,scanned=0;
+  var total=verified.length,found=0,notFound=0,couldNotCheck=0,scanned=0;
   log('Scanning "'+username+'" — '+total+' platform checks via backend...','ok');
   document.getElementById('scan-status-text').textContent='Scanning '+username+'...';
   _tileIdx=0;
@@ -2270,21 +2271,22 @@ async function browserScan(username){
         addCard({platform:r.name,url:r.url,category:r.cat,found:true,username:username});
         log('✓ '+r.name+': found '+(r.url||username),'ok');
       }else if(r.status==='unverified'){
-        setTile(r.name,'unverified');
-        if(r.url)addCard({platform:r.name,url:r.url,category:r.cat,found:false,unverified:true});
-        log('? '+r.name+': unverified','');
+        couldNotCheck++;setTile(r.name,'unverified');
+        if(r.url)addCard({platform:r.name,url:r.url,category:r.cat,found:false,unverified:true,_extra:r.reason||''});
+        else if(r.reason)log('? '+r.name+': unverified — '+r.reason,'');
       }else{
-        setTile(r.name,'notfound');
+        notFound++;setTile(r.name,'notfound');
       }
       updateCounts(found,scanned,total);
     });
   }catch(e){
     log('Scan error: '+e.message,'err');
-    verified.forEach(function(p){setTile(p.name,'unverified');});
+    verified.forEach(function(p){couldNotCheck++;setTile(p.name,'unverified');});
   }
   stopRadar();stopTimer();
-  document.getElementById('scan-status-text').textContent='Done. '+found+' found on '+scanned+' verified platforms ('+linkOnly.length+' quick links added below).';
-  log('Scan complete. '+found+'/'+scanned+' found "'+username+'" ('+linkOnly.length+' quick links ready below).','ok');
+  document.getElementById('scan-status-text').textContent=
+    found+' found · '+notFound+' not found · '+couldNotCheck+' could not check';
+  log('Scan complete: '+found+' found, '+notFound+' not found, '+couldNotCheck+' could not check for "'+username+'"','ok');
   finishDisplay();
 }
 function addLinkPill(name,cat,url){
@@ -2320,7 +2322,8 @@ async function browserScanEmail(email){
   var totalExpected=emailTiles.length+verified.length;
   var found=0,scanned=0;
   var tileNameMap={'Gravatar':'Gravatar','GitHub':'GitHub Email','Keybase':'Keybase Email',
-    'OpenPGP (keys.openpgp.org)':'OpenPGP','XposedOrNot (breach data)':'XposedOrNot'};
+    'OpenPGP (keys.openpgp.org)':'OpenPGP','XposedOrNot (breach data)':'XposedOrNot',
+    'HaveIBeenPwned (breach data)':'XposedOrNot'};
 
   _tileIdx=0;
   emailTiles.forEach(function(t){makeTile(t.name);setTile(t.name,'checking');});
@@ -2336,11 +2339,18 @@ async function browserScanEmail(email){
         if(!res.ok)throw new Error('Email API '+res.status);
         var d=await res.json();
         (d.confirmed||[]).forEach(function(r){
-          found++;scanned++;
+          scanned++;
           var tileName=tileNameMap[r.name]||r.name;
-          setTile(tileName,'found');addBlip();
-          addCard({platform:r.name,url:r.url,category:r.cat,found:true,_extra:r.note||''});
-          log('✓ '+r.name+': found','ok');
+          if(r.is_breach){
+            // breach data: show as info (not an account), don't count as found
+            setTile(tileName,'unverified');
+            addCard({platform:r.name,url:r.url,category:r.cat,found:false,unverified:true,_extra:r.note||''});
+            log('⚠ '+r.name+': breach data','');
+          }else{
+            found++;setTile(tileName,'found');addBlip();
+            addCard({platform:r.name,url:r.url,category:r.cat,found:true,_extra:r.note||''});
+            log('✓ '+r.name+': found','ok');
+          }
           updateCounts(found,scanned,totalExpected);
         });
         var confirmedTiles=new Set((d.confirmed||[]).map(function(r){return tileNameMap[r.name]||r.name;}));
@@ -2349,14 +2359,14 @@ async function browserScanEmail(email){
         });
         var eva=(d.validation||{}).eva;
         if(eva){
-          scanned++;setTile('EVA Validation','checking');
+          scanned++;setTile('EVA Validation','unverified');
           addCard({platform:'EVA Email Validation',found:false,info:true,url:null,category:'EMAIL',
             _extra:'Valid syntax: '+(eva.valid_syntax?'✓':'✗')+' · Deliverable: '+(eva.deliverable?'✓ Yes':'✗ No')+' · Disposable: '+(eva.disposable?'⚠ Yes':'✓ No')+' · WebMail: '+(eva.webmail?'Yes':'No')});
         }else{scanned++;setTile('EVA Validation','notfound');}
         updateCounts(found,scanned,totalExpected);
         var mc=(d.validation||{}).mailcheck;
         if(mc){
-          scanned++;setTile('MailCheck.ai','checking');
+          scanned++;setTile('MailCheck.ai','unverified');
           addCard({platform:'MailCheck.ai',found:false,info:true,url:null,category:'EMAIL',
             _extra:'Disposable: '+(mc.disposable?'⚠ Yes':'✓ No')+' · MX Valid: '+(mc.mx?'✓ Yes':'✗ No')+' · Alias: '+(mc.alias?'Yes':'No')});
         }else{scanned++;setTile('MailCheck.ai','notfound');}
@@ -2376,10 +2386,11 @@ async function browserScanEmail(email){
         (d2.results||[]).forEach(function(r){
           scanned++;
           if(r.status==='found'){
-            found++;setTile(r.name,'found');addBlip();
-            addCard({platform:r.name,url:r.url,category:r.cat,found:true,unverified:true,
-              _extra:'Username "'+esc(user)+'" found — not confirmed as same person'});
-            log('? '+r.name+': same username as email prefix','');
+            // Same username found elsewhere — do NOT count as found (email not confirmed)
+            setTile(r.name,'unverified');
+            addCard({platform:r.name,url:r.url,category:r.cat,found:false,unverified:true,
+              _extra:'Username "'+esc(user)+'" exists — same as email prefix but not confirmed as same person'});
+            log('? '+r.name+': same username as email prefix (not counted as found)','');
           }else if(r.status==='unverified'){
             setTile(r.name,'unverified');
           }else{
@@ -2675,6 +2686,11 @@ function parseRdap(d){
   return info;
 }
 
+function flag(iso){
+  if(!iso||iso.length!==2)return '';
+  var c=iso.toUpperCase();
+  return String.fromCodePoint(...[...c].map(ch=>ch.charCodeAt(0)-65+0x1F1E6));
+}
 async function browserScanPhone(fullNumber){
   var n=fullNumber.replace(/\s+/g,'').replace(/^00/,'+');
   if(!n.startsWith('+'))n='+'+n;
@@ -2712,7 +2728,7 @@ async function browserScanPhone(fullNumber){
 
     var html=
       '<div class="result-card-top" style="margin-bottom:16px">'+
-        '<div class="result-fav" style="font-size:20px">'+esc(flag(country)||'☎')+'</div>'+
+        '<div class="result-fav" style="font-size:20px">'+esc(flag(iso)||'☎')+'</div>'+
         '<span class="result-platform" style="font-size:17px">'+esc(intlFmt)+'</span>'+
         '<span class="result-status '+(isValid?'status-found':'status-notfound')+'">'+(isValid?'✓ Valid':'✗ Invalid')+'</span>'+
       '</div>'+
@@ -2728,11 +2744,15 @@ async function browserScanPhone(fullNumber){
         row('National format',esc(natFmt))+
         (country?row('Country',esc(country+(dial?' ('+dial+')':''))):'');
 
+    if(d.geocode_location){
+      html+=row('Area / Region',esc(d.geocode_location));
+    }
     if(d.india_mobile){
       html+='<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)">'+
         '<div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">India Mobile</div>'+
         '<div style="font:600 13px var(--font-data);color:var(--lime)">✓ Valid India mobile prefix</div></div>';
     }
+    html+=row('Registration','not verified');
 
     html+=
       '</div>'+
@@ -2778,7 +2798,7 @@ function makeTile(name){
 function setTile(name,status){
   var el=document.getElementById('plat-'+name.replace(/\s+/g,'-').toLowerCase());
   if(!el)return;
-  el.classList.remove('found','notfound','checking');
+  el.classList.remove('found','notfound','checking','unverified');
   el.classList.add(status);
 }
 function addCard(msg){

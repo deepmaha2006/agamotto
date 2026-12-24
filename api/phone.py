@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-import json, os, re
+import json, os, re, time
+from collections import defaultdict
 
 try:
     import phonenumbers
@@ -8,6 +9,20 @@ try:
     HAS_PN = True
 except ImportError:
     HAS_PN = False
+
+_rate: dict = defaultdict(list)
+RATE_LIMIT = 30
+RATE_WINDOW = 60.0
+
+
+def _check_rate(ip: str) -> bool:
+    now = time.monotonic()
+    window = [t for t in _rate[ip] if now - t < RATE_WINDOW]
+    _rate[ip] = window
+    if len(window) >= RATE_LIMIT:
+        return False
+    _rate[ip].append(now)
+    return True
 
 INDIA_MOBILE_RE = re.compile(r"^\+91[6-9]\d{9}$")
 
@@ -65,11 +80,24 @@ def analyze_phone(raw: str) -> dict:
     country_name = geocoder.country_name_for_number(pn, "en") or iso
     dial = "+" + str(pn.country_code)
 
+    # Carrier (from static phonenumbers database — MNP portability not reflected)
+    raw_carrier = None
     carrier_name = None
+    carrier_source = None
     try:
         cn = carrier.name_for_number(pn, "en")
         if cn and cn.lower() not in ("", "unknown"):
-            carrier_name = cn
+            raw_carrier = cn
+            carrier_source = "db"
+    except Exception:
+        pass
+
+    # Geocoder for landlines and all numbers (city/region)
+    geocode_location = None
+    try:
+        geo = geocoder.description_for_number(pn, "en")
+        if geo and geo.strip():
+            geocode_location = geo.strip()
     except Exception:
         pass
 
@@ -84,7 +112,7 @@ def analyze_phone(raw: str) -> dict:
     else:
         format_text = "Invalid number"
 
-    # Optional Twilio Lookup v2
+    # Optional Twilio Lookup v2 (live MNP data)
     twilio_info = None
     twilio_sid = os.environ.get("TWILIO_ACCOUNT_SID", "")
     twilio_token = os.environ.get("TWILIO_AUTH_TOKEN", "")
@@ -103,11 +131,19 @@ def analyze_phone(raw: str) -> dict:
                         ttype = lti["type"].replace("_", " ").title()
                         line_type = ttype
                     if lti.get("carrier_name"):
-                        carrier_name = lti["carrier_name"]
+                        raw_carrier = lti["carrier_name"]
+                        carrier_source = "live"
                     twilio_info = {"mobile_country_code": lti.get("mobile_country_code"),
                                    "mobile_network_code": lti.get("mobile_network_code")}
         except Exception:
             pass
+
+    # Format carrier string based on source
+    if raw_carrier:
+        if carrier_source == "live":
+            carrier_name = f"{raw_carrier} (live lookup)"
+        else:
+            carrier_name = f"{raw_carrier} (original network, may have been ported)"
 
     return {
         "valid": is_valid,
@@ -121,12 +157,18 @@ def analyze_phone(raw: str) -> dict:
         "iso": iso,
         "dial": dial,
         "india_mobile": india_mobile,
+        "geocode_location": geocode_location,
         "twilio": twilio_info,
+        "registration": "not verified",
     }
 
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
+        if not _check_rate(ip):
+            self._send(429, {"error": "Too many requests — slow down"})
+            return
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
         raw = (params.get("p") or params.get("phone") or [""])[0].strip()
@@ -151,7 +193,12 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _cors(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
+        origin = self.headers.get("Origin", "")
+        allowed = os.environ.get("ALLOWED_ORIGIN", "*")
+        if allowed == "*" or origin == allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+        else:
+            self.send_header("Access-Control-Allow-Origin", allowed)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
 
     def log_message(self, fmt, *args):

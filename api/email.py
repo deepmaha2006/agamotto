@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse, quote
-import asyncio, hashlib, json
+import asyncio, hashlib, json, os, re, time
+from collections import defaultdict
 
 try:
     import httpx
@@ -9,6 +10,20 @@ except ImportError:
     HAS_HTTPX = False
 
 TIMEOUT = 7.0
+EMAIL_RE = re.compile(r'^[^@\s]{1,64}@[^@\s]{1,253}$')
+_rate: dict = defaultdict(list)
+RATE_LIMIT = 20
+RATE_WINDOW = 60.0
+
+
+def _check_rate(ip: str) -> bool:
+    now = time.monotonic()
+    window = [t for t in _rate[ip] if now - t < RATE_WINDOW]
+    _rate[ip] = window
+    if len(window) >= RATE_LIMIT:
+        return False
+    _rate[ip].append(now)
+    return True
 
 
 def _md5(s: str) -> str:
@@ -40,31 +55,36 @@ async def scan_email(email: str) -> dict:
         headers={"User-Agent": "Mozilla/5.0 OSINT/1.0"},
         timeout=TIMEOUT,
     ) as client:
-        tasks = await asyncio.gather(
-            # 1 — Gravatar by email MD5
+        hibp_key = os.environ.get("HIBP_API_KEY", "")
+        coros = [
             _get(client, f"https://en.gravatar.com/{email_hash}.json"),
-            # 2 — GitHub email search
             _get(client, f"https://api.github.com/search/users?q={quote(email)}+in:email",
                  headers={"Accept": "application/vnd.github.v3+json"}),
-            # 3 — Keybase email lookup
+            _get(client, f"https://api.github.com/search/commits?q=author-email:{quote(email)}&per_page=3",
+                 headers={"Accept": "application/vnd.github.cloak-preview+json"}),
             _get(client, f"https://keybase.io/_/api/1.0/user/lookup.json?emails={quote(email)}"),
-            # 4 — OpenPGP WKD lookup (well-known key directory)
             _get(client, f"https://keys.openpgp.org/vks/v1/by-email/{quote(email)}"),
-            # 5 — XposedOrNot breach check (no PII stored by us; XON is public)
             _get(client, f"https://api.xposedornot.com/v1/check-email/{quote(email)}"),
-            # 6 — EVA email validation (validation info only, not an account check)
             _get(client, f"https://api.eva.pingutil.com/email?email={quote(email)}"),
-            # 7 — MailCheck.ai (validation info only)
             _get(client, f"https://api.mailcheck.ai/email/{quote(email)}"),
-        )
+        ]
+        if hibp_key:
+            coros.append(_get(
+                client,
+                f"https://haveibeenpwned.com/api/v3/breachedaccount/{quote(email)}?truncateResponse=false",
+                headers={"hibp-api-key": hibp_key, "user-agent": "OSINT/1.0"},
+            ))
+        tasks = await asyncio.gather(*coros)
 
-    g_code, g_data = tasks[0]
-    gh_code, gh_data = tasks[1]
-    kb_code, kb_data = tasks[2]
-    pgp_code, pgp_data = tasks[3]
-    xon_code, xon_data = tasks[4]
-    eva_code, eva_data = tasks[5]
-    mc_code, mc_data = tasks[6]
+    g_code, g_data   = tasks[0]
+    gh_code, gh_data  = tasks[1]
+    ghc_code, ghc_data = tasks[2]  # commit search
+    kb_code, kb_data  = tasks[3]
+    pgp_code, pgp_data = tasks[4]
+    xon_code, xon_data = tasks[5]
+    eva_code, eva_data = tasks[6]
+    mc_code, mc_data  = tasks[7]
+    hibp_code, hibp_data = tasks[8] if len(tasks) > 8 else (0, {})
 
     # Gravatar
     if g_code == 200 and g_data.get("entry"):
@@ -76,27 +96,49 @@ async def scan_email(email: str) -> dict:
             "note": "Profile linked to this email",
         })
 
-    # GitHub
+    # GitHub user search (email in public profile)
+    seen_gh_logins: set = set()
     if gh_code == 200 and gh_data.get("items"):
         for item in gh_data["items"]:
+            login = item.get("login", "")
+            seen_gh_logins.add(login.lower())
             confirmed.append({
                 "name": "GitHub",
                 "cat": "CODE",
                 "url": item.get("html_url"),
-                "note": f"Account {item.get('login', '')} linked to this email",
+                "note": f"Account @{login} has this email in their public profile",
             })
+
+    # GitHub commit search by author-email (finds users who used this email in commits)
+    if ghc_code == 200 and ghc_data.get("items"):
+        for item in ghc_data["items"]:
+            author = (item.get("author") or {})
+            login = author.get("login", "")
+            if login and login.lower() not in seen_gh_logins:
+                seen_gh_logins.add(login.lower())
+                confirmed.append({
+                    "name": "GitHub",
+                    "cat": "CODE",
+                    "url": author.get("html_url") or f"https://github.com/{login}",
+                    "note": f"Account @{login} authored commits with this email",
+                })
 
     # Keybase
     if kb_code == 200 and kb_data.get("them"):
         them = kb_data["them"]
-        if them and them[0]:
+        if isinstance(them, list) and them and them[0]:
             kb_user = them[0]
             uname = (kb_user.get("basics") or {}).get("username", "")
+        elif isinstance(them, dict):
+            uname = (them.get("basics") or {}).get("username", "")
+        else:
+            uname = ""
+        if uname:
             confirmed.append({
                 "name": "Keybase",
                 "cat": "SOCIAL",
-                "url": f"https://keybase.io/{uname}" if uname else None,
-                "note": f"Account {uname} linked to this email" if uname else "Keybase account linked",
+                "url": f"https://keybase.io/{uname}",
+                "note": f"Account @{uname} linked to this email",
             })
 
     # OpenPGP WKD
@@ -108,7 +150,7 @@ async def scan_email(email: str) -> dict:
             "note": "PGP public key registered for this email",
         })
 
-    # XposedOrNot
+    # XposedOrNot — appears in breach data
     if xon_code == 200 and xon_data:
         breaches = xon_data.get("breaches", xon_data.get("BreachMetrics"))
         if breaches:
@@ -117,8 +159,20 @@ async def scan_email(email: str) -> dict:
                 "name": "XposedOrNot (breach data)",
                 "cat": "SECURITY",
                 "url": f"https://xposedornot.com/xposed/{quote(email)}",
-                "note": f"Found in {count} breach dataset(s) — verify at XposedOrNot",
+                "note": f"Appears in {count} breach dataset(s) — this is NOT a registered account",
+                "is_breach": True,
             })
+
+    # HIBP — appears in breach data (keyed, more authoritative)
+    if hibp_code == 200 and isinstance(hibp_data, list) and hibp_data:
+        names = ", ".join(b.get("Name", "?") for b in hibp_data[:5])
+        confirmed.append({
+            "name": "HaveIBeenPwned (breach data)",
+            "cat": "SECURITY",
+            "url": f"https://haveibeenpwned.com/account/{quote(email)}",
+            "note": f"Appears in {len(hibp_data)} breach(es): {names} — NOT a registered account",
+            "is_breach": True,
+        })
 
     # EVA — validation info, NOT an account confirmation
     if eva_code == 200 and (eva_data.get("status") == "success") and eva_data.get("data"):
@@ -148,10 +202,14 @@ async def scan_email(email: str) -> dict:
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "").split(",")[0].strip()
+        if not _check_rate(ip):
+            self._send(429, {"error": "Too many requests — slow down"})
+            return
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
         email = (params.get("e") or params.get("email") or [""])[0].strip().lower()
-        if not email or "@" not in email:
+        if not email or not EMAIL_RE.match(email):
             self._send(400, {"error": "Missing or invalid email ?e="})
             return
         if not HAS_HTTPX:
@@ -175,7 +233,12 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _cors(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
+        origin = self.headers.get("Origin", "")
+        allowed = os.environ.get("ALLOWED_ORIGIN", "*")
+        if allowed == "*" or origin == allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+        else:
+            self.send_header("Access-Control-Allow-Origin", allowed)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
 
     def log_message(self, fmt, *args):
