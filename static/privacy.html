@@ -161,7 +161,7 @@ a{color:var(--lime)}
         <p><strong>Username searches (from our server):</strong> the public platforms checked by the tool, such as GitHub, GitLab, Reddit, Keybase, Bluesky, Mastodon, Wikipedia, Steam, TikTok and Telegram. The full list is in the source code.</p>
         <p><strong>Email searches (from our server):</strong> Gravatar (a hash of the email), GitHub, Keybase, keys.openpgp.org, XposedOrNot and MailCheck.ai, plus Have I Been Pwned when enabled. If "Also check username part" is ticked, the text before the @ is also searched as a username.</p>
         <p><strong>Phone searches:</strong> processed on our server using an offline library. If live lookup is enabled, the number is also sent to Twilio.</p>
-        <p><strong>Domain searches (from our server):</strong> Google Public DNS, RDAP.org and the domain registries it redirects to, ipapi.co, and the domain itself, to check that it is online.</p>
+        <p><strong>Domain searches (from our server):</strong> The system DNS resolver configured on our server (falling back to Cloudflare 1.1.1.1 if unavailable), RDAP.org and the domain registries it redirects to, ipapi.co, and the domain itself, to check that it is online.</p>
         <p><strong>Loading the website (directly from your browser):</strong> Vercel (hosting). Scripts, fonts, map data and icons are self-hosted.</p>
         <p><strong>Links you open:</strong> when you click a result or an external search link, that website receives your visit and any search term in the link.</p>
         <p>We may also disclose information if the law, a court or a competent authority validly requires it, or where necessary to prevent serious harm or protect our legal rights.</p>

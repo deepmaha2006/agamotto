@@ -12,12 +12,14 @@ struct RateBucket {
 
 impl RateBucket {
     fn new() -> Self {
-        Self { hits: Vec::new(), last_cleanup: Instant::now() }
+        Self {
+            hits: Vec::new(),
+            last_cleanup: Instant::now(),
+        }
     }
 }
 
-static BUCKETS: Lazy<Mutex<HashMap<String, RateBucket>>> =
-    Lazy::new(|| Mutex::new(HashMap::new()));
+static BUCKETS: Lazy<Mutex<HashMap<String, RateBucket>>> = Lazy::new(|| Mutex::new(HashMap::new()));
 
 /// Returns `true` if the IP is within the rate limit.
 pub fn check(ip: &str, limit: usize, window: Duration) -> bool {

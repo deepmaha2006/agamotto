@@ -5,7 +5,10 @@ use std::time::Duration;
 const BASE_URL: &str = "https://agamotto-osint.vercel.app";
 
 #[derive(Parser)]
-#[command(name = "agamotto", about = "OSINT lookups: email, domain, phone, username")]
+#[command(
+    name = "agamotto",
+    about = "OSINT lookups: email, domain, phone, username"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Cmd,
@@ -13,18 +16,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    Email {
-        email: String,
-    },
-    Domain {
-        domain: String,
-    },
-    Phone {
-        number: String,
-    },
-    Username {
-        username: String,
-    },
+    Email { email: String },
+    Domain { domain: String },
+    Phone { number: String },
+    Username { username: String },
 }
 
 #[tokio::main]
@@ -41,18 +36,31 @@ async fn main() {
             post(&client, "/api/email", serde_json::json!({"email": email})).await
         }
         Cmd::Domain { domain } => {
-            post(&client, "/api/domain", serde_json::json!({"domain": domain})).await
+            post(
+                &client,
+                "/api/domain",
+                serde_json::json!({"domain": domain}),
+            )
+            .await
         }
         Cmd::Phone { number, .. } => {
             post(&client, "/api/phone", serde_json::json!({"phone": number})).await
         }
         Cmd::Username { username } => {
-            post(&client, "/api/username", serde_json::json!({"username": username})).await
+            post(
+                &client,
+                "/api/username",
+                serde_json::json!({"username": username}),
+            )
+            .await
         }
     };
 
     match result {
-        Ok(v) => println!("{}", serde_json::to_string_pretty(&v).unwrap_or_else(|_| v.to_string())),
+        Ok(v) => println!(
+            "{}",
+            serde_json::to_string_pretty(&v).unwrap_or_else(|_| v.to_string())
+        ),
         Err(e) => {
             eprintln!("error: {e}");
             std::process::exit(1);
@@ -72,7 +80,10 @@ async fn post(client: &reqwest::Client, path: &str, body: Value) -> Result<Value
     let status = resp.status();
     let v: Value = resp.json().await.map_err(|e| e.to_string())?;
     if !status.is_success() {
-        let msg = v.get("error").and_then(|e| e.as_str()).unwrap_or("unknown error");
+        let msg = v
+            .get("error")
+            .and_then(|e| e.as_str())
+            .unwrap_or("unknown error");
         return Err(format!("HTTP {status}: {msg}"));
     }
     Ok(v)

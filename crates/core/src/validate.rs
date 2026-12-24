@@ -5,13 +5,10 @@ static EMAIL_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?i)^[A-Za-z0-9!#$%&'*+=?^_`{|}~.\-]{1,64}@[A-Za-z0-9]([A-Za-z0-9.\-]{0,250})\.[A-Za-z]{2,}$").unwrap()
 });
 
-static DOMAIN_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"^(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$").unwrap()
-});
+static DOMAIN_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$").unwrap());
 
-static USERNAME_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"^[A-Za-z0-9._\-]{1,50}$").unwrap()
-});
+static USERNAME_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^[A-Za-z0-9._\-]{1,50}$").unwrap());
 
 pub fn is_valid_email(s: &str) -> bool {
     !s.contains('/') && !s.contains("..") && EMAIL_RE.is_match(s)
@@ -42,7 +39,7 @@ mod tests {
         assert!(!is_valid_email("@example.com"));
         assert!(!is_valid_email("user@"));
         assert!(!is_valid_email("user..name@example.com")); // double dot
-        assert!(!is_valid_email("user/name@example.com"));  // slash
+        assert!(!is_valid_email("user/name@example.com")); // slash
         assert!(!is_valid_email(""));
     }
 
