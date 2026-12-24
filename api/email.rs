@@ -152,60 +152,108 @@ async fn scan_email(email: &str) -> Value {
     let eu = utf8_percent_encode(email, NON_ALPHANUMERIC).to_string();
     let hash_str = email_hash.clone();
 
-    let gravatar_fut = client
-        .get(format!("https://en.gravatar.com/{hash_str}.json"))
-        .send();
-    let gh_user_fut = client
-        .get(format!(
-            "https://api.github.com/search/users?q={eu}+in:email"
-        ))
-        .header("Accept", "application/vnd.github.v3+json")
-        .send();
-    let gh_commit_fut = client
-        .get(format!(
-            "https://api.github.com/search/commits?q=author-email:{eu}&per_page=3"
-        ))
-        .header("Accept", "application/vnd.github.cloak-preview+json")
-        .send();
-    let keybase_fut = client
-        .get(format!(
-            "https://keybase.io/_/api/1.0/user/lookup.json?emails={eu}"
-        ))
-        .send();
-    let pgp_fut = client
-        .get(format!("https://keys.openpgp.org/vks/v1/by-email/{eu}"))
-        .send();
-    let xon_fut = client
-        .get(format!("https://api.xposedornot.com/v1/check-email/{eu}"))
-        .send();
-    let mc_fut = client
-        .get(format!("https://api.mailcheck.ai/email/{eu}"))
-        .send();
+    const SRC_TIMEOUT: Duration = Duration::from_secs(3);
 
     let hibp_key2 = hibp_key.clone();
     let eu2 = eu.clone();
     let client2 = client.clone();
 
     let (g_resp, gh_resp, ghc_resp, kb_resp, pgp_resp, xon_resp, mc_resp, hibp_resp, mx_result) = tokio::join!(
-        gravatar_fut,
-        gh_user_fut,
-        gh_commit_fut,
-        keybase_fut,
-        pgp_fut,
-        xon_fut,
-        mc_fut,
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!("https://en.gravatar.com/{hash_str}.json"))
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!(
+                        "https://api.github.com/search/users?q={eu}+in:email"
+                    ))
+                    .header("Accept", "application/vnd.github.v3+json")
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!(
+                        "https://api.github.com/search/commits?q=author-email:{eu}&per_page=3"
+                    ))
+                    .header("Accept", "application/vnd.github.cloak-preview+json")
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!(
+                        "https://keybase.io/_/api/1.0/user/lookup.json?emails={eu}"
+                    ))
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!("https://keys.openpgp.org/vks/v1/by-email/{eu}"))
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!("https://api.xposedornot.com/v1/check-email/{eu}"))
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
+        async {
+            tokio::time::timeout(
+                SRC_TIMEOUT,
+                client
+                    .get(format!("https://api.mailcheck.ai/email/{eu}"))
+                    .send(),
+            )
+            .await
+            .ok()
+            .and_then(|r| r.ok())
+        },
         async move {
             if !hibp_key2.is_empty() {
-                Some(
-                        client2
-                            .get(format!(
-                                "https://haveibeenpwned.com/api/v3/breachedaccount/{eu2}?truncateResponse=false"
-                            ))
-                            .header("hibp-api-key", &hibp_key2)
-                            .header("user-agent", "OSINT/1.0")
-                            .send()
-                            .await,
-                    )
+                tokio::time::timeout(SRC_TIMEOUT, client2
+                    .get(format!("https://haveibeenpwned.com/api/v3/breachedaccount/{eu2}?truncateResponse=false"))
+                    .header("hibp-api-key", &hibp_key2)
+                    .header("user-agent", "OSINT/1.0")
+                    .send())
+                .await
+                .ok()
+                .and_then(|r| r.ok())
             } else {
                 None
             }
@@ -215,7 +263,7 @@ async fn scan_email(email: &str) -> Value {
 
     let mut confirmed: Vec<Value> = Vec::new();
 
-    if let Ok(r) = g_resp {
+    if let Some(r) = g_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 if let Some(entry) = d.get("entry").and_then(|e| e.get(0)) {
@@ -234,7 +282,7 @@ async fn scan_email(email: &str) -> Value {
     }
 
     let mut seen_logins: std::collections::HashSet<String> = Default::default();
-    if let Ok(r) = gh_resp {
+    if let Some(r) = gh_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 if let Some(items) = d.get("items").and_then(|v| v.as_array()) {
@@ -252,7 +300,7 @@ async fn scan_email(email: &str) -> Value {
         }
     }
 
-    if let Ok(r) = ghc_resp {
+    if let Some(r) = ghc_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 if let Some(items) = d.get("items").and_then(|v| v.as_array()) {
@@ -278,7 +326,7 @@ async fn scan_email(email: &str) -> Value {
         }
     }
 
-    if let Ok(r) = kb_resp {
+    if let Some(r) = kb_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 if let Some(u) = extract_keybase_username(&d) {
@@ -292,7 +340,7 @@ async fn scan_email(email: &str) -> Value {
         }
     }
 
-    if let Ok(r) = pgp_resp {
+    if let Some(r) = pgp_resp {
         if r.status().as_u16() == 200 {
             confirmed.push(json!({
                 "name":"OpenPGP (keys.openpgp.org)","cat":"SECURITY",
@@ -302,7 +350,7 @@ async fn scan_email(email: &str) -> Value {
         }
     }
 
-    if let Ok(r) = xon_resp {
+    if let Some(r) = xon_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 let breaches = d.get("breaches").or_else(|| d.get("BreachMetrics"));
@@ -322,7 +370,7 @@ async fn scan_email(email: &str) -> Value {
         }
     }
 
-    if let Some(Ok(r)) = hibp_resp {
+    if let Some(r) = hibp_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 if let Some(arr) = d.as_array() {
@@ -347,7 +395,7 @@ async fn scan_email(email: &str) -> Value {
 
     let mut validation = serde_json::Map::new();
 
-    if let Ok(r) = mc_resp {
+    if let Some(r) = mc_resp {
         if r.status().as_u16() == 200 {
             if let Ok(d) = r.json::<Value>().await {
                 validation.insert("mailcheck".into(), json!({

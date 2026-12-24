@@ -603,64 +603,63 @@ function initValidation(){
 
 /* ── BROWSER PLATFORMS ─────────────────────────── */
 /* helper: define a link-only platform entry */
-var _lo=function(n,c,lf){return {name:n,cat:c,url:'x',check:function(){return false;},link:lf,linkOnly:true};};
-var _se=function(n,s){return {name:n,cat:'DEV',url:'https://api.stackexchange.com/2.3/users?inname={u}&site='+s+'&pagesize=5',check:function(r,u){return r.items&&r.items.some(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});},link:function(r,u){var m=r.items&&r.items.find(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});return m?m.link:null;}};};
+var _lo=function(n,c,lf){return {name:n,cat:c,link:lf,linkOnly:true};};
 var PLATFORMS=[
 /* ── VERIFIED API PLATFORMS ───────────────────────────────── */
 /* CODE */
-{name:'GitHub',cat:'CODE',url:'https://api.github.com/users/{u}',check:function(r){return r.login;},link:function(r){return r.html_url||null;}},
-{name:'GitLab',cat:'CODE',url:'https://gitlab.com/api/v4/users?username={u}',check:function(r){return Array.isArray(r)&&r.length>0;},link:function(r){return Array.isArray(r)&&r[0]?r[0].web_url:null;}},
-{name:'Bitbucket',cat:'CODE',url:'https://api.bitbucket.org/2.0/users/{u}',check:function(r){return r.username;},link:function(r){return r.links&&r.links.html?r.links.html.href:null;}},
-{name:'Gitea.com',cat:'CODE',url:'https://gitea.com/api/v1/users/{u}',check:function(r){return r.login;},link:function(r){return r.html_url||null;}},
-{name:'Codeberg',cat:'CODE',url:'https://codeberg.org/api/v1/users/{u}',check:function(r){return r.login;},link:function(r){return r.html_url||null;}},
-{name:'HackerNews',cat:'CODE',url:'https://hacker-news.firebaseio.com/v0/user/{u}.json',check:function(r){return r&&r.id;},link:function(r){return r&&r.id?'https://news.ycombinator.com/user?id='+r.id:null;}},
-{name:'Dev.to',cat:'CODE',url:'https://dev.to/api/users/by_username?url={u}',check:function(r){return r.id;},link:function(r){return r.username?'https://dev.to/'+r.username:null;}},
-{name:'DockerHub',cat:'CODE',url:'https://hub.docker.com/v2/users/{u}/',check:function(r){return r.username;},link:function(r){return r.username?'https://hub.docker.com/u/'+r.username:null;}},
-{name:'Codewars',cat:'CODE',url:'https://www.codewars.com/api/v1/users/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://www.codewars.com/users/'+r.username:null;}},
-{name:'Codeforces',cat:'CODE',url:'https://codeforces.com/api/user.info?handles={u}',check:function(r){return r.status==='OK';},link:function(r){return r.result&&r.result[0]?'https://codeforces.com/profile/'+r.result[0].handle:null;}},
-{name:'Exercism',cat:'CODE',url:'https://exercism.org/api/v2/profiles/{u}',check:function(r){return r.user;},link:function(r){return r.user?'https://exercism.org/profiles/'+r.user.handle:null;}},
-{name:'Hashnode',cat:'CODE',url:'https://api.hashnode.com/',method:'POST',bodyFn:function(u){return JSON.stringify({query:'{user(username:"'+u+'"){username}}'});},check:function(r){return r.data&&r.data.user&&r.data.user.username;},link:function(r){return r.data&&r.data.user?'https://'+r.data.user.username+'.hashnode.dev':null;}},
-{name:'Replit',cat:'CODE',url:'https://replit.com/data/profiles/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://replit.com/@'+r.username:null;}},
-{name:'SourceHut',cat:'CODE',url:'https://meta.sr.ht/api/user/{u}',check:function(r){return r.name;},link:function(r){return r.name?'https://sr.ht/~'+r.name:null;}},
-{name:'NPM',cat:'CODE',url:'https://registry.npmjs.org/-/user/org.couchdb.user:{u}',check:function(r){return r&&r.name;},link:function(r){return r&&r.name?'https://www.npmjs.com/~'+r.name:null;}},
-{name:'RubyGems',cat:'CODE',url:'https://rubygems.org/api/v1/profiles/{u}.json',check:function(r){return r.handle;},link:function(r){return r.handle?'https://rubygems.org/profiles/'+r.handle:null;}},
-{name:'Hex.pm',cat:'CODE',url:'https://hex.pm/api/users/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://hex.pm/users/'+r.username:null;}},
-{name:'HuggingFace',cat:'CODE',url:'https://huggingface.co/api/users/{u}',check:function(r){return r.id||r.name;},link:function(r,u){return 'https://huggingface.co/'+u;}},
-{name:'Scratch',cat:'CODE',url:'https://api.scratch.mit.edu/users/{u}/',check:function(r){return r.id&&r.username;},link:function(r){return r.username?'https://scratch.mit.edu/users/'+r.username:null;}},
-{name:'Lobsters',cat:'CODE',url:'https://lobste.rs/u/{u}.json',check:function(r){return r.username;},link:function(r){return r.username?'https://lobste.rs/u/'+r.username:null;}},
-{name:'WordPress',cat:'BLOGGING',url:'https://public-api.wordpress.com/rest/v1.1/users/{u}/',check:function(r){return r.ID;},link:function(r){return r.profile_URL||null;}},
+{name:'GitHub',cat:'CODE'},
+{name:'GitLab',cat:'CODE'},
+{name:'Bitbucket',cat:'CODE'},
+{name:'Gitea.com',cat:'CODE'},
+{name:'Codeberg',cat:'CODE'},
+{name:'HackerNews',cat:'CODE'},
+{name:'Dev.to',cat:'CODE'},
+{name:'DockerHub',cat:'CODE'},
+{name:'Codewars',cat:'CODE'},
+{name:'Codeforces',cat:'CODE'},
+{name:'Exercism',cat:'CODE'},
+{name:'Hashnode',cat:'CODE'},
+{name:'Replit',cat:'CODE'},
+{name:'SourceHut',cat:'CODE'},
+{name:'NPM',cat:'CODE'},
+{name:'RubyGems',cat:'CODE'},
+{name:'Hex.pm',cat:'CODE'},
+{name:'HuggingFace',cat:'CODE'},
+{name:'Scratch',cat:'CODE'},
+{name:'Lobsters',cat:'CODE'},
+{name:'WordPress',cat:'BLOGGING'},
 /* SOCIAL */
-{name:'Reddit',cat:'SOCIAL',url:'https://www.reddit.com/user/{u}/about.json',check:function(r){return r.data&&r.data.name;},link:function(r){return r.data&&r.data.name?'https://reddit.com/u/'+r.data.name:null;}},
-{name:'Keybase',cat:'SOCIAL',url:'https://keybase.io/_/api/1.0/user/lookup.json?username={u}',check:function(r){return r.them&&r.them.length>0;},link:function(r){return r.them&&r.them[0]?'https://keybase.io/'+r.them[0].basics.username:null;}},
-{name:'Gravatar',cat:'SOCIAL',url:'https://en.gravatar.com/{u}.json',check:function(r){return r.entry&&r.entry.length>0;},link:function(r){return r.entry&&r.entry[0]?r.entry[0].profileUrl||null:null;}},
-{name:'Imgur',cat:'SOCIAL',url:'https://api.imgur.com/3/account/{u}',check:function(r){return r.data&&r.data.url;},link:function(r){return r.data&&r.data.url?'https://imgur.com/user/'+r.data.url:null;},headers:{'Authorization':'Client-ID 546c25a59c58ad7'}},
-{name:'Bluesky',cat:'SOCIAL',url:'https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle={u}.bsky.social',check:function(r){return r.did;},link:function(r,u){return r.did?'https://bsky.app/profile/'+u+'.bsky.social':null;}},
-{name:'Mastodon',cat:'SOCIAL',url:'https://mastodon.social/api/v1/accounts/lookup?acct={u}',check:function(r){return r.id&&r.username;},link:function(r){return r.url||null;}},
-{name:'Lemmy',cat:'SOCIAL',url:'https://lemmy.world/api/v3/user?username={u}&limit=1',check:function(r){return r.person_view&&r.person_view.person&&r.person_view.person.name;},link:function(r){return r.person_view&&r.person_view.person?r.person_view.person.actor_id||null:null;}},
-{name:'Wikipedia',cat:'SOCIAL',url:'https://en.wikipedia.org/w/api.php?action=query&list=users&ususers={u}&format=json&origin=*',check:function(r){return r.query&&r.query.users&&r.query.users[0]&&!r.query.users[0].missing;},link:function(r,u){return 'https://en.wikipedia.org/wiki/User:'+u;}},
-{name:'Discogs',cat:'MUSIC',url:'https://api.discogs.com/users/{u}',check:function(r){return r.username;},link:function(r){return r.username?'https://www.discogs.com/user/'+r.username:null;}},
+{name:'Reddit',cat:'SOCIAL'},
+{name:'Keybase',cat:'SOCIAL'},
+{name:'Gravatar',cat:'SOCIAL'},
+{name:'Imgur',cat:'SOCIAL'},
+{name:'Bluesky',cat:'SOCIAL'},
+{name:'Mastodon',cat:'SOCIAL'},
+{name:'Lemmy',cat:'SOCIAL'},
+{name:'Wikipedia',cat:'SOCIAL'},
+{name:'Discogs',cat:'MUSIC'},
 /* MUSIC */
-{name:'Mixcloud',cat:'MUSIC',url:'https://api.mixcloud.com/{u}/',check:function(r){return r.key;},link:function(r){return r.url||null;}},
+{name:'Mixcloud',cat:'MUSIC'},
 /* GAMING */
-{name:'Lichess',cat:'GAMING',url:'https://lichess.org/api/user/{u}',check:function(r){return r.id;},link:function(r){return r.id?'https://lichess.org/@/'+r.id:null;}},
-{name:'Chess.com',cat:'GAMING',url:'https://api.chess.com/pub/player/{u}',check:function(r){return r.url;},link:function(r){return r.url||null;}},
-{name:'Roblox',cat:'GAMING',url:'https://users.roblox.com/v1/users/search?keyword={u}&limit=3',check:function(r,u){return r.data&&r.data.length>0&&r.data[0].name&&r.data[0].name.toLowerCase()===u.toLowerCase();},link:function(r){return r.data&&r.data[0]?'https://www.roblox.com/users/'+r.data[0].id+'/profile':null;}},
-{name:'Minecraft',cat:'GAMING',url:'https://api.mojang.com/users/profiles/minecraft/{u}',check:function(r){return r.id&&r.name;},link:function(r){return r.name?'https://namemc.com/profile/'+r.name:null;}},
-{name:'Speedrun.com',cat:'GAMING',url:'https://www.speedrun.com/api/v1/users?name={u}&max=1',check:function(r,u){return r.data&&r.data.some(function(x){return x.names&&(x.names.international||'').toLowerCase()===u.toLowerCase();});},link:function(r,u){var m=r.data&&r.data.find(function(x){return x.names&&(x.names.international||'').toLowerCase()===u.toLowerCase();});return m&&m.weblink?m.weblink:null;}},
+{name:'Lichess',cat:'GAMING'},
+{name:'Chess.com',cat:'GAMING'},
+{name:'Roblox',cat:'GAMING'},
+{name:'Minecraft',cat:'GAMING'},
+{name:'Speedrun.com',cat:'GAMING'},
 /* EDUCATION */
-{name:'Duolingo',cat:'EDUCATION',url:'https://www.duolingo.com/2017-06-30/users?username={u}',check:function(r){return r.users&&r.users.length>0;},link:function(r){return r.users&&r.users[0]?'https://www.duolingo.com/profile/'+r.users[0].username:null;}},
+{name:'Duolingo',cat:'EDUCATION'},
 /* SECURITY */
-{name:'TryHackMe',cat:'SECURITY',url:'https://tryhackme.com/api/user/exist/{u}',check:function(r){return r.exists===true||r.status==='found';},link:function(){return null;}},
+{name:'TryHackMe',cat:'SECURITY'},
 /* Q&A / DEV */
-{name:'StackOverflow',cat:'DEV',url:'https://api.stackexchange.com/2.3/users?inname={u}&site=stackoverflow&pagesize=5',check:function(r,u){return r.items&&r.items.some(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});},link:function(r,u){var m=r.items&&r.items.find(function(i){return i.display_name&&i.display_name.toLowerCase()===u.toLowerCase();});return m?m.link:null;}},
-_se('AskUbuntu','askubuntu'),
-_se('SuperUser','superuser'),
-_se('ServerFault','serverfault'),
-_se('MathSE','math'),
-_se('PhysicsSE','physics'),
-_se('Unix & Linux','unix'),
+{name:'StackOverflow',cat:'DEV'},
+{name:'AskUbuntu',cat:'DEV'},
+{name:'SuperUser',cat:'DEV'},
+{name:'ServerFault',cat:'DEV'},
+{name:'MathSE',cat:'DEV'},
+{name:'PhysicsSE',cat:'DEV'},
+{name:'Unix & Linux',cat:'DEV'},
 /* PASTEBIN no-cors */
-{name:'Pastebin',cat:'SOCIAL',url:'https://pastebin.com/u/{u}',check:function(){return false;},link:function(){return null;},noCors:true},
+{name:'Pastebin',cat:'SOCIAL',noCors:true},
 
 /* ── LINK-ONLY PLATFORMS (manual check recommended) ─────── */
 /* SOCIAL MEDIA */
@@ -902,18 +901,18 @@ _lo('Drupal.org','CODE',function(r,u){return 'https://www.drupal.org/u/'+u;}),
 _lo('Joomla','CODE',function(r,u){return 'https://community.joomla.org/'+u;}),
 _lo('Ghost Dev','CODE',function(r,u){return 'https://forum.ghost.org/u/'+u;}),
 /* ANIME / MANGA */
-{name:'AniList',cat:'ANIME',url:'https://graphql.anilist.co',method:'POST',bodyFn:function(u){return JSON.stringify({query:'{User(name:"'+u.replace(/"/g,'')+'"){id name}}'});},check:function(r){return r.data&&r.data.User&&r.data.User.name;},link:function(r){return r.data&&r.data.User?'https://anilist.co/user/'+r.data.User.name:null;}},
-{name:'Kitsu',cat:'ANIME',url:'https://kitsu.app/api/edge/users?filter[name]={u}',check:function(r,u){return r.data&&r.data.some(function(x){return x.attributes&&(x.attributes.name||'').toLowerCase()===u.toLowerCase();});},link:function(r,u){var m=r.data&&r.data.find(function(x){return x.attributes&&(x.attributes.name||'').toLowerCase()===u.toLowerCase();});return m?'https://kitsu.app/users/'+m.attributes.name:null;}},
+{name:'AniList',cat:'ANIME'},
+{name:'Kitsu',cat:'ANIME'},
 _lo('MyAnimeList','ANIME',function(r,u){return 'https://myanimelist.net/profile/'+u;}),
 _lo('Anime-Planet','ANIME',function(r,u){return 'https://www.anime-planet.com/users/'+u;}),
 _lo('AniDB','ANIME',function(r,u){return 'https://anidb.net/user/'+u;}),
 _lo('Crunchyroll','ANIME',function(r,u){return 'https://www.crunchyroll.com/user/'+u;}),
 /* MASTODON INSTANCES (verified) */
-{name:'Fosstodon',cat:'SOCIAL',url:'https://fosstodon.org/api/v1/accounts/lookup?acct={u}',check:function(r){return r.id&&r.username;},link:function(r){return r.url||null;}},
-{name:'Infosec.exchange',cat:'SECURITY',url:'https://infosec.exchange/api/v1/accounts/lookup?acct={u}',check:function(r){return r.id&&r.username;},link:function(r){return r.url||null;}},
-{name:'Hachyderm',cat:'SOCIAL',url:'https://hachyderm.io/api/v1/accounts/lookup?acct={u}',check:function(r){return r.id&&r.username;},link:function(r){return r.url||null;}},
+{name:'Fosstodon',cat:'SOCIAL'},
+{name:'Infosec.exchange',cat:'SECURITY'},
+{name:'Hachyderm',cat:'SOCIAL'},
 /* OPEN SOURCE / FUNDING */
-{name:'Open Collective',cat:'CODE',url:'https://opencollective.com/{u}/json',check:function(r){return r.slug||r.name;},link:function(r,u){return 'https://opencollective.com/'+u;}},
+{name:'Open Collective',cat:'CODE'},
 _lo('Gitcoin','CRYPTO',function(r,u){return 'https://gitcoin.co/'+u;}),
 _lo('GitHub Sponsors','CODE',function(r,u){return 'https://github.com/sponsors/'+u;}),
 /* GAMING (more) */
@@ -1408,7 +1407,6 @@ async function browserScanEmail(email){
         mkLink('Intelligence X','https://intelx.io/?s='+emailEnc)+
         mkLink('LeakCheck','https://leakcheck.io/email/'+emailEnc)+
         mkLink('BreachDirectory','https://breachdirectory.org/check?input='+emailEnc)+
-        mkLink('Snusbase','https://snusbase.com/')+
       '</div></div>'+
       '<div class="email-osint-section"><div class="email-osint-label">✉ Email Verification</div><div class="email-osint-links">'+
         mkLink('Hunter.io','https://hunter.io/email-verifier/'+emailEnc)+
@@ -1422,15 +1420,6 @@ async function browserScanEmail(email){
         mkLink('DuckDuckGo','https://duckduckgo.com/?q='+qEnc)+
         mkLink('Yandex','https://yandex.com/search/?text='+qEnc)+
         mkLink('StartPage','https://www.startpage.com/search?q='+qEnc)+
-      '</div></div>'+
-      '<div class="email-osint-section"><div class="email-osint-label">👤 People Search</div><div class="email-osint-links">'+
-        mkLink('Spokeo','https://www.spokeo.com/email-search/'+emailEnc)+
-        mkLink('BeenVerified','https://www.beenverified.com/email/'+emailEnc+'/')+
-        mkLink('TruthFinder','https://www.truthfinder.com/email-search/'+emailEnc+'/')+
-        mkLink('Pipl','https://pipl.com/search/?q='+emailEnc+'&l=&sloc=&in=1')+
-        mkLink('epieos','https://epieos.com/?q='+emailEnc+'&t=email')+
-        mkLink('WhitePages','https://www.whitepages.com/email/'+emailEnc)+
-        mkLink('Intelius','https://www.intelius.com/email-lookup/'+emailEnc+'/')+
       '</div></div>'+
       '<div class="email-osint-section"><div class="email-osint-label">🛠 OSINT Tools</div><div class="email-osint-links">'+
         mkLink('Epieos (Google Acct)','https://epieos.com/?q='+emailEnc+'&t=email')+
@@ -1511,7 +1500,6 @@ async function browserScanDomain(rawDomain){
   var ipInfo=null;
   var reachable=false;
   var tldResults={};
-  var dnsError=false;
   updateCounts(0,1,5);
   try{
     var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},35000);
@@ -1522,6 +1510,11 @@ async function browserScanDomain(rawDomain){
       if(errData.error==='blocked'){
         wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:var(--risk);font:600 14px var(--font-body)">⚠ Refused — private or reserved address</div></div>';
         document.getElementById('scan-status-text').textContent='Scan refused — private address';
+        stopRadar();stopTimer();finishDisplay();return;
+      }
+      if(apiRes.status===400){
+        wrap.innerHTML='<div class="result-card" style="text-align:center;padding:32px 24px"><div style="color:rgba(255,255,255,.65);font:600 14px var(--font-body)">Enter a domain name, such as example.com</div></div>';
+        document.getElementById('scan-status-text').textContent='Invalid domain input';
         stopRadar();stopTimer();finishDisplay();return;
       }
       throw new Error('Domain API '+apiRes.status);
@@ -1538,8 +1531,10 @@ async function browserScanDomain(rawDomain){
     ipInfo=apiData.ip_info||null;
     reachable=apiData.reachable===true;
     tldResults=apiData.tlds||{};
-    dnsError=apiData.dns_error===true;
-    updateCounts(4,5,5);
+    var domainStatus=apiData.status||'could_not_check';
+    var ipLocationFailed=apiData.ip_location_failed===true;
+    var realFound=(Object.keys(dnsRec).length>0?1:0)+(rdap?1:0)+(ip?1:0)+(ipInfo?1:0)+(Object.keys(tldResults).length>0?1:0);
+    updateCounts(realFound,5,5);
     log('DNS: '+Object.keys(dnsRec).length+' types  RDAP: '+(rdap?'yes':'no'),'ok');
   }catch(e){
     log('Domain API error: '+e.message,'err');
@@ -1562,11 +1557,11 @@ async function browserScanDomain(rawDomain){
     '<div class="result-fav result-fav-letter" style="background:hsl('+(domain.charCodeAt(0)*47+(domain.charCodeAt(1)||0)*31)%360+',55%,38%)">'+(domain[0]||'?').toUpperCase()+'</div>'+
     '<span class="result-platform" style="font-size:17px">'+esc(domain)+'</span>'+
     (ip?'<span style="font:400 11px var(--font-data);color:rgba(255,255,255,.5)">'+esc(ip)+'</span>':'')+
-    '<span class="result-status '+(reachable?'status-found':dnsError?'status-unverified':'status-notfound')+'">'+(reachable?'✓ Online':dnsError?'? Could not check':'⬛ Offline')+'</span>'+
+    (function(){var sc,st;if(domainStatus==='online'){sc='status-found';st='✓ Online';}else if(domainStatus==='offline'){sc='status-notfound';st='⬛ Offline';}else if(domainStatus==='not_registered'){sc='status-notfound';st='✗ Not registered';}else if(domainStatus==='no_dns_found'){sc='status-unverified';st='? No DNS found';}else{sc='status-unverified';st='? Could not check';}return'<span class="result-status '+sc+'">'+st+'</span>';})()+
     '</div>'+
     '<div class="result-link-row" style="margin-bottom:16px">'+
     '<div class="result-url-text"><a href="https://'+esc(domain)+'" target="_blank" rel="noopener noreferrer">https://'+esc(domain)+'</a></div>'+
-    '<a class="open-btn" href="https://'+esc(domain)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>'+
+    (domainStatus==='online'||domainStatus==='offline'?'<a class="open-btn" href="https://'+esc(domain)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a>':'')+
     '</div>';
 
   /* Summary boxes */
@@ -1584,6 +1579,8 @@ async function browserScanDomain(rawDomain){
     if(ipInfo.country_name)summaryBoxes+=infoBox('Country',esc(ipInfo.country_name)+(ipInfo.country_code?' ('+esc(ipInfo.country_code)+')':''));
     if(ipInfo.org)summaryBoxes+=infoBox('ISP / ASN',esc(ipInfo.org),true);
     if(ipInfo.city&&ipInfo.region)summaryBoxes+=infoBox('Location',esc(ipInfo.city)+', '+esc(ipInfo.region),true);
+  }else if(ipLocationFailed){
+    summaryBoxes+=infoBox('Location','<span style="color:rgba(255,255,255,.4);font-style:italic">could not check</span>',true);
   }
   summaryBoxes+='</div>';
 
@@ -1609,18 +1606,22 @@ async function browserScanDomain(rawDomain){
   }
 
   /* DNS Records */
-  var dnsHtml='<div class="whois-section"><div class="whois-section-title">DNS Records</div>';
-  var dnsOrder=['A','AAAA','MX','TXT','SOA','CNAME'];
-  dnsOrder.forEach(function(t){
-    if(!dnsRec[t]||!dnsRec[t].length)return;
-    var isNullMx=t==='MX'&&dnsRec[t].length===1&&/^\s*\d*\s*\.\s*$/.test(dnsRec[t][0]);
-    dnsHtml+='<div style="margin-bottom:10px"><div style="font:700 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:3px">'+esc(t)+'</div>'+
-      (isNullMx
-        ?'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.45);font-style:italic;padding:3px 0">Does not accept email (null MX)</div>'
-        :dnsRec[t].map(function(v){return'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.7);word-break:break-all;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">'+esc(v)+'</div>';}).join('')
-      )+'</div>';
-  });
-  dnsHtml+='</div>';
+  var domainExists=domainStatus==='online'||domainStatus==='offline';
+  var dnsHtml='';
+  if(domainExists){
+    dnsHtml='<div class="whois-section"><div class="whois-section-title">DNS Records</div>';
+    var dnsOrder=['A','AAAA','MX','TXT','SOA','CNAME'];
+    dnsOrder.forEach(function(t){
+      if(!dnsRec[t]||!dnsRec[t].length)return;
+      var isNullMx=t==='MX'&&dnsRec[t].length===1&&/^\s*\d*\s*\.\s*$/.test(dnsRec[t][0]);
+      dnsHtml+='<div style="margin-bottom:10px"><div style="font:700 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:3px">'+esc(t)+'</div>'+
+        (isNullMx
+          ?'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.45);font-style:italic;padding:3px 0">Does not accept email (null MX)</div>'
+          :dnsRec[t].map(function(v){return'<div style="font:400 11px var(--font-data);color:rgba(255,255,255,.7);word-break:break-all;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)">'+esc(v)+'</div>';}).join('')
+        )+'</div>';
+    });
+    dnsHtml+='</div>';
+  }
 
   /* TLD checks */
   var tldHtml='<div class="whois-section"><div class="whois-section-title">Same Name in Other Extensions</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
@@ -1728,7 +1729,7 @@ async function browserScanPhone(fullNumber){
           '<div style="font:600 13px var(--font-data);color:'+validityColor+'">'+esc(validityText)+'</div>'+
         '</div>'+
         (lineType?row('Line type',esc(lineType)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Line type</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Undetermined for this prefix</div></div>')+
-        (carrier?row('Carrier',esc(carrier)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Carrier</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Use Truecaller / WhitePages for carrier info</div></div>')+
+        (carrier?row('Carrier',esc(carrier)):'<div style="display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div style="font:600 9px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);min-width:130px;flex-shrink:0">Carrier</div><div style="font:400 12px var(--font-data);color:rgba(255,255,255,.35);font-style:italic">Use Truecaller for carrier lookup</div></div>')+
         row('International format',esc(intlFmt))+
         row('National format',esc(natFmt))+
         (country?row('Country',esc(country+(dial?' ('+dial+')':''))):'');
@@ -1748,8 +1749,6 @@ async function browserScanPhone(fullNumber){
       '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)">'+
         '<a class="open-btn" href="https://www.truecaller.com/search/'+esc(iso.toLowerCase())+'/'+esc(natFmt.replace(/\D/g,''))+'" target="_blank" rel="noopener noreferrer">Truecaller ↗</a>'+
         '<a class="open-btn" href="https://www.numlookup.com/?q='+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">NumLookup ↗</a>'+
-        '<a class="open-btn" href="https://www.spokeo.com/phone/'+esc(e164.replace('+',''))+'" target="_blank" rel="noopener noreferrer">Spokeo ↗</a>'+
-        '<a class="open-btn" href="https://www.whitepages.com/phone/'+esc(e164)+'" target="_blank" rel="noopener noreferrer">WhitePages ↗</a>'+
       '</div>';
 
     var wrap=document.getElementById('results-content');

@@ -14,7 +14,7 @@ An open-source OSINT tool that checks public sources for a username, email, phon
 
 | Scan | What you get |
 |------|-------------|
-| Username | Public account checks on 50+ sites, plus profile links to open and check yourself |
+| Username | Public account checks on 52+ sites, plus profile links to open and check yourself |
 | Email | Public GitHub, Gravatar, Keybase and OpenPGP matches, known breaches, mail server and disposable address checks |
 | Phone | Number format, country, line type and original carrier |
 | Domain | DNS records, registration dates, registrar, IP location, online status and the same name in other extensions |
@@ -71,6 +71,7 @@ Every API key is optional. Without keys, those extra checks are skipped.
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Current phone carrier |
 | `YOUTUBE_API_KEY` | YouTube username check |
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Twitch username check |
+| `IMGUR_CLIENT_ID` | Imgur username check |
 
 ---
 
@@ -121,7 +122,7 @@ Bug reports, new sources and fixes are welcome. Start with [CONTRIBUTING.md](CON
 
 ## Author
 
-Deepesh Kumar Mahawar · [GitHub](https://github.com/deepmaha2006) · [LinkedIn](https://linkedin.com/in/deepesh-kumar-mahawar)
+Deepesh Kumar Mahawar · [GitHub](https://github.com/deepmaha2006) · [LinkedIn](https://www.linkedin.com/in/deepesh-mahawar/)
 
 ## License
 

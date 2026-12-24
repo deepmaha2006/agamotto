@@ -380,7 +380,7 @@ const PLATFORMS: &[Platform] = &[
         skip_char: None,
     },
     Platform {
-        name: "UnicodeLinux",
+        name: "Unix & Linux",
         cat: "DEV",
         url_tpl: Some("https://api.stackexchange.com/2.3/users?inname={u}&site=unix&pagesize=5"),
         method: "GET",
@@ -671,6 +671,19 @@ async fn scan_one(client: &reqwest::Client, p: &Platform, username: &str, eu: &s
         }
     }
 
+    if p.name == "Imgur"
+        && std::env::var("IMGUR_CLIENT_ID")
+            .unwrap_or_default()
+            .is_empty()
+    {
+        return json!({
+            "name": p.name, "cat": p.cat,
+            "url": format!("https://imgur.com/user/{username}"),
+            "status": "unverified",
+            "reason": "open to check"
+        });
+    }
+
     let url_tpl = match p.url_tpl {
         Some(u) => u,
         None => {
@@ -752,7 +765,8 @@ async fn build_request(
                 r = r.header("Accept", "application/json");
             }
             if p.name == "Imgur" {
-                r = r.header("Authorization", "Client-ID 546c25a59c58ad7");
+                let imgur_id = std::env::var("IMGUR_CLIENT_ID").unwrap_or_default();
+                r = r.header("Authorization", format!("Client-ID {imgur_id}"));
             }
             r
         }
@@ -1238,7 +1252,7 @@ fn check_found(p: &Platform, d: &Value, username: &str) -> (bool, Option<String>
             Some(format!("https://tryhackme.com/p/{}", username)),
         ),
         "StackOverflow" | "AskUbuntu" | "SuperUser" | "ServerFault" | "MathSE" | "PhysicsSE"
-        | "UnicodeLinux" => {
+        | "Unix & Linux" => {
             if let Some(items) = d.get("items").and_then(|v| v.as_array()) {
                 for item in items {
                     if item
@@ -1519,4 +1533,35 @@ fn options_resp(origin: &str) -> Result<Response<ResponseBody>, Error> {
             .header("Vary", "Origin");
     }
     Ok(b.body(ResponseBody::from(""))?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{scan_one, Platform};
+
+    fn imgur_platform() -> Platform {
+        Platform {
+            name: "Imgur",
+            cat: "SOCIAL",
+            url_tpl: Some("https://api.imgur.com/3/account/{u}"),
+            method: "GET",
+            unverified: false,
+            skip_char: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn imgur_no_key_returns_unverified() {
+        // Ensure IMGUR_CLIENT_ID is not set for this test
+        std::env::remove_var("IMGUR_CLIENT_ID");
+        let client = reqwest::Client::new();
+        let p = imgur_platform();
+        let result = scan_one(&client, &p, "testuser", "testuser").await;
+        assert_eq!(result["status"], "unverified");
+        assert_eq!(result["reason"], "open to check");
+        assert!(result["url"]
+            .as_str()
+            .unwrap_or("")
+            .contains("imgur.com/user/testuser"));
+    }
 }
